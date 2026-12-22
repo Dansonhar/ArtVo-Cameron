@@ -1,1151 +1,958 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  ArrowDown,
   ArrowUpRight,
+  ArrowDown,
   Bookmark,
   Check,
   Compass,
   Copy,
   ExternalLink,
   Heart,
-  Leaf,
   Mail,
   MapPin,
   Menu,
-  Mountain,
-  Navigation,
+  Moon,
   Plus,
   Route,
   Smile,
   Sparkles,
   Sun,
-  Tent,
   Ticket,
-  Trees,
-  Utensils,
   X,
+  Play,
 } from "lucide-react";
-import { attractions, categories, faqs, trails } from "./data";
+import { attractions, categories, trails, faqs } from "./data";
 import type { Attraction, Category } from "./data";
-
-type DialogState =
-  { type: "attraction"; attraction: Attraction } | { type: "enquiry" } | null;
-const findAttraction = (id: string) =>
-  attractions.find((item) => item.id === id)!;
-
-function getSaved(): string[] {
+const base = import.meta.env.BASE_URL;
+const asset = (p: string) => `${base}images/moonlight/${p}`;
+const find = (id: string) => attractions.find((a) => a.id === id)!;
+function readSaved(): string[] {
   try {
-    const saved: unknown = JSON.parse(
-      localStorage.getItem("starvalley-saved") || "[]",
+    const a: unknown = JSON.parse(
+      localStorage.getItem("moonlight-saved") || "[]",
     );
-    return Array.isArray(saved)
-      ? saved.filter(
-          (id): id is string =>
-            typeof id === "string" && attractions.some((a) => a.id === id),
+    return Array.isArray(a)
+      ? a.filter(
+          (v): v is string =>
+            typeof v === "string" && attractions.some((a) => a.id === v),
         )
       : [];
   } catch {
     return [];
   }
 }
-
-function Brand({ footer = false }: { footer?: boolean }) {
+function Brand() {
   return (
-    <a
-      className={`brand ${footer ? "brand-footer" : ""}`}
-      href="#home"
-      aria-label="Starvalley home"
-    >
-      <span className="brand-name">
-        starvalley
-        <span className="brand-star" aria-hidden="true">
-          ✦
+    <a href="#home" className="brand" aria-label="Moonlight Garden home">
+      <span>
+        Moonlight
+        <span className="brand-spark" aria-hidden="true">
+          ✧
         </span>
       </span>
-      <span className="brand-description">
-        AMUSEMENT PARK · CAMERON HIGHLANDS
+      <span>
+        Garden<span className="brand-by">BY ARTVO · CAMERON HIGHLANDS</span>
       </span>
     </a>
   );
 }
-
-function Balloon({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`balloon-doodle ${className}`}
-      viewBox="0 0 92 130"
-      fill="none"
-    >
-      <path
-        d="M46 5C12 5-3 30 8 58c6 16 23 31 29 47h18c6-16 23-31 29-47C95 30 80 5 46 5Z"
-        fill="#F47B38"
-        stroke="currentColor"
-        strokeWidth="2.5"
-      />
-      <path
-        d="M46 5C23 21 23 58 41 105M46 5c23 16 23 53 5 100"
-        stroke="#FFD34E"
-        strokeWidth="12"
-      />
-      <path
-        d="m37 105 3 12h12l3-12M38 118h16v9H38z"
-        stroke="currentColor"
-        strokeWidth="2.5"
-      />
-      <path d="M8 49h76" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function Wave({
-  fill = "var(--cream)",
+function Art({
+  item,
   className = "",
 }: {
-  fill?: string;
+  item: Attraction;
   className?: string;
 }) {
   return (
-    <svg
-      className={`section-wave ${className}`}
-      viewBox="0 0 1440 70"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M0 42C170 88 301 0 509 24c201 24 245 60 462 27s318-38 469-9v28H0Z"
-        fill={fill}
-      />
-    </svg>
+    <div
+      className={`artwork crop-${item.image} ${className}`}
+      style={
+        {
+          "--night-image": `url("${asset(item.night || "map.webp")}")`,
+        } as React.CSSProperties
+      }
+      role="img"
+      aria-label={`${item.name} — supplied concept artwork`}
+    />
   );
 }
-
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [night, setNight] = useState(() => {
+    try {
+      return localStorage.getItem("moonlight-theme") !== "day";
+    } catch {
+      return true;
+    }
+  });
+  const [menu, setMenu] = useState(false);
   const [category, setCategory] = useState<Category>("All experiences");
-  const [saved, setSaved] = useState<string[]>(getSaved);
+  const [saved, setSaved] = useState<string[]>(readSaved);
   const [trail, setTrail] = useState<(typeof trails)[number]>(trails[0]);
-  const [routeSaved, setRouteSaved] = useState(false);
-  const [mapSelection, setMapSelection] = useState("slide");
-  const [showLabels, setShowLabels] = useState(false);
-  const [dialogState, setDialogState] = useState<DialogState>(null);
-  const [enquiryDraft, setEnquiryDraft] = useState("");
+  const [mapId, setMapId] = useState("moon");
+  const [modal, setModal] = useState<Attraction | "enquiry" | null>(null);
+  const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
-  const [toast, setToast] = useState("");
+  const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const lastFocused = useRef<HTMLElement | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  const base = import.meta.env.BASE_URL;
-
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     try {
-      localStorage.setItem("starvalley-saved", JSON.stringify(saved));
-    } catch {
-      /* Browsing without storage still works. */
-    }
+      localStorage.setItem("moonlight-saved", JSON.stringify(saved));
+    } catch {}
   }, [saved]);
-
   useEffect(() => {
-    if (dialogState && dialog.current) {
-      lastFocused.current = document.activeElement as HTMLElement;
-      dialog.current.showModal();
+    try {
+      localStorage.setItem("moonlight-theme", night ? "night" : "day");
+    } catch {}
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", night ? "#15132f" : "#faf5e9");
+  }, [night]);
+  useEffect(() => {
+    if (modal) {
+      previousFocus.current = document.activeElement as HTMLElement;
+      dialog.current?.showModal();
       document.body.style.overflow = "hidden";
     }
     return () => {
       document.body.style.overflow = "";
     };
-  }, [dialogState]);
-
+  }, [modal]);
   useEffect(() => {
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
     };
-    window.addEventListener("keydown", handleKey);
+    window.addEventListener("keydown", esc);
     return () => {
-      window.removeEventListener("keydown", handleKey);
-      clearTimeout(toastTimer.current);
+      window.removeEventListener("keydown", esc);
+      clearTimeout(timer.current);
     };
   }, []);
-
-  function notify(message: string) {
-    setToast(message);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 4000);
+  function toast(s: string) {
+    setNotice(s);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setNotice(""), 3500);
   }
-  function toggleSaved(id: string) {
-    const exists = saved.includes(id);
-    setSaved((previous) =>
-      exists ? previous.filter((item) => item !== id) : [...previous, id],
-    );
-    setRouteSaved(false);
-    notify(
-      exists ? "Removed from your adventure." : "Added to your adventure!",
+  function toggle(id: string) {
+    setSaved((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+    toast(
+      saved.includes(id)
+        ? "Removed from your journey."
+        : "A little wonder, saved to your journey.",
     );
   }
-  function closeDialog() {
+  function close() {
     dialog.current?.close();
-    setDialogState(null);
-    setEnquiryDraft("");
+    setModal(null);
+    setDraft("");
     setCopied(false);
-    lastFocused.current?.focus();
+    previousFocus.current?.focus();
   }
-  function prepareEnquiry(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const selected = saved.map((id) => findAttraction(id).name).join(", ");
-    setEnquiryDraft(
-      `Hello Armani Cameron team,\n\nI’d like the latest information about Starvalley Amusement Park.\n\nName: ${data.get("name")}\nEmail: ${data.get("email")}\nInterested in: ${data.get("interest")}${selected ? `\nMy saved attractions: ${selected}` : ""}\n\n${data.get("message")}\n\nPlease share the confirmed opening date, attraction availability and current prices. Thank you!`,
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    setDraft(
+      `Hello Armani Cameron team,\n\nI would love to learn more about Moonlight Garden.\n\nName: ${d.get("name")}\nEmail: ${d.get("email")}\nInterest: ${d.get("interest")}\n${saved.length ? "My journey: " + saved.map((id) => find(id).name).join(", ") + "\n" : ""}\n${d.get("message")}\n\nPlease share confirmed opening, admission and visitor information. Thank you!`,
     );
   }
-  const activeMapAttraction = findAttraction(mapSelection);
-  const visibleAttractions = attractions.filter(
-    (a) => category === "All experiences" || a.category === category,
-  );
-  const navLinks = [
-    { href: "#attractions", label: "The fun stuff" },
-    { href: "#park-map", label: "Explore the park" },
-    { href: "#stay-dine", label: "Stay & dine" },
-    { href: "#visit", label: "Plan your visit" },
+  const links = [
+    ["#attractions", "Discover the magic"],
+    ["#day-night", "Day & night"],
+    ["#park-map", "Garden map"],
+    ["#making", "Behind the magic"],
   ];
-
   return (
-    <>
+    <div className="moonlight-site" data-theme={night ? "night" : "day"}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <div className="announcement">
         <span>
-          <Sun size={14} /> A little altitude. A lot of adventure.
+          <Sparkles size={13} /> A little imagination. A whole world of wonder.
         </span>
-        <span className="announcement-location">
-          <MapPin size={13} /> Cameron Highlands, Malaysia
+        <span>
+          <MapPin size={12} /> Habu, Cameron Highlands
         </span>
       </div>
       <header className="site-header">
         <div className="nav-inner">
           <Brand />
           <nav className="desktop-nav" aria-label="Main navigation">
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href}>
-                {link.label}
+            {links.map(([href, label]) => (
+              <a key={href} href={href}>
+                {label}
               </a>
             ))}
           </nav>
-          <a className="button button-green nav-ticket" href="#tickets">
-            <Ticket size={17} /> Tickets & packages <ArrowUpRight size={16} />
+          <button
+            className="theme-toggle"
+            onClick={() => setNight(!night)}
+            aria-label={`Switch to ${night ? "day" : "night"} experience`}
+          >
+            <Sun size={15} className={!night ? "selected" : ""} />
+            <span className="toggle-track">
+              <span className={night ? "night-position" : ""} />
+            </span>
+            <Moon size={15} className={night ? "selected" : ""} />
+          </button>
+          <a className="button button-small nav-ticket" href="#visit">
+            <Ticket size={16} />
+            <span>Plan your visit</span>
+            <ArrowUpRight size={15} />
           </a>
           <button
             className="menu-toggle icon-button"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
+            aria-label={menu ? "Close navigation" : "Open navigation"}
+            aria-expanded={menu}
             aria-controls="mobile-nav"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => setMenu(!menu)}
           >
-            {menuOpen ? <X /> : <Menu />}
+            {menu ? <X /> : <Menu />}
           </button>
         </div>
-        {menuOpen && (
+        {menu && (
           <nav
-            id="mobile-nav"
             className="mobile-nav"
+            id="mobile-nav"
             aria-label="Mobile navigation"
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-                <ArrowUpRight size={18} />
+            {[...links, ["#visit", "Plan your visit"]].map(([h, l]) => (
+              <a key={h} href={h} onClick={() => setMenu(false)}>
+                {l}
+                <ArrowUpRight size={17} />
               </a>
             ))}
-            <a href="#tickets" onClick={() => setMenuOpen(false)}>
-              Tickets & packages
-              <Ticket size={18} />
-            </a>
           </nav>
         )}
       </header>
-
       <main id="main">
-        <section id="home" className="hero" aria-labelledby="hero-title">
-          <picture className="hero-picture">
-            <source
-              media="(max-width: 600px)"
-              srcSet={`${base}images/park-mobile.webp`}
-            />
-            <img
-              src={`${base}images/park-hero.webp`}
-              alt="Concept rendering of colourful slides, hot-air balloons, play areas and glamping nestled in a forested mountain valley"
-              fetchPriority="high"
-              width="1536"
-              height="1025"
-            />
-          </picture>
-          <div className="hero-shade" />
+        <section className="hero" id="home" aria-labelledby="hero-title">
+          <div className="hero-night-scene" />
+          <div className="hero-day-scene" />
+          <div className="hero-wash" />
+          <div className="hero-stars" aria-hidden="true">
+            ✦<span>✧</span>
+            <i>✧</i>
+          </div>
           <div className="hero-content container">
-            <span className="eyebrow hero-eyebrow">
-              <span className="tiny-star">✦</span> A MOUNTAIN FULL OF ADVENTURES
+            <span className="eyebrow">
+              <span className="live-dot" />
+              {night
+                ? "WHEN THE GARDEN STARTS TO GLOW"
+                : "LET YOUR DAYDREAMS COME OUT TO PLAY"}
             </span>
             <h1 id="hero-title">
-              Big thrills.
+              Follow the moon.
               <br />
-              Cool mountain
-              <br />
-              <span className="hero-air">
-                air.
-                <svg viewBox="0 0 150 17" aria-hidden="true">
-                  <path d="M4 11c39-12 79-12 140-5M17 15c45-7 77-5 113-5" />
-                </svg>
-              </span>
+              Find your <em>magic.</em>
             </h1>
             <p>
-              More colour. More play. More “one more go.”
-              <br />
-              Your next happy place is up in the highlands.
+              A garden of big imaginations, little discoveries,
+              <br className="desktop-break" /> and moments that shine a little
+              brighter.
             </p>
-            <a className="button button-orange" href="#attractions">
-              Let’s find your adventure{" "}
-              <span className="button-circle">
-                <ArrowUpRight size={20} />
-              </span>
+            <a className="button" href="#attractions">
+              Step into the wonder <ArrowUpRight size={20} />
             </a>
-            <div className="hero-note">
-              <Trees size={16} /> Forest views. Family fun. A breath of fresh
-              air.
-            </div>
+            <a className="hero-secondary" href="#day-night">
+              <Play size={13} /> One garden. Two kinds of magic.
+            </a>
           </div>
-          <a
-            className="hero-sticker"
-            href="#trail"
-            aria-label="Find your happy trail"
-          >
-            <span>LESS SCROLLING</span>
-            <Smile size={43} strokeWidth={1.6} />
-            <strong>More wheeee!</strong>
-            <span>FIND YOUR HAPPY TRAIL ↗</span>
-          </a>
-          <span className="hero-caption">
-            Park concept artwork · Experiences subject to confirmation
-          </span>
-          <a className="scroll-cue" href="#welcome" aria-label="Discover more">
-            <ArrowDown size={19} />
-          </a>
-          <Wave />
-        </section>
-
-        <section
-          id="welcome"
-          className="welcome container"
-          aria-label="Welcome to Starvalley"
-        >
-          <div className="welcome-intro">
-            <span className="eyebrow">TAKE THE SCENIC ROUTE TO HAPPY</span>
-            <h2>
-              A little escape.
-              <br />A <span>big</span> adventure.
-            </h2>
-          </div>
-          <p>
-            Tucked into the green hills of Cameron Highlands, a colourful world
-            of play is taking shape. Come for the adventure. Stay for the
-            moments in between.
-          </p>
-          <div className="welcome-sketch" aria-hidden="true">
-            <Balloon />
+          <div className="hero-bottom container">
             <span>
-              Meet you
-              <br />
-              up here!
+              <MapPin size={14} /> CAMERON HIGHLANDS, MALAYSIA
             </span>
-            <svg viewBox="0 0 100 40">
-              <path d="M8 8c38 48 81 8 60 3-17-3-10 33 22 23m-10-7 11 7-11 2" />
-            </svg>
+            <a href="#welcome" aria-label="Discover the garden">
+              <ArrowDown size={19} />
+            </a>
+            <span>LIGHTING & GARDEN CONCEPT PREVIEW</span>
+          </div>
+          <div className="hero-seal" aria-hidden="true">
+            <Moon size={28} />
+            <span>
+              MADE FOR
+              <br />
+              <b>wonder.</b>
+            </span>
+            <Sparkles size={15} />
           </div>
         </section>
-
-        <div className="ribbon-window" aria-hidden="true">
-          <div className="fun-ribbon">
-            <div>
-              SLIDE <span>✳</span> SOAR <span>✳</span> BOUNCE <span>✳</span>{" "}
-              EXPLORE <span>✳</span> REPEAT <span>✳</span> SLIDE <span>✳</span>{" "}
-              SOAR <span>✳</span> BOUNCE <span>✳</span> EXPLORE <span>✳</span>
+        <section className="welcome container" id="welcome">
+          <span className="eyebrow">WELCOME TO MOONLIGHT GARDEN</span>
+          <h2>
+            Some places you visit.
+            <br />
+            <em>This one, you step into.</em>
+          </h2>
+          <p>
+            Let curiosity take the lead. Wander through colourful gardens, meet
+            larger-than-life creations, and become part of the art. Then stay in
+            your daydream a little longer — there’s a whole new world imagined
+            after dark.
+          </p>
+          <div className="welcome-charm" aria-hidden="true">
+            ✧
+            <span>
+              a little out
+              <br />
+              of the ordinary
+            </span>
+          </div>
+        </section>
+        <section className="day-night section-space" id="day-night">
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">FROM DAYDREAMS TO MOONBEAMS</span>
+                <h2>
+                  One garden.
+                  <br />
+                  <em>Twice the wonder.</em>
+                </h2>
+              </div>
+              <p>
+                Pick your light. Find your moment.
+                <br />
+                Watch the whole website change with you.
+              </p>
+            </div>
+            <div
+              className="experience-switch"
+              role="group"
+              aria-label="Choose day or night"
+            >
+              <button
+                className={!night ? "active" : ""}
+                aria-pressed={!night}
+                onClick={() => setNight(false)}
+              >
+                <Sun size={20} />
+                <span>
+                  By daylight<small>Colour. Curiosity. Discovery.</small>
+                </span>
+                <ArrowUpRight size={18} />
+              </button>
+              <button
+                className={night ? "active" : ""}
+                aria-pressed={night}
+                onClick={() => setNight(true)}
+              >
+                <Moon size={20} />
+                <span>
+                  By moonlight<small>Glow. Wonder. A little romance.</small>
+                </span>
+                <ArrowUpRight size={18} />
+              </button>
+            </div>
+            <div className="experience-feature">
+              <div className="experience-visual">
+                {night ? (
+                  <video
+                    controls
+                    playsInline
+                    preload="none"
+                    poster={asset("rainbow.jpg")}
+                    aria-label="Moonlight Garden lighting concept film"
+                    src={`${base}media/after-dark.mp4`}
+                  />
+                ) : (
+                  <img
+                    src={asset("map.webp")}
+                    alt="Colourful illustrated Moonlight Garden concept with giant moon, maze and themed installations"
+                    width="1491"
+                    height="1055"
+                    loading="lazy"
+                  />
+                )}
+                <span className="image-label">
+                  {night
+                    ? "LIGHTING DESIGN CONCEPT"
+                    : "ILLUSTRATED GARDEN CONCEPT"}
+                </span>
+              </div>
+              <div className="experience-copy">
+                <span className="eyebrow">
+                  {night ? "THE EVENING CHAPTER" : "THE DAYLIGHT CHAPTER"}
+                </span>
+                <h3>
+                  {night ? (
+                    <>
+                      When the ordinary
+                      <br />
+                      turns <em>extraordinary.</em>
+                    </>
+                  ) : (
+                    <>
+                      A little fresh air.
+                      <br />A lot of <em>imagination.</em>
+                    </>
+                  )}
+                </h3>
+                <p>
+                  {night
+                    ? "Rainbow arches glow. Garden paths shimmer. Familiar shapes take on a little mystery. Discover the atmosphere imagined in the lighting design concept."
+                    : "Follow rainbow paths, get happily lost in the maze, and meet the giant creations that make this garden a world of its own."}
+                </p>
+                <a className="text-link" href="#attractions">
+                  Explore this chapter <ArrowUpRight size={17} />
+                </a>
+                <small>
+                  Concept experience. Final operating hours and admission
+                  arrangements to be confirmed.
+                </small>
+              </div>
             </div>
           </div>
-        </div>
-
+        </section>
         <section
-          id="attractions"
           className="attractions-section section-space container"
-          aria-labelledby="attractions-title"
+          id="attractions"
         >
           <div className="section-heading">
             <div>
               <span className="eyebrow">
-                <Sparkles size={15} /> THE FUN STARTS HERE
+                <Sparkles size={14} /> AROUND EVERY CORNER, A LITTLE WONDER
               </span>
-              <h2 id="attractions-title">
-                Pick your kind
+              <h2>
+                Say hello to
                 <br />
-                of <span className="serif-play">happy.</span>
+                <em>the extraordinary.</em>
               </h2>
             </div>
-            <div className="section-aside">
-              <p>
-                Big adventures for the thrill seekers.
-                <br />
-                Little discoveries for the daydreamers.
-                <br />A whole mountain of possibilities.
-              </p>
-              <span className="handwritten">
-                Go on. Pick your favourite. <ArrowDown size={22} />
-              </span>
-            </div>
+            <p>
+              Giant smiles. Colourful detours.
+              <br />
+              And a moon you’ll remember.
+            </p>
           </div>
-          <div
-            className="filter-bar"
-            role="group"
-            aria-label="Filter attractions"
-          >
-            {categories.map((item) => (
+          <div className="filters" role="group" aria-label="Filter attractions">
+            {categories.map((c) => (
               <button
-                key={item}
-                className={`filter-chip ${category === item ? "active" : ""}`}
-                aria-pressed={category === item}
-                onClick={() => setCategory(item)}
+                key={c}
+                className={category === c ? "active" : ""}
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
               >
-                {item === "All experiences" && <Compass size={16} />}
-                {item}
+                {c}
               </button>
             ))}
-            <span className="filter-count" aria-live="polite">
-              {visibleAttractions.length} experiences to explore
+            <span aria-live="polite">
+              {
+                attractions.filter(
+                  (a) =>
+                    category === "All experiences" || a.category === category,
+                ).length
+              }{" "}
+              little worlds to discover
             </span>
           </div>
           <div className="attractions-grid">
-            {visibleAttractions.map((attraction, index) => (
-              <article
-                key={attraction.id}
-                className={`attraction-card ${attraction.color} ${index === 0 && category === "All experiences" ? "feature-card" : ""}`}
-              >
-                <button
-                  className="attraction-image-button"
-                  aria-label={`Discover ${attraction.name}`}
-                  onClick={() =>
-                    setDialogState({ type: "attraction", attraction })
-                  }
-                >
-                  <span
-                    className={`park-crop ${attraction.imageClass}`}
-                    role="img"
-                    aria-label={`${attraction.name} area in the park concept artwork`}
-                  />
-                  <span className="image-concept">CONCEPT PREVIEW</span>
-                  {attraction.id === "slide" && (
-                    <span className="ride-badge">
-                      100
-                      <span>
-                        METRES OF
+            {attractions
+              .filter(
+                (a) =>
+                  category === "All experiences" || a.category === category,
+              )
+              .map((a) => (
+                <article className={`attraction-card item-${a.id}`} key={a.id}>
+                  <button
+                    className="attraction-image-button"
+                    aria-label={`Discover ${a.name}`}
+                    onClick={() => setModal(a)}
+                  >
+                    <Art item={a} />
+                    <span className="image-label">CONCEPT PREVIEW</span>
+                    {a.id === "moon" && (
+                      <span className="moon-card-tag">
+                        Meet me
                         <br />
-                        WHEEEE!
+                        <em>under the moon.</em>
                       </span>
-                    </span>
-                  )}
-                </button>
-                <button
-                  className={`save-attraction icon-button ${saved.includes(attraction.id) ? "is-saved" : ""}`}
-                  aria-label={`${saved.includes(attraction.id) ? "Remove" : "Save"} ${attraction.name}`}
-                  aria-pressed={saved.includes(attraction.id)}
-                  onClick={() => toggleSaved(attraction.id)}
-                >
-                  <Bookmark
-                    size={19}
-                    fill={
-                      saved.includes(attraction.id) ? "currentColor" : "none"
-                    }
-                  />
-                </button>
-                <div className="attraction-copy">
-                  <span className="card-kicker">{attraction.kicker}</span>
-                  <h3>
-                    <button
-                      onClick={() =>
-                        setDialogState({ type: "attraction", attraction })
-                      }
-                    >
-                      {attraction.name}
-                      <ArrowUpRight size={25} />
-                    </button>
-                  </h3>
-                  <p>{attraction.description}</p>
-                </div>
-              </article>
-            ))}
+                    )}
+                  </button>
+                  <button
+                    className="save-attraction icon-button"
+                    aria-label={`${saved.includes(a.id) ? "Remove" : "Save"} ${a.name}`}
+                    aria-pressed={saved.includes(a.id)}
+                    onClick={() => toggle(a.id)}
+                  >
+                    <Bookmark
+                      size={17}
+                      fill={saved.includes(a.id) ? "currentColor" : "none"}
+                    />
+                  </button>
+                  <div className="attraction-copy">
+                    <span className="eyebrow">{a.kicker}</span>
+                    <h3>
+                      <button onClick={() => setModal(a)}>
+                        {a.name}
+                        <ArrowUpRight size={22} />
+                      </button>
+                    </h3>
+                    <p>{a.description}</p>
+                  </div>
+                </article>
+              ))}
           </div>
-          <p className="section-footnote">
-            <Sun size={15} /> A peek at what’s planned. Attraction availability
-            and requirements are to be confirmed.
+          <p className="footnote">
+            Descriptive attraction names follow supplied materials. Final names,
+            availability and visitor requirements may change.
           </p>
         </section>
-
-        <section
-          id="trail"
-          className="trail-section section-space"
-          aria-labelledby="trail-title"
-        >
+        <section className="journey section-space" id="trail">
           <div className="container">
             <div className="section-heading">
               <div>
                 <span className="eyebrow">
-                  <Route size={15} /> YOUR DAY, YOUR WAY
+                  <Route size={14} /> EVERY VISIT STARTS WITH A LITTLE CURIOSITY
                 </span>
-                <h2 id="trail-title">
-                  Follow your
+                <h2>
+                  How will your
                   <br />
-                  <span className="serif-play">happy trail.</span>
+                  <em>story unfold?</em>
                 </h2>
               </div>
-              <p className="trail-intro">
-                No two adventures have to be the same.
-                <br />
-                Tell us your mood. We’ll find your fun.
+              <p>
+                Your very own garden journey.
+                <br />A few ideas. Endless imagination.
               </p>
             </div>
-            <div className="trail-layout">
-              <div className="trail-controls">
+            <div className="journey-layout">
+              <div>
                 <div
                   className="trail-options"
                   role="group"
-                  aria-label="Choose your adventure style"
+                  aria-label="Choose your journey"
                 >
-                  {trails.map((option) => (
+                  {trails.map((t, i) => (
                     <button
-                      key={option.id}
-                      className={`trail-option ${trail.id === option.id ? "selected" : ""}`}
-                      aria-pressed={trail.id === option.id}
-                      onClick={() => {
-                        setTrail(option);
-                        setRouteSaved(false);
-                      }}
+                      className={trail.id === t.id ? "selected" : ""}
+                      key={t.id}
+                      aria-pressed={trail.id === t.id}
+                      onClick={() => setTrail(t)}
                     >
-                      {option.icon === "spark" ? (
-                        <Sparkles size={22} />
-                      ) : option.icon === "smile" ? (
-                        <Smile size={22} />
+                      {i === 0 ? (
+                        <Moon size={21} />
+                      ) : i === 1 ? (
+                        <Smile size={21} />
                       ) : (
-                        <Leaf size={22} />
+                        <Sparkles size={21} />
                       )}
-                      <span>{option.label}</span>
-                      <ArrowUpRight size={20} />
+                      <span>{t.label}</span>
+                      <ArrowUpRight size={18} />
                     </button>
                   ))}
                 </div>
-                <p className="trail-hint">
-                  A little inspiration, not a timed itinerary.
-                  <br />
-                  Check attraction availability before visiting.
+                <p className="footnote">
+                  Suggested discoveries, not a timed or navigational route.
                 </p>
                 {saved.length > 0 && (
                   <div className="saved-summary">
-                    <Bookmark size={17} />
-                    <span>
-                      {saved.length}{" "}
-                      {saved.length === 1 ? "experience" : "experiences"} in
-                      your adventure
-                    </span>
-                    <button
-                      onClick={() => {
-                        setSaved([]);
-                        setRouteSaved(false);
-                        notify("Your saved adventure has been cleared.");
-                      }}
-                    >
-                      Clear
-                    </button>
+                    <Bookmark size={15} />
+                    <span>{saved.length} saved discoveries</span>
+                    <button onClick={() => setSaved([])}>Clear</button>
+                    <div>
+                      {saved.map((id) => (
+                        <button key={id} onClick={() => setModal(find(id))}>
+                          {find(id).name}
+                          <ArrowUpRight size={12} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
-              <div className="trail-postcard">
-                <div className="postcard-top">
-                  <span>THE STARVALLEY FIELD NOTES</span>
-                  <Compass size={23} />
+              <div className="journey-card">
+                <div className="journey-card-top">
+                  <span>YOUR LITTLE BOOK OF WONDER</span>
+                  <Compass size={22} />
                 </div>
-                <div className="postcard-body">
-                  <div className="trail-illustration" aria-hidden="true">
-                    <svg viewBox="0 0 300 240" fill="none">
-                      <path
-                        d="M0 174 58 99l42 50 53-97 70 104 41-48 36 65v67H0Z"
-                        fill="#d9e2c6"
-                      />
-                      <path
-                        d="M0 208 48 162l43 24 59-65 64 60 44-25 42 40v44H0Z"
-                        fill="#a3bb8e"
-                      />
-                      <path
-                        d="M52 201c-30-63 126-17 158-71s-96-17-49-71"
-                        stroke="#fff8e9"
-                        strokeWidth="19"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M52 201c-30-63 126-17 158-71s-96-17-49-71"
-                        stroke="#173e2d"
-                        strokeWidth="2"
-                        strokeDasharray="5 7"
-                      />
-                      <circle cx="161" cy="59" r="18" fill="#f47b38" />
-                      <circle cx="211" cy="130" r="18" fill="#f47b38" />
-                      <circle cx="52" cy="201" r="18" fill="#f47b38" />
-                      <text
-                        x="161"
-                        y="65"
-                        textAnchor="middle"
-                        fill="#173e2d"
-                        fontSize="18"
-                        fontWeight="700"
-                      >
-                        1
-                      </text>
-                      <text
-                        x="211"
-                        y="136"
-                        textAnchor="middle"
-                        fill="#173e2d"
-                        fontSize="18"
-                        fontWeight="700"
-                      >
-                        2
-                      </text>
-                      <text
-                        x="52"
-                        y="207"
-                        textAnchor="middle"
-                        fill="#173e2d"
-                        fontSize="18"
-                        fontWeight="700"
-                      >
-                        3
-                      </text>
-                      <circle cx="49" cy="41" r="22" fill="#ffd34e" />
-                    </svg>
-                    <Balloon />
+                <div className="journey-inner">
+                  <div className="journey-moon" aria-hidden="true">
+                    <span>✧</span>
+                    <Moon size={80} strokeWidth={0.7} />
+                    <i>✦</i>
+                    <small>
+                      once upon
+                      <br />a moonlight
+                    </small>
                   </div>
-                  <div className="trail-route" key={trail.id}>
-                    <span className="card-kicker">
-                      YOUR SUGGESTED ADVENTURE
+                  <div className="trail-route">
+                    <span className="eyebrow">
+                      CHAPTER {trails.indexOf(trail) + 1}
                     </span>
                     <h3>{trail.title}</h3>
                     <p>{trail.subtitle}</p>
                     <ol>
-                      {trail.stops.map((id, index) => (
+                      {trail.stops.map((id, i) => (
                         <li key={id}>
-                          <span>{index + 1}</span>
-                          <button
-                            onClick={() =>
-                              setDialogState({
-                                type: "attraction",
-                                attraction: findAttraction(id),
-                              })
-                            }
-                          >
-                            {findAttraction(id).name}
-                            <ArrowUpRight size={15} />
+                          <span>{i + 1}</span>
+                          <button onClick={() => setModal(find(id))}>
+                            {find(id).name}
+                            <ArrowUpRight size={14} />
                           </button>
                         </li>
                       ))}
                     </ol>
                   </div>
                 </div>
-                <div className="postcard-bottom">
-                  <span>
-                    GOOD MEMORIES AHEAD <span aria-hidden="true">✦</span>
-                  </span>
+                <div className="journey-card-bottom">
+                  <span>GOOD STORIES START HERE ✧</span>
                   <button
-                    className="text-button"
+                    className="text-link"
                     onClick={() => {
-                      setSaved((previous) => [
-                        ...new Set([...previous, ...trail.stops]),
-                      ]);
-                      setRouteSaved(true);
-                      notify(
-                        "Trail saved on this device. Let the daydreaming begin!",
-                      );
+                      setSaved((p) => [...new Set([...p, ...trail.stops])]);
+                      toast("Your chapter is saved on this device.");
                     }}
                   >
-                    {routeSaved ? <Check size={16} /> : <Plus size={16} />}
-                    {routeSaved ? "Trail saved" : "Save this trail"}
+                    <Plus size={16} /> Save this journey
                   </button>
                 </div>
               </div>
             </div>
           </div>
-          <Wave />
         </section>
-
-        <section
-          id="park-map"
-          className="map-section section-space container"
-          aria-labelledby="map-title"
-        >
+        <section className="map-section section-space container" id="park-map">
           <div className="section-heading">
             <div>
               <span className="eyebrow">
-                <MapPin size={15} /> GET THE BIG PICTURE
+                <MapPin size={14} /> LET CURIOSITY BE YOUR COMPASS
               </span>
-              <h2 id="map-title">
-                A whole valley
+              <h2>
+                A map to your
                 <br />
-                of <span className="serif-play">“what’s next?”</span>
+                <em>next “wow”.</em>
               </h2>
             </div>
             <p>
-              Follow your curiosity.
+              Tap a little world.
               <br />
-              Tap a marker and take a closer look.
+              Find something wonderful.
             </p>
           </div>
           <div className="map-layout">
             <div className="map-art">
               <img
-                src={`${base}images/${showLabels ? "park-overview" : "park-hero"}.webp`}
-                width="1536"
-                height="1025"
+                src={asset("map.webp")}
+                alt="Supplied illustrated Moonlight Garden concept map"
+                width="1491"
+                height="1055"
                 loading="lazy"
-                alt={
-                  showLabels
-                    ? "Original supplied concept overview with attraction labels"
-                    : "Clean concept overview of the proposed forest amusement park"
-                }
               />
-              <button
-                className="map-label-toggle"
-                aria-pressed={showLabels}
-                onClick={() => setShowLabels(!showLabels)}
-              >
-                <MapPin size={14} />
-                {showLabels ? "Hide artwork labels" : "View original labels"}
-              </button>
-              {attractions.map((attraction, index) => (
+              {attractions.map((a, i) => (
                 <button
-                  key={attraction.id}
-                  className={`map-pin ${mapSelection === attraction.id ? "selected" : ""}`}
-                  style={{ left: `${attraction.x}%`, top: `${attraction.y}%` }}
-                  aria-label={`Show ${attraction.name} on overview`}
-                  aria-pressed={mapSelection === attraction.id}
-                  onClick={() => setMapSelection(attraction.id)}
+                  key={a.id}
+                  className={`map-pin ${mapId === a.id ? "selected" : ""}`}
+                  style={{ left: `${a.x}%`, top: `${a.y}%` }}
+                  aria-label={`Show ${a.name} on overview`}
+                  aria-pressed={mapId === a.id}
+                  onClick={() => setMapId(a.id)}
                 >
-                  {index + 1}
+                  {i + 1}
                 </button>
               ))}
-              <span className="map-art-caption">
-                CONCEPT OVERVIEW · NOT A NAVIGATION MAP
-              </span>
             </div>
             <aside className="map-sidebar">
-              <span className="eyebrow">YOUR NEXT DISCOVERY</span>
-              <div
-                className={`map-detail-image park-crop ${activeMapAttraction.imageClass}`}
-                role="img"
-                aria-label={`${activeMapAttraction.name} concept detail`}
-              />
-              <h3>{activeMapAttraction.name}</h3>
-              <p>{activeMapAttraction.description}</p>
+              <span className="eyebrow">A LITTLE CLOSER LOOK</span>
+              <h3>{find(mapId).name}</h3>
+              <p>{find(mapId).description}</p>
               <button
-                className="text-button"
-                onClick={() =>
-                  setDialogState({
-                    type: "attraction",
-                    attraction: activeMapAttraction,
-                  })
-                }
+                className="text-link"
+                onClick={() => setModal(find(mapId))}
               >
-                Take a closer look <ArrowUpRight size={18} />
+                Discover the story <ArrowUpRight size={16} />
               </button>
               <div
                 className="map-list"
                 role="group"
-                aria-label="Park overview attractions"
+                aria-label="Garden map attractions"
               >
-                {attractions.map((attraction, index) => (
+                {attractions.map((a, i) => (
                   <button
-                    key={attraction.id}
-                    className={mapSelection === attraction.id ? "active" : ""}
-                    aria-pressed={mapSelection === attraction.id}
-                    onClick={() => setMapSelection(attraction.id)}
+                    key={a.id}
+                    className={mapId === a.id ? "active" : ""}
+                    aria-pressed={mapId === a.id}
+                    onClick={() => setMapId(a.id)}
                   >
-                    <span>{index + 1}</span>
-                    {attraction.name}
-                    <ArrowUpRight size={15} />
+                    <span>{i + 1}</span>
+                    {a.name}
+                    <ArrowUpRight size={13} />
                   </button>
                 ))}
               </div>
             </aside>
           </div>
-          <p className="section-footnote">
-            Based on the supplied concept artwork. Layout, experiences and
-            operational details may change.
+          <p className="footnote">
+            Illustrated concept overview, not a visitor navigation map. Layout,
+            retail references and facilities are subject to confirmation.
           </p>
         </section>
-
-        <section
-          id="stay-dine"
-          className="stay-section section-space"
-          aria-labelledby="stay-title"
-        >
+        <section className="making section-space" id="making">
           <div className="container">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">
-                  <Tent size={15} /> THERE’S NO NEED TO RUSH
-                </span>
-                <h2 id="stay-title">
-                  A little more
+                <span className="eyebrow">MADE BY HAND. DREAMED UP BIG.</span>
+                <h2>
+                  Before the magic,
                   <br />
-                  <span className="serif-play">mountain time.</span>
+                  <em>there are the makers.</em>
                 </h2>
               </div>
               <p>
-                When your day deserves an encore.
+                A peek behind the scenes.
                 <br />
-                Dream of a longer escape among the trees.
+                Real hands bringing a dream to life.
               </p>
             </div>
-            <div className="stay-grid">
-              <article className="stay-card glamping-card">
-                <div
-                  className="stay-image park-crop crop-glamping"
-                  role="img"
-                  aria-label="Premium glamping in the park concept"
+            <div className="making-grid">
+              <article className="making-film">
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={asset("making.jpg")}
+                  src={`${base}media/the-making.mp4`}
+                  aria-label="Construction progress at ArtVo Cameron dated 2 September 2026"
                 />
-                <span className="image-concept">CONCEPT PREVIEW</span>
-                <div className="stay-copy">
-                  <Tent size={27} />
-                  <span className="card-kicker">STAY A LITTLE LONGER</span>
-                  <h3>
-                    Wake up somewhere
-                    <br />a little more wonderful.
-                  </h3>
+                <div>
+                  <span className="eyebrow">
+                    THE GARDEN TAKES SHAPE · 02 SEPTEMBER 2026
+                  </span>
+                  <h3>Big dreams, from the ground up.</h3>
                   <p>
-                    Explore the premium glamping concept, tucked into the green.
+                    A dated look at the terraced garden and moon structure under
+                    construction. A work in progress, with wonder on the
+                    horizon.
                   </p>
-                  <button
-                    className="text-button"
-                    onClick={() => setDialogState({ type: "enquiry" })}
-                  >
-                    Enquire about glamping <ArrowUpRight size={18} />
-                  </button>
                 </div>
               </article>
-              <div className="dining-stack">
-                <article className="dining-card">
-                  <div
-                    className="dining-image park-crop crop-restaurant"
-                    role="img"
-                    aria-label="Mongolian camp restaurant concept"
-                  />
-                  <div>
-                    <Utensils size={24} />
-                    <h3>
-                      Good food.
-                      <br />
-                      Great company.
-                    </h3>
-                    <p>
-                      A Mongolian camp restaurant is part of the park concept.
-                    </p>
-                    <button
-                      className="text-button"
-                      onClick={() => setDialogState({ type: "enquiry" })}
-                    >
-                      Dining enquiries <ArrowUpRight size={17} />
-                    </button>
-                  </div>
-                </article>
-                <article className="rest-card">
-                  <div>
-                    <Sun size={26} />
-                    <h3>Pause. Refuel. Repeat.</h3>
-                    <p>
-                      Sheltered dining and resting areas are shown in the
-                      concept. Because a great day needs little breaks, too.
-                    </p>
-                  </div>
-                  <Heart size={57} strokeWidth={1.2} />
-                </article>
-              </div>
+              <article className="christmas-story">
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={asset("christmas.jpg")}
+                  src={`${base}media/christmas.mp4`}
+                  aria-label="Christmas making-of teaser showing artists and installations"
+                />
+                <div>
+                  <Heart size={22} />
+                  <span className="eyebrow">
+                    A LITTLE CHRISTMAS BEHIND THE SCENES
+                  </span>
+                  <h3>
+                    The best gifts
+                    <br />
+                    take a little <em>making.</em>
+                  </h3>
+                  <p>
+                    Mosaic by mosaic. Brushstroke by brushstroke. Meet the
+                    people giving the garden its personality.
+                  </p>
+                </div>
+              </article>
             </div>
-            <p className="section-footnote">
-              Accommodation rates, menus, facilities and reservations are to be
-              confirmed.
+            <p className="footnote">
+              Construction and making-of footage shows progress at the time of
+              filming. It does not establish current opening status. Video
+              excerpts are silent.
             </p>
           </div>
         </section>
-
-        <section
-          id="tickets"
-          className="ticket-section section-space container"
-          aria-labelledby="ticket-title"
-        >
-          <div className="giant-ticket">
-            <div className="ticket-main">
+        <section className="visit-section section-space container" id="visit">
+          <div className="visit-ticket">
+            <div>
               <span className="eyebrow">
-                <Ticket size={16} /> YOUR NEXT HAPPY PLACE
+                <Ticket size={16} /> YOUR NEXT CHAPTER IS COMING
               </span>
-              <h2 id="ticket-title">
-                Good times
+              <h2>
+                A little closer
                 <br />
-                are on the way<span>!</span>
+                to <em>the magic.</em>
               </h2>
               <p>
-                Already imagining your day here?
-                <br />
-                Let’s get your adventure on the horizon.
+                Dreaming of a visit? Ask the team about the latest
+                <br className="desktop-break" /> opening plans, admission and
+                visitor details.
               </p>
-              <button
-                className="button button-green"
-                onClick={() => setDialogState({ type: "enquiry" })}
-              >
+              <button className="button" onClick={() => setModal("enquiry")}>
                 Enquire about your visit <ArrowUpRight size={19} />
               </button>
-              <span className="ticket-disclaimer">
-                Opening date and ticket details coming soon.
+              <small>Opening and ticket details to be confirmed.</small>
+            </div>
+            <div className="ticket-moon" aria-hidden="true">
+              <Moon size={95} strokeWidth={0.8} />
+              <span>
+                ADMIT ONE
+                <br />
+                <em>imagination.</em>
               </span>
-            </div>
-            <div className="ticket-stub">
-              <span>ONE BIG DAY OF</span>
-              <Smile size={86} strokeWidth={1.2} />
-              <strong>happy.</strong>
-              <div className="ticket-barcode" aria-hidden="true" />
-              <span>CAMERON HIGHLANDS, MALAYSIA</span>
+              <div className="barcode" />
             </div>
           </div>
-        </section>
-
-        <section
-          id="visit"
-          className="visit-section section-space container"
-          aria-labelledby="visit-title"
-        >
-          <div className="visit-intro">
-            <span className="eyebrow">
-              <Navigation size={15} /> BEFORE THE ADVENTURE
-            </span>
-            <h2 id="visit-title">
-              A little planning.
-              <br />A lot to look
-              <br />
-              <span className="serif-play">forward to.</span>
-            </h2>
-            <div className="location-note">
-              <MapPin size={23} />
-              <div>
-                <strong>See you in the highlands.</strong>
-                <p>
-                  Armani Cameron Township
-                  <br />
-                  Habu, Ringlet · Cameron Highlands
-                  <br />
-                  Pahang, Malaysia
-                </p>
-                <a
-                  className="text-button"
-                  href="https://www.google.com/maps/search/?api=1&query=Armani+Cameron+Township+Habu+Ringlet"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Explore the area <ExternalLink size={15} />
-                </a>
-                <span className="location-caption">
-                  Visitor entrance and parking to be confirmed.
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="faq-list">
-            {faqs.map((faq) => (
-              <details key={faq.question}>
-                <summary>
-                  {faq.question}
-                  <Plus size={21} />
-                </summary>
-                <p>{faq.answer}</p>
-              </details>
-            ))}
-            <div className="faq-contact">
-              <span>Something else on your mind?</span>
-              <button
-                className="text-button"
-                onClick={() => setDialogState({ type: "enquiry" })}
-              >
-                Let’s talk <ArrowUpRight size={17} />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="closing-banner"
-          aria-label="Plan your mountain adventure"
-        >
-          <div className="container">
-            <Mountain size={46} strokeWidth={1.4} />
-            <p>
-              Fresh air. Full hearts.
-              <br />
-              <strong>See you up here.</strong>
-            </p>
-            <a className="button button-cream" href="#trail">
-              Find your happy trail <ArrowUpRight size={18} />
-            </a>
-            <span className="closing-spark" aria-hidden="true">
-              ✳
-            </span>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <div className="container">
-          <div className="footer-main">
+          <div className="visit-layout">
             <div>
-              <Brand footer />
-              <p>
-                A mountain full of adventures.
-                <br />A day full of possibilities.
-              </p>
-            </div>
-            <div className="footer-links">
-              <span>COME ON IN</span>
-              {navLinks.map((link) => (
-                <a key={link.href} href={link.href}>
-                  {link.label}
-                </a>
-              ))}
-            </div>
-            <div className="footer-contact">
-              <span>LET’S MAKE A DAY OF IT</span>
-              <button
-                className="text-button"
-                onClick={() => setDialogState({ type: "enquiry" })}
-              >
-                Get in touch <ArrowUpRight size={17} />
-              </button>
-              <a href="mailto:contact.armanicameron@gmail.com">
-                Township enquiries <Mail size={15} />
-              </a>
-              <p>
-                Habu, Cameron Highlands
+              <span className="eyebrow">BEFORE YOUR STORY BEGINS</span>
+              <h2>
+                A few things
+                <br />
+                <em>to know.</em>
+              </h2>
+              <p className="location">
+                <MapPin size={18} /> Habu, Ringlet · Cameron Highlands
                 <br />
                 Pahang, Malaysia
               </p>
+              <a
+                className="text-link"
+                href="https://www.google.com/maps/search/?api=1&query=Armani+Cameron+Township+Habu+Ringlet"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Explore the township area <ExternalLink size={14} />
+              </a>
+              <p className="footnote">
+                Exact visitor entrance and parking to be confirmed.
+              </p>
             </div>
-            <Balloon className="footer-balloon" />
+            <div className="faq-list">
+              {faqs.map((f) => (
+                <details key={f.question}>
+                  <summary>
+                    {f.question}
+                    <Plus size={20} />
+                  </summary>
+                  <p>{f.answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
-          <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} Starvalley website concept.
-            </span>
+        </section>
+        <div className="closing">
+          <Sparkles size={30} />
+          <p>
+            Come curious. <em>Leave a little enchanted.</em>
+          </p>
+          <a href="#home" aria-label="Back to top">
+            <ArrowUpRight size={24} />
+          </a>
+        </div>
+      </main>
+      <footer className="site-footer container">
+        <div className="footer-main">
+          <div>
+            <Brand />
             <p>
-              Working name · Concept artwork · Details subject to confirmation
+              A world of art, imagination
+              <br />
+              and a little moonlight.
             </p>
+          </div>
+          <div>
+            <span className="eyebrow">FIND YOUR WONDER</span>
+            {links.map(([h, l]) => (
+              <a href={h} key={h}>
+                {l}
+              </a>
+            ))}
+          </div>
+          <div>
+            <span className="eyebrow">LET’S START A CONVERSATION</span>
+            <button className="text-link" onClick={() => setModal("enquiry")}>
+              Township enquiries <ArrowUpRight size={16} />
+            </button>
             <a
               href="https://armanicameron.com.my/leisure/"
               target="_blank"
               rel="noreferrer"
             >
-              Township reference <ArrowUpRight size={13} />
+              Armani Cameron <ExternalLink size={13} />
             </a>
+            <p>
+              Habu · Cameron Highlands
+              <br />
+              Pahang, Malaysia
+            </p>
           </div>
         </div>
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} Moonlight Garden website concept.
+          </span>
+          <span>Concept visuals · Final details subject to confirmation</span>
+          <span>IMAGINATION LOOKS GOOD ON YOU ✧</span>
+        </div>
       </footer>
-
       <dialog
         ref={dialog}
-        className={`detail-dialog ${dialogState?.type === "enquiry" ? "enquiry-dialog" : ""}`}
-        onCancel={(event) => {
-          event.preventDefault();
-          closeDialog();
-        }}
-        onClick={(event) => {
-          if (event.target === dialog.current) closeDialog();
-        }}
+        className="detail-dialog"
         aria-labelledby="dialog-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        onClick={(e) => {
+          if (e.target === dialog.current) close();
+        }}
       >
         <button
           className="dialog-close icon-button"
           aria-label="Close details"
-          onClick={closeDialog}
+          onClick={close}
         >
-          <X size={22} />
+          <X size={21} />
         </button>
-        {dialogState?.type === "attraction" && (
+        {modal && modal !== "enquiry" ? (
           <>
-            <div
-              className={`dialog-image park-crop ${dialogState.attraction.imageClass}`}
-              role="img"
-              aria-label={`${dialogState.attraction.name} in the concept rendering`}
-            />
+            <Art item={modal} className="dialog-image" />
             <div className="dialog-copy">
               <span className="eyebrow">
-                {dialogState.attraction.category} · CONCEPT PREVIEW
+                {modal.category} · CONCEPT PREVIEW
               </span>
-              <h2 id="dialog-title">{dialogState.attraction.name}</h2>
-              <p>{dialogState.attraction.detail}</p>
-              <div className="detail-status">
-                <Sun size={19} />
-                <div>
-                  <strong>Good to know before you go</strong>
-                  <span>
-                    Availability, prices and participation requirements to be
-                    confirmed.
-                  </span>
-                </div>
-              </div>
-              <button
-                className="button button-green"
-                onClick={() => toggleSaved(dialogState.attraction.id)}
-              >
-                {saved.includes(dialogState.attraction.id) ? (
+              <h2 id="dialog-title">{modal.name}</h2>
+              <p>{modal.detail}</p>
+              <p className="detail-status">
+                <Sparkles size={18} /> Opening, admission and participation
+                details to be confirmed.
+              </p>
+              <button className="button" onClick={() => toggle(modal.id)}>
+                {saved.includes(modal.id) ? (
                   <Check size={17} />
                 ) : (
                   <Bookmark size={17} />
                 )}{" "}
-                {saved.includes(dialogState.attraction.id)
-                  ? "Saved to your adventure"
-                  : "Add to my adventure"}
+                {saved.includes(modal.id)
+                  ? "Saved to your journey"
+                  : "Add to my journey"}
               </button>
             </div>
           </>
-        )}
-        {dialogState?.type === "enquiry" && (
-          <div className="dialog-copy">
+        ) : modal === "enquiry" ? (
+          <div className="dialog-copy enquiry-copy">
             <span className="eyebrow">
-              <Mail size={15} /> LET THE DAYDREAMING BEGIN
+              <Mail size={15} /> YOUR STORY STARTS WITH A HELLO
             </span>
             <h2 id="dialog-title">
-              Your next adventure
+              A little curiosity.
               <br />
-              starts with a hello.
+              <em>A lovely place to start.</em>
             </h2>
             <p>
-              Prepare an enquiry for the Armani Cameron township team.
-              Ticketing, opening and booking details are still to be confirmed.
+              Prepare an enquiry for the Armani Cameron township team. Review
+              your draft before opening your email app.
             </p>
-            {!enquiryDraft ? (
-              <form className="enquiry-form" onSubmit={prepareEnquiry}>
+            {!draft ? (
+              <form className="enquiry-form" onSubmit={submit}>
                 <div className="form-row">
                   <label>
                     Your name
                     <input
                       name="name"
                       autoComplete="name"
-                      placeholder="Adventure starts with you"
-                      required
                       maxLength={100}
+                      required
+                      placeholder="Your name"
                     />
                   </label>
                   <label>
@@ -1154,106 +961,97 @@ function App() {
                       name="email"
                       type="email"
                       autoComplete="email"
-                      placeholder="you@example.com"
                       required
                       maxLength={254}
+                      placeholder="you@example.com"
                     />
                   </label>
                 </div>
                 <label>
-                  What are you dreaming of?
-                  <select name="interest" defaultValue="Park tickets & opening">
-                    <option>Park tickets & opening</option>
-                    <option>Family or group visit</option>
-                    <option>Premium glamping</option>
-                    <option>Dining</option>
-                    <option>Accessibility & visitor facilities</option>
+                  What are you curious about?
+                  <select name="interest">
+                    <option>Opening & tickets</option>
+                    <option>Family visit</option>
+                    <option>Day & night experiences</option>
+                    <option>Group enquiries</option>
+                    <option>Accessibility</option>
                   </select>
                 </label>
                 <label>
-                  Anything you’d like to ask?
+                  Your message
                   <textarea
                     name="message"
                     rows={3}
                     maxLength={2000}
-                    placeholder="Tell the team what you have in mind…"
                     required
+                    placeholder="Tell us what you’re dreaming of…"
                   />
                 </label>
                 {saved.length > 0 && (
-                  <p className="form-saved">
-                    <Bookmark size={15} />
-                    {saved.length} saved experiences will be included in your
-                    enquiry.
-                  </p>
+                  <small>
+                    {saved.length} saved discoveries will be included.
+                  </small>
                 )}
-                <button className="button button-green" type="submit">
-                  Prepare my enquiry <ArrowUpRight size={18} />
+                <button className="button" type="submit">
+                  Prepare my enquiry <ArrowUpRight size={17} />
                 </button>
-                <span className="form-note">
-                  Nothing is sent or stored on a server. You’ll review your
-                  draft first.
-                </span>
+                <small>
+                  Nothing is sent automatically or stored on a server.
+                </small>
               </form>
             ) : (
               <div className="enquiry-preview">
-                <div className="draft-heading">
-                  <Check size={19} />
-                  <strong>Your draft is ready to review.</strong>
-                </div>
-                <pre>{enquiryDraft}</pre>
-                <p>To: contact.armanicameron@gmail.com</p>
+                <p>
+                  <Check size={18} /> Your draft is ready.
+                </p>
+                <pre>{draft}</pre>
+                <p className="draft-recipient">
+                  To: contact.armanicameron@gmail.com
+                </p>
                 <div className="draft-actions">
                   <a
-                    className="button button-green"
-                    href={`mailto:contact.armanicameron@gmail.com?subject=${encodeURIComponent("Starvalley Amusement Park enquiry")}&body=${encodeURIComponent(enquiryDraft)}`}
+                    className="button"
+                    href={`mailto:contact.armanicameron@gmail.com?subject=${encodeURIComponent("Moonlight Garden enquiry")}&body=${encodeURIComponent(draft)}`}
                   >
-                    <Mail size={17} /> Open in email app
+                    <Mail size={16} /> Open in email app
                   </a>
                   <button
-                    className="button button-outline"
+                    className="text-link"
                     onClick={async () => {
                       try {
-                        await navigator.clipboard.writeText(enquiryDraft);
+                        await navigator.clipboard.writeText(draft);
                         setCopied(true);
                       } catch {
-                        notify("Please select and copy the draft text above.");
+                        toast("Please select and copy the draft above.");
                       }
                     }}
                   >
-                    {copied ? <Check size={17} /> : <Copy size={17} />}
+                    {copied ? <Check size={16} /> : <Copy size={16} />}{" "}
                     {copied ? "Copied" : "Copy draft"}
                   </button>
                 </div>
-                <button
-                  className="text-button edit-draft"
-                  onClick={() => setEnquiryDraft("")}
-                >
-                  Start a new draft
-                </button>
-                <span className="form-note">
-                  Opening your email app does not send the message. Review it
-                  and send when you’re ready.
-                </span>
+                <small>
+                  Opening your email app does not send the message. Review and
+                  send when you’re ready.
+                </small>
               </div>
             )}
           </div>
-        )}
+        ) : null}
       </dialog>
       <div
-        className={`toast ${toast ? "visible" : ""}`}
+        className={`toast ${notice ? "visible" : ""}`}
         role="status"
         aria-live="polite"
       >
-        {toast && (
+        {notice && (
           <>
-            <Check size={17} />
-            {toast}
+            <Check size={16} />
+            {notice}
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }
-
 export default App;

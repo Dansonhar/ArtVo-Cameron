@@ -1,5 +1,5 @@
 export type Category =
-  "All experiences" | "Adventure" | "Family play" | "Nature & discovery";
+  "All experiences" | "Family favourites" | "After dark" | "Art & wonder";
 export type Attraction = {
   id: string;
   name: string;
@@ -7,150 +7,168 @@ export type Attraction = {
   category: Category;
   description: string;
   detail: string;
-  imageClass: string;
-  color: string;
+  image: string;
+  night?: string;
   x: number;
   y: number;
 };
-
 export const attractions: Attraction[] = [
   {
-    id: "slide",
-    name: "100m Extreme Slide",
-    kicker: "LET THE GOOD TIMES SLIDE",
-    category: "Adventure",
-    description: "A rainbow of colour. A whole lot of wheeee.",
+    id: "moon",
+    name: "The Giant Moon",
+    kicker: "MEET YOUR NEW FAVOURITE MOON",
+    category: "After dark",
+    description: "One big moon. A thousand little moments.",
     detail:
-      "The park concept features a sweeping, colourful 100m slide set among the trees. Explore this signature attraction in the supplied park overview. Opening, operating details and rider requirements are still to be confirmed.",
-    imageClass: "crop-slide",
-    color: "peach",
-    x: 29,
-    y: 66,
+      "The giant moon is the signature centrepiece in the illustrated garden concept. The construction film shows the spherical structure taking shape. Final lighting, dimensions and visitor access remain subject to confirmation.",
+    image: "moon",
+
+    x: 32,
+    y: 36,
   },
   {
-    id: "luge",
-    name: "Luge",
-    kicker: "FIND YOUR ADVENTUROUS SIDE",
-    category: "Adventure",
-    description: "A little mountain adventure, with a playful twist.",
+    id: "maze",
+    name: "The Colourful Maze",
+    kicker: "GET A LITTLE LOST IN WONDER",
+    category: "Family favourites",
+    description: "Take a turn. Find a surprise. Make it your story.",
     detail:
-      "A luge experience is labelled in the park concept. The exact route, vehicles, age and height requirements, and opening availability have not yet been announced.",
-    imageClass: "crop-luge",
-    color: "yellow",
-    x: 47,
-    y: 43,
+      "The illustrated map features a colourful maze on its own garden terrace. Its final route, accessibility and day or evening operating arrangements are to be confirmed.",
+    image: "maze",
+    x: 69,
+    y: 49,
   },
   {
-    id: "balloon",
-    name: "Hot-Air Balloon",
-    kicker: "DREAM A LITTLE BIGGER",
-    category: "Adventure",
-    description: "Big balloons. Even bigger daydreams.",
+    id: "whale",
+    name: "The Whale Fountain",
+    kicker: "A WHALE OF A DAYDREAM",
+    category: "After dark",
+    description: "A larger-than-life encounter, with a splash of magic.",
     detail:
-      "Colourful hot-air balloons are a signature part of the supplied concept artwork. Flight or tethering arrangements, schedules, weather policies and visitor availability are not confirmed.",
-    imageClass: "crop-balloon",
-    color: "blue",
-    x: 31,
-    y: 21,
+      "The whale plaza appears in the map and construction footage. The lighting proposal imagines an illuminated fountain setting. The proposed water and lighting effects are concept imagery, not a confirmed show schedule.",
+    image: "whale",
+    night: "whale.jpg",
+    x: 67,
+    y: 11,
   },
   {
-    id: "trampoline",
-    name: "Mega Trampoline",
-    kicker: "BOUNCE INTO YOUR HAPPY PLACE",
-    category: "Family play",
-    description: "For the days when your energy has no off switch.",
+    id: "rainbow",
+    name: "Rainbow Paths",
+    kicker: "FOLLOW THE COLOUR",
+    category: "Family favourites",
+    description: "There’s something wonderful around the bend.",
     detail:
-      "The concept includes a mega trampoline area. Session arrangements, equipment, supervision and participant requirements will need to be confirmed by the operator before a visit.",
-    imageClass: "crop-trampoline",
-    color: "mint",
-    x: 41,
-    y: 73,
+      "Rainbow arches and a colourful tunnel feature in the illustrated garden. The lighting concept explores glowing arches after dark. Final names and availability are to be confirmed.",
+    image: "rainbow",
+    night: "rainbow.jpg",
+    x: 40,
+    y: 28,
   },
   {
-    id: "playground",
-    name: "Children’s Playground",
-    kicker: "LITTLE EXPLORERS, BIG IMAGINATIONS",
-    category: "Family play",
-    description: "Make room for play, discovery and one more go.",
+    id: "bear",
+    name: "The Giant Teddy Bear",
+    kicker: "BIG BEAR. BIGGER SMILES.",
+    category: "Family favourites",
+    description: "A picture-perfect hello from the garden’s gentle giant.",
     detail:
-      "A dedicated children’s playground is shown in the concept rendering. Final play equipment, age suitability, accessibility and operating arrangements are to be confirmed.",
-    imageClass: "crop-playground",
-    color: "peach",
-    x: 55,
-    y: 62,
+      "The pink bear and gift installations appear in both the supplied map and the Christmas construction teaser. This demonstrates physical progress, rather than an announcement that the attraction is open.",
+    image: "bear",
+    x: 17,
+    y: 36,
   },
   {
-    id: "zoo",
-    name: "Mini Zoo",
-    kicker: "TAKE A WALK ON THE CURIOUS SIDE",
-    category: "Nature & discovery",
-    description: "A slower stop for your curious little adventurers.",
+    id: "storybook",
+    name: "Storybook Garden",
+    kicker: "ONCE UPON YOUR NEXT ADVENTURE",
+    category: "Art & wonder",
+    description: "Step into a page from your own fairytale.",
     detail:
-      "A mini zoo is labelled in the supplied park concept. Animal species, encounters, welfare information, accessibility and opening details have not been published in the reference material.",
-    imageClass: "crop-zoo",
-    color: "yellow",
-    x: 26,
-    y: 53,
+      "The map shows a storybook and carriage-inspired installation. A large purple book appears in the Christmas footage. The lighting presentation imagines a warmly illuminated carriage and book setting; final visitor arrangements are unconfirmed.",
+    image: "storybook",
+    night: "storybook.jpg",
+    x: 45,
+    y: 16,
+  },
+  {
+    id: "museum",
+    name: "ArtVo Museum",
+    kicker: "BECOME PART OF THE PICTURE",
+    category: "Art & wonder",
+    description: "A little imagination. A whole new perspective.",
+    detail:
+      "The communications proposal describes hand-painted art and a 3D Art Museum as part of the daytime experience. The museum building is shown in the illustrated overview. Exhibits, admission arrangements and opening details await confirmation.",
+    image: "museum",
+    night: "museum.jpg",
+    x: 20,
+    y: 65,
+  },
+  {
+    id: "pavilion",
+    name: "Moonlit Pavilions",
+    kicker: "PAUSE SOMEWHERE MAGICAL",
+    category: "After dark",
+    description: "Little places to pause. Lovely moments to keep.",
+    detail:
+      "Pavilions appear in the illustrated garden, with atmospheric lighting explored in the design concept. This is a descriptive working name; final installations and accessibility are to be confirmed.",
+    image: "pavilion",
+    night: "pavilion.jpg",
+    x: 24,
+    y: 25,
   },
 ];
-
 export const categories: Category[] = [
   "All experiences",
-  "Adventure",
-  "Family play",
-  "Nature & discovery",
+  "Family favourites",
+  "After dark",
+  "Art & wonder",
 ];
 export const trails = [
   {
-    id: "thrills",
-    label: "Chase the thrills",
-    title: "A little more “again!”",
-    subtitle: "Colourful slides, playful descents and big daydreams.",
-    stops: ["slide", "luge", "balloon"],
-    icon: "spark",
+    id: "moonlit",
+    label: "Chase the moonlight",
+    title: "An evening full of wonder.",
+    subtitle: "Big landmarks and little moments after dark.",
+    stops: ["moon", "whale", "pavilion"],
   },
   {
     id: "family",
-    label: "Play together",
-    title: "Their best day. Yours too.",
-    subtitle: "Room to bounce, explore and make memories together.",
-    stops: ["playground", "trampoline", "zoo"],
-    icon: "smile",
+    label: "Make family memories",
+    title: "Small explorers. Big smiles.",
+    subtitle: "Colour, curiosity and a story to share together.",
+    stops: ["bear", "maze", "rainbow"],
   },
   {
-    id: "slow",
-    label: "Take it slow",
-    title: "Less rush. More wonder.",
-    subtitle: "Follow your curiosity and leave space for a daydream.",
-    stops: ["zoo", "balloon", "playground"],
-    icon: "leaf",
+    id: "art",
+    label: "Step into the story",
+    title: "Your imagination leads the way.",
+    subtitle: "Discover art, fairytales and a new perspective.",
+    stops: ["museum", "storybook", "rainbow"],
   },
 ] as const;
-
 export const faqs = [
   {
-    question: "Is the park open yet?",
+    question: "When can we visit?",
     answer:
-      "An official opening date and current operating status have not been confirmed in the available reference material. This website presents the park concept. Please enquire with the township team before making travel plans.",
+      "The supplied communications proposal targets April 2027, but this is a proposed launch timeline, not a confirmed opening announcement. Please enquire before making travel plans.",
   },
   {
     question: "How much are tickets?",
     answer:
-      "Official ticket prices, packages and booking arrangements have not been announced in the reference material. You can prepare an enquiry below to request the latest information from the Armani Cameron township team.",
+      "Official admission prices, packages and booking availability have not been confirmed. Prepare an enquiry below for the Armani Cameron township team. No tickets are sold through this concept website.",
   },
   {
-    question: "Where is Starvalley?",
+    question: "Can we explore by day and by night?",
     answer:
-      "The leisure development is promoted as part of Armani Cameron Township in Habu, near Ringlet, Cameron Highlands, Pahang, Malaysia. The exact visitor entrance, parking and arrival instructions are still to be confirmed.",
+      "The materials describe daytime art and garden discovery, followed by illuminated experiences after dark. Separate admission, operating hours and show arrangements still need confirmation.",
   },
   {
-    question: "What about weather and ride requirements?",
+    question: "Where is Moonlight Garden?",
     answer:
-      "Attraction schedules, weather policies, age and height requirements, and supervision arrangements are to be confirmed by the operator. Ask for the latest details for each experience before visiting.",
+      "The project is in Habu, near Ringlet, within Armani Cameron Township, Cameron Highlands, Pahang, Malaysia. Visitor entrance, parking and arrival instructions are to be confirmed.",
   },
   {
-    question: "Is the park accessible for everyone?",
+    question: "What about accessibility and weather?",
     answer:
-      "Step-free routes, accessible parking, toilets, rest areas, and individual attraction access have not been confirmed. Please describe your group’s needs in an enquiry so the team can advise you.",
+      "Step-free routes, toilets, accessible parking, weather policies and participation requirements have not been confirmed. Include your group’s needs in an enquiry so the team can advise you.",
   },
 ];

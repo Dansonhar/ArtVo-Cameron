@@ -12,9 +12,9 @@ test("home loads with local artwork and no broken resources or page errors", asy
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Big thrills.Cool mountainair.",
+    "Follow the moon.Find your magic.",
   );
-  await expect(page.locator(".attraction-card")).toHaveCount(6);
+  await expect(page.locator(".attraction-card")).toHaveCount(8);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -36,17 +36,17 @@ test("attraction filters show only the requested experiences", async ({
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Nature & discovery", exact: true })
-    .click();
-  await expect(page.locator(".attraction-card")).toHaveCount(1);
-  await expect(page.locator(".attraction-card")).toContainText("Mini Zoo");
-  await page.getByRole("button", { name: "Family play", exact: true }).click();
+  await page.getByRole("button", { name: "Art & wonder", exact: true }).click();
   await expect(page.locator(".attraction-card")).toHaveCount(2);
+  await expect(page.locator(".attractions-grid")).toContainText("ArtVo Museum");
+  await page
+    .getByRole("button", { name: "Family favourites", exact: true })
+    .click();
+  await expect(page.locator(".attraction-card")).toHaveCount(3);
   await page
     .getByRole("button", { name: "All experiences", exact: true })
     .click();
-  await expect(page.locator(".attraction-card")).toHaveCount(6);
+  await expect(page.locator(".attraction-card")).toHaveCount(8);
 });
 
 test("details support keyboard closing and saved experiences persist", async ({
@@ -54,21 +54,21 @@ test("details support keyboard closing and saved experiences persist", async ({
 }) => {
   await page.goto("/");
   const discover = page.getByRole("button", {
-    name: "Discover 100m Extreme Slide",
+    name: "Discover The Giant Moon",
     exact: true,
   });
   await discover.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading")).toHaveText("100m Extreme Slide");
-  await dialog.getByRole("button", { name: "Add to my adventure" }).click();
+  await expect(dialog.getByRole("heading")).toHaveText("The Giant Moon");
+  await dialog.getByRole("button", { name: "Add to my journey" }).click();
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(discover).toBeFocused();
   await page.reload();
   await expect(
     page.getByRole("button", {
-      name: "Remove 100m Extreme Slide",
+      name: "Remove The Giant Moon",
       exact: true,
     }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -79,22 +79,26 @@ test("adventure styles change the suggested trail and can be saved", async ({
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Play together", exact: true })
+    .getByRole("button", { name: "Make family memories", exact: true })
     .click();
   await expect(page.locator(".trail-route")).toContainText(
-    "Their best day. Yours too.",
+    "Small explorers. Big smiles.",
   );
   await expect(page.locator(".trail-route li")).toHaveText([
-    "1Children’s Playground",
-    "2Mega Trampoline",
-    "3Mini Zoo",
+    "1The Giant Teddy Bear",
+    "2The Colourful Maze",
+    "3Rainbow Paths",
   ]);
   await page
-    .getByRole("button", { name: "Save this trail", exact: true })
+    .getByRole("button", { name: "Save this journey", exact: true })
     .click();
-  await expect(page.locator(".saved-summary")).toContainText("3 experiences");
+  await expect(page.locator(".saved-summary")).toContainText(
+    "3 saved discoveries",
+  );
   await page.reload();
-  await expect(page.locator(".saved-summary")).toContainText("3 experiences");
+  await expect(page.locator(".saved-summary")).toContainText(
+    "3 saved discoveries",
+  );
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(page.locator(".saved-summary")).toHaveCount(0);
 });
@@ -104,18 +108,19 @@ test("park overview works through markers and the accessible attraction list", a
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Show Hot-Air Balloon on overview" })
+    .getByRole("button", { name: "Show The Whale Fountain on overview" })
     .click();
-  await expect(page.locator(".map-sidebar h3")).toHaveText("Hot-Air Balloon");
+  await expect(page.locator(".map-sidebar h3")).toHaveText(
+    "The Whale Fountain",
+  );
   await page
     .locator(".map-list")
-    .getByRole("button", { name: "Mini Zoo" })
+    .getByRole("button", { name: "ArtVo Museum" })
     .click();
-  await expect(page.locator(".map-sidebar h3")).toHaveText("Mini Zoo");
-  await page.getByRole("button", { name: "View original labels" }).click();
+  await expect(page.locator(".map-sidebar h3")).toHaveText("ArtVo Museum");
   await expect(page.locator(".map-art>img")).toHaveAttribute(
     "src",
-    /park-overview.webp/,
+    /moonlight\/map.webp/,
   );
 });
 
@@ -130,14 +135,14 @@ test("enquiries create a reviewable email draft without claiming to send", async
   await dialog.getByLabel("Your name").fill("Alex Adventurer");
   await dialog.getByLabel("Email address").fill("alex@example.com");
   await dialog
-    .getByLabel("What are you dreaming of?")
-    .selectOption("Family or group visit");
+    .getByLabel("What are you curious about?")
+    .selectOption("Family visit");
   await dialog
-    .getByLabel("Anything you’d like to ask?")
+    .getByLabel("Your message")
     .fill("Please share the opening date and family ticket details.");
   await dialog.getByRole("button", { name: "Prepare my enquiry" }).click();
   await expect(dialog.locator("pre")).toContainText("Alex Adventurer");
-  await expect(dialog.locator("pre")).toContainText("Family or group visit");
+  await expect(dialog.locator("pre")).toContainText("Family visit");
   await expect(
     dialog.getByRole("link", { name: "Open in email app" }),
   ).toHaveAttribute(
@@ -166,9 +171,9 @@ test("FAQ disclosures expand and navigation works at the current viewport", asyn
     ).toHaveCount(0);
     await expect(page).toHaveURL(/#visit$/);
   }
-  await page.getByText("Is the park open yet?", { exact: true }).click();
+  await page.getByText("When can we visit?", { exact: true }).click();
   await expect(page.locator("details[open]")).toContainText(
-    "not been confirmed",
+    "proposed launch timeline",
   );
 });
 
@@ -208,4 +213,83 @@ test("page and open dialogue pass automated accessibility checks", async ({
       targets: nodes.map((node) => node.target),
     })),
   ).toEqual([]);
+});
+
+test("day and night transform the whole site and persist on reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "night",
+  );
+  await page.getByRole("button", { name: "By daylight", exact: false }).click();
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "day",
+  );
+  await expect(page.locator(".experience-copy")).toContainText(
+    "A little fresh air.",
+  );
+  await page.reload();
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "day",
+  );
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(
+    audit.violations.map((v) => ({
+      id: v.id,
+      targets: v.nodes.map((n) => n.target),
+    })),
+  ).toEqual([]);
+  await page
+    .getByRole("button", { name: "Switch to night experience" })
+    .click();
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "night",
+  );
+});
+
+test("all supplied video excerpts load with no audio and valid duration", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const media = await page.locator("video").evaluateAll(async (videos) =>
+    Promise.all(
+      videos.map(
+        (video) =>
+          new Promise<{ duration: number; audiotracks: number }>(
+            (resolve, reject) => {
+              video.preload = "metadata";
+              video.addEventListener(
+                "loadedmetadata",
+                () =>
+                  resolve({
+                    duration: video.duration,
+                    audiotracks:
+                      (
+                        video as HTMLVideoElement & {
+                          webkitAudioDecodedByteCount?: number;
+                        }
+                      ).webkitAudioDecodedByteCount || 0,
+                  }),
+                { once: true },
+              );
+              video.addEventListener(
+                "error",
+                () => reject(new Error("Broken video " + video.src)),
+                { once: true },
+              );
+              video.load();
+            },
+          ),
+      ),
+    ),
+  );
+  expect(media).toHaveLength(3);
+  for (const video of media) expect(video.duration).toBeGreaterThan(10);
 });

@@ -1,10 +1,10 @@
-# Starvalley Amusement Park
+# Moonlight Garden · ArtVo Cameron
 
-A colourful, responsive amusement park website concept for the leisure development at Armani Cameron Township, Cameron Highlands. Built with React, TypeScript, Vite and Lucide icons.
+An immersive, responsive garden website concept inspired by the supplied Moonlight Garden map, lighting design film, construction footage and Christmas making-of teaser. React, TypeScript, Vite and Lucide icons.
 
-![Starvalley website desktop preview](docs/preview.jpg)
+![Moonlight Garden by night](docs/preview.jpg)
 
-[View the mobile design](docs/mobile-preview.jpg)
+[Daytime preview](docs/day-preview.jpg) · [Mobile preview](docs/mobile-preview.jpg)
 
 ## Run locally
 
@@ -15,46 +15,51 @@ npm ci
 npm run dev
 ```
 
-The terminal prints the local URL. For a production build:
-
 ```sh
 npm run build
 npm run preview
 ```
 
-Deploy the generated `dist/` directory on a static host. The Vite base is relative so the build also supports a subdirectory. There is no server or paid service requirement.
+Deploy `dist/` on any static host. Relative asset paths support subdirectory hosting. There is no backend, paid service or API key requirement.
 
-## Included
+## Experience
 
-- Responsive homepage using the supplied park rendering.
-- Attraction filters, detail dialogues, and keyboard focus management.
-- Adventure styles and suggested trails; saved attractions persist on the current device.
-- Interactive park concept overview and accessible attraction list, including the original labelled artwork.
-- Glamping and dining features, ticket enquiry, visit information and FAQ disclosures.
-- Enquiry draft builder with manual email handoff. No message is automatically sent and no personal information is posted to a server.
-- Local fonts, WebP artwork, reduced-motion support and browser tests.
+- Site-wide day/night theme switch, with preference saved on the current device.
+- Eight garden discoveries, category filters, detail dialogues and saved favourites.
+- Illustrated journey cards for moonlight, family and art discovery.
+- Clickable supplied garden concept map with an accessible attraction list.
+- Manually played, silent lighting, construction and Christmas video excerpts.
+- Visit-planning FAQs and an enquiry draft builder with manual email handoff.
+- Self-hosted fonts, responsive layouts, keyboard support and reduced-motion handling.
 
-## Content and launch readiness
+## Content boundaries
 
-“Starvalley Amusement Park” is an editable working name. The header uses plain wording, not an official logo. The supplied image is concept artwork, not a visitor navigation map. Attraction availability, opening date, rates, access requirements and booking arrangements remain unverified and are represented accordingly. Do not enable live ticket purchasing until the operator provides authoritative details and a real booking service.
+This is a **website concept**, not a live ticketing service. Descriptive names follow the supplied materials; official naming, opening, prices, facilities, admission arrangements, accessibility and experience availability still require operator confirmation. April 2027 is described only as a proposal target, not a confirmed opening date. No Guinness certification, retail partnership, celebrity attendance or launch benefit is asserted.
 
-Edit attraction descriptions and FAQs in `src/data.ts`; enquiry contact and page content in `src/App.tsx`; design styles in `src/styles.css`.
+The Moonlight Garden name is styled as editable text, with decorative stars, rather than presented as an approved official logo. ArtVo is credited in plain wording.
 
-The email handoff currently addresses the published **Armani Cameron township enquiry contact**, not a verified dedicated park ticketing office: `contact.armanicameron@gmail.com`. The map link searches the township area and does not claim an exact visitor entrance.
+The map and evening scenes are explicitly labelled as concepts. Construction and Christmas footage demonstrate progress when filmed, not current operational readiness. Excerpts are silent and require user playback. The park enquiry draft addresses the published Armani Cameron township contact, `contact.armanicameron@gmail.com`; it does not claim a dedicated park booking office. Nothing is automatically sent or posted to a server.
+
+Confidential proposals, budgets, stakeholder plans and the separate Lenggong site report are **not included**. See [source and design notes](docs/design-notes.md).
+
+## Edit
+
+- `src/data.ts`: attractions, journey stops, map coordinates and FAQs.
+- `src/App.tsx`: content, themes, media, saved journeys and enquiries.
+- `src/styles.css`: day/night palettes, layouts, typography and responsive styles.
+- `public/images/moonlight/`: supplied-material concept stills and map.
+- `public/media/`: compressed silent video excerpts.
+
+Regenerate the map WebP with `npm run assets`. Prepare video/still derivatives with `npm run media -- /path/to/source-videos` (requires FFmpeg and the original supplied MP4s). Original private videos are not required to run or deploy the website.
 
 ## Validation
 
 ```sh
 npx playwright install chromium
 npm test
+npm run format:check
 ```
 
-Tests cover desktop and mobile rendering, filters, keyboard dismissal and focus restoration, persistent saved attractions, suggested trails, map controls, enquiry drafting, navigation, FAQs, and automated WCAG A/AA accessibility checks. Automated checks supplement manual visual review; they do not certify every aspect of accessibility.
+The production build passes 20 desktop/mobile browser checks covering resource loading, filters, focus restoration, persistent favourites, journey cards, map interactions, email drafting, navigation, FAQs, both themes and their persistence, video metadata, and automated WCAG A/AA checks. Automated checks supplement visual inspection; they do not certify all accessibility requirements.
 
-The initial production build passed all 16 browser checks. Layout was also inspected at 320px, 390px, 768px and 1440px widths.
-
-## Artwork and fonts
-
-The original user-supplied rendering is retained in `design-assets/park-overview-original.png`. The clean hero derivative was prepared with the built-in image generation tool to remove labels and callouts. See `docs/design-notes.md` for the exact prompt and reference URLs. Supplied artwork and any associated branding remain subject to their respective owners’ rights; this repository does not grant a separate artwork licence.
-
-Production images are pre-generated in `public/images/`. Regenerate WebP delivery assets with `npm run assets`. Source PNGs are deliberately retained for provenance and do not ship in `dist/`. Fonts are self-hosted under their included SIL Open Font License notices.
+Fonts include their SIL Open Font License notices. Supplied artwork and video remain subject to their owners’ rights. Historical artwork from the initial Starvalley concept is retained in `design-assets/` for provenance and is not used by the current site.

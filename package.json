@@ -1,7 +1,7 @@
 {
   "name": "artvo-cameron",
   "version": "1.0.0",
-  "description": "A playful Starvalley amusement park website concept for Cameron Highlands.",
+  "description": "Moonlight Garden by ArtVo Cameron: an immersive day and night garden website concept.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -10,7 +10,8 @@
     "test:ui": "npm run build && playwright test --ui",
     "assets": "node scripts/prepare-assets.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "media": "node scripts/prepare-media.mjs"
   },
   "repository": {
     "type": "git",
