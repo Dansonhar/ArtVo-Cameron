@@ -2,9 +2,7 @@
 
 An immersive, responsive garden website concept inspired by the supplied Moonlight Garden map, lighting design film, construction footage and Christmas making-of teaser. React, TypeScript, Vite and Lucide icons.
 
-![Moonlight Garden by night](docs/preview.jpg)
-
-[Daytime preview](docs/day-preview.jpg) · [Mobile preview](docs/mobile-preview.jpg)
+[View the Moonlight Garden website](https://dansonhar.github.io/ArtVo-Cameron/)
 
 ## Run locally
 
@@ -25,18 +23,19 @@ Deploy `dist/` on any static host. Relative asset paths support subdirectory hos
 ## Experience
 
 - Site-wide day/night theme switch, with preference saved on the current device.
-- Eight garden discoveries, category filters, detail dialogues and saved favourites.
-- Illustrated journey cards for moonlight, family and art discovery.
-- Clickable supplied garden concept map with an accessible attraction list.
+- 21 garden discoveries using supplied map names, with eight featured cards, category filters, detail dialogues and saved favourites.
+- Original Moon Light Garden logo, three supplied Astrobani poses and a story-inspired discovery trail.
+- Illustrated journey cards for moonlight, family, art and Astrobani discovery.
+- Clickable supplied day and night garden maps with matching source numbering and an accessible attraction list.
 - Manually played, silent lighting, construction and Christmas video excerpts.
 - Visit-planning FAQs and an enquiry draft builder with manual email handoff.
 - Self-hosted fonts, responsive layouts, keyboard support and reduced-motion handling.
 
 ## Content boundaries
 
-This is a **website concept**, not a live ticketing service. Descriptive names follow the supplied materials; official naming, opening, prices, facilities, admission arrangements, accessibility and experience availability still require operator confirmation. April 2027 is described only as a proposal target, not a confirmed opening date. No Guinness certification, retail partnership, celebrity attendance or launch benefit is asserted.
+This is a **website concept**, not a live ticketing service. Attraction names follow the supplied map and signage references; final operational naming, opening, prices, facilities, admission arrangements, accessibility and experience availability still require operator confirmation. April 2027 is described only as a proposal target, not a confirmed opening date. No Guinness certification, retail partnership, celebrity attendance or launch benefit is asserted.
 
-The Moonlight Garden name is styled as editable text, with decorative stars, rather than presented as an approved official logo. ArtVo is credited in plain wording.
+The supplied original Moon Light Garden logo artwork is used directly as an optimized PNG. Its white artwork is recoloured through CSS for readability by day. Astrobani uses three supplied source poses, retaining their original white backgrounds in illustrated frames. ArtVo is credited in plain wording.
 
 The map and evening scenes are explicitly labelled as concepts. Construction and Christmas footage demonstrate progress when filmed, not current operational readiness. Excerpts are silent and require user playback. The park enquiry draft addresses the published Armani Cameron township contact, `contact.armanicameron@gmail.com`; it does not claim a dedicated park booking office. Nothing is automatically sent or posted to a server.
 
@@ -50,7 +49,7 @@ Confidential proposals, budgets, stakeholder plans and the separate Lenggong sit
 - `public/images/moonlight/`: supplied-material concept stills and map.
 - `public/media/`: compressed silent video excerpts.
 
-Regenerate the map WebP with `npm run assets`. Prepare video/still derivatives with `npm run media -- /path/to/source-videos` (requires FFmpeg and the original supplied MP4s). Original private videos are not required to run or deploy the website.
+Regenerate the earlier map WebP with `npm run assets`. Prepare the shared Drive artwork derivatives with `node scripts/prepare-drive-assets.mjs /path/to/extracted-reference-images`. The source directory is local and excluded from Git; optimized public derivatives are committed. Prepare video/still derivatives with `npm run media -- /path/to/source-videos` (requires FFmpeg and the original supplied MP4s). Original private videos are not required to run or deploy the website.
 
 ## Validation
 
@@ -60,6 +59,6 @@ npm test
 npm run format:check
 ```
 
-The production build passes 20 desktop/mobile browser checks covering resource loading, filters, focus restoration, persistent favourites, journey cards, map interactions, email drafting, navigation, FAQs, both themes and their persistence, video metadata, and automated WCAG A/AA checks. Automated checks supplement visual inspection; they do not certify all accessibility requirements.
+The production build passes 22 desktop/mobile browser checks covering resource loading, filters, focus restoration, persistent favourites, journey cards, map interactions, email drafting, navigation, FAQs, both themes and their persistence, video metadata, and automated WCAG A/AA checks. Automated checks supplement visual inspection; they do not certify all accessibility requirements.
 
 Fonts include their SIL Open Font License notices. Supplied artwork and video remain subject to their owners’ rights. Historical artwork from the initial Starvalley concept is retained in `design-assets/` for provenance and is not used by the current site.

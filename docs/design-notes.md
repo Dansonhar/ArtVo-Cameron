@@ -15,11 +15,23 @@ The site replaces the previous Starvalley slide/balloon/luge positioning. Those 
 - **GO Communications proposal:** informs fairytale storytelling, illustrated journeys, daytime/nighttime positioning and the craftsmanship narrative. Its April 2027 date remains explicitly a proposal target. Agency fees, stakeholder strategy, campaign entitlements, proposed partnerships and speculative record claims are not published.
 - **Lenggong site visit report:** reviewed as separate Perak eco-tourism/site-development context. Its acreage, roads, accommodation plans and destinations are not imported into Cameron visitor information. The source document is not published.
 
+## Shared Drive refinement
+
+The original **Moon Light Garden Logo (Develop)\_Ori Colour.png** is used directly, resized for delivery as `moonlight-logo.png`. The crescent, star, lettering, spacing and proportions are retained. CSS gives the supplied white artwork a dark-purple treatment by day; the source artwork is not redrawn.
+
+Three supplied Astrobani PNG poses are encoded as WebP with their original white backgrounds intact. Deliberate white picture frames integrate them into both palettes. The mascot introduction and optional journey use the supplied 87-page story: Astrobani, the greeting “Dal-Bit!”, the maze, Wal the pink whale and a return toward the moon. This is a short editorial adaptation, not a claim that a new on-site activity is operating. No full story PDF, lyrics or personal name cards are published.
+
+The archive’s **Daytime theme park map\_.jpg** and **Night_Final-2_Park-Map.jpg** supply the day/night map pair. Their matching legends support 21 discoveries: map numbers 1–20 and 22. Number 21 is Habu Exit and is not presented as an attraction. Day/night hotspot coordinates are separate and follow the printed badges. The adjacent button list is the accessible alternative; full-size local map links support closer viewing. Map facility icons are part of source artwork, not verified visitor-service announcements.
+
+Each landmark has its own supplied illustration for the daytime card and a related proposed night scene from **Moonlight Garden Lighting Design Concept Proposal (EN)-261030.pptx**. The main night hero uses its Starlight Rainbow scene (slide 31); the giant moon uses the giant-moon concept from slide 30, not the stage’s smaller crescent. Key scenes include the maze (slide 4), whale plaza (6), Secret Garden (7), Candy Land’s birthday installation (10), Fairytale carriage (12), Hobbit House (13), SugarCloud (16), Butterfly Garden (17), The Pavilion (19), Teddy Swing (20), Starway (21), Cameron Path (25), Galaxy Walk (26), Starlight Forest (27), Blossom Trail (29), ArtVo Stage (32), mirror frames (34), rocket playground (36) and museum facade (41). These are proposed composites, not photographs of completed night operation. The daytime experience panel uses the supplied rainbow render rather than a construction photo.
+
+The site initially shows eight featured discoveries, with a control to reveal all 21. Category filters show their matching attractions. Old saved IDs are retained through the name updates. Four optional journeys include a new Astrobani selection, with maze → whale → moon stops inspired by the story rather than advertised as a navigational route.
+
 ## Naming and image accuracy
 
-“The Colourful Maze”, “Rainbow Paths”, “Storybook Garden” and “Moonlit Pavilions” are descriptive working labels, not claims of final official attraction names. The giant moon uses the supplied illustrated map in both themes; the lighting film’s small moon-stage rendering is not substituted for the giant moon sculpture. Pavilion previews use the pavilion scene, not an unrelated tunnel.
+Attraction names and numbers follow the matching supplied map pair and are cross-checked against signboard-folder names. Individual signage files and the full Drive collection were not all readable; no claim of complete Drive review is made. “SugarCloud” and “Rock-it! Playground” use the signboard naming style. Final operator approval and operating availability still need confirmation.
 
-Moonlight Garden and ArtVo are presented as wording. Decorative moon/star motifs are not represented as an approved official logo. No new AI-generated park imagery was used in this refinement. The prior generated Starvalley image remains only as historical source material from the first iteration.
+No AI-generated replacement logo, mascot or park imagery was created. The old Starvalley image is historical source material only. The initial broad development render’s balloon, glamping and luge experiences are not represented as Moonlight Garden attractions.
 
 ## Public asset preparation
 
@@ -31,4 +43,4 @@ Day/night preference and saved attraction IDs persist locally. Enquiry name/emai
 
 ## Operator confirmation needed
 
-Official brand assets and attraction names; final opening; rates and booking system; museum content; day/evening admission; weather and accessibility policies; parking and entrance; moon dimensions and any independently awarded record status. Public retail and partnership references need approval before being promoted as confirmed offers.
+Final operator approval of brand asset variants and attraction naming; final opening; rates and booking system; museum content; day/evening admission; weather and accessibility policies; parking and entrance; moon dimensions and any independently awarded record status. Public retail and partnership references need approval before being promoted as confirmed offers.

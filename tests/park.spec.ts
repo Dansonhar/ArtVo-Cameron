@@ -65,12 +65,14 @@ test("attraction filters show only the requested experiences", async ({
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Art & wonder", exact: true }).click();
-  await expect(page.locator(".attraction-card")).toHaveCount(2);
-  await expect(page.locator(".attractions-grid")).toContainText("ArtVo Museum");
+  await expect(page.locator(".attraction-card")).toHaveCount(7);
+  await expect(page.locator(".attractions-grid")).toContainText(
+    "ArtVo Gallery",
+  );
   await page
     .getByRole("button", { name: "Family favourites", exact: true })
     .click();
-  await expect(page.locator(".attraction-card")).toHaveCount(3);
+  await expect(page.locator(".attraction-card")).toHaveCount(8);
   await page
     .getByRole("button", { name: "All experiences", exact: true })
     .click();
@@ -82,13 +84,13 @@ test("details support keyboard closing and saved experiences persist", async ({
 }) => {
   await page.goto("/");
   const discover = page.getByRole("button", {
-    name: "Discover The Giant Moon",
+    name: "Discover Golden Moon",
     exact: true,
   });
   await discover.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading")).toHaveText("The Giant Moon");
+  await expect(dialog.getByRole("heading")).toHaveText("Golden Moon");
   await dialog.getByRole("button", { name: "Add to my journey" }).click();
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
@@ -96,7 +98,7 @@ test("details support keyboard closing and saved experiences persist", async ({
   await page.reload();
   await expect(
     page.getByRole("button", {
-      name: "Remove The Giant Moon",
+      name: "Remove Golden Moon",
       exact: true,
     }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -113,9 +115,9 @@ test("adventure styles change the suggested trail and can be saved", async ({
     "Small explorers. Big smiles.",
   );
   await expect(page.locator(".trail-route li")).toHaveText([
-    "1The Giant Teddy Bear",
-    "2The Colourful Maze",
-    "3Rainbow Paths",
+    "1Teddy Swing",
+    "2Lumina Maze",
+    "3Starlight Rainbow",
   ]);
   await page
     .getByRole("button", { name: "Save this journey", exact: true })
@@ -136,19 +138,17 @@ test("park overview works through markers and the accessible attraction list", a
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Show The Whale Fountain on overview" })
+    .getByRole("button", { name: "Show Skywhale Lagoon on overview" })
     .click();
-  await expect(page.locator(".map-sidebar h3")).toHaveText(
-    "The Whale Fountain",
-  );
+  await expect(page.locator(".map-sidebar h3")).toHaveText("Skywhale Lagoon");
   await page
     .locator(".map-list")
-    .getByRole("button", { name: "ArtVo Museum" })
+    .getByRole("button", { name: "ArtVo Gallery" })
     .click();
-  await expect(page.locator(".map-sidebar h3")).toHaveText("ArtVo Museum");
+  await expect(page.locator(".map-sidebar h3")).toHaveText("ArtVo Gallery");
   await expect(page.locator(".map-art>img")).toHaveAttribute(
     "src",
-    /moonlight\/map.webp/,
+    /moonlight\/map-night.webp/,
   );
 });
 
@@ -320,4 +320,68 @@ test("all supplied video excerpts load with no audio and valid duration", async 
   );
   expect(media).toHaveLength(3);
   for (const video of media) expect(video.duration).toBeGreaterThan(10);
+});
+
+test("original branding, Astrobani story and all 21 discoveries work in both themes", async ({
+  page,
+}) => {
+  const broken: string[] = [];
+  page.on("response", (response) => {
+    if (response.status() >= 400) broken.push(response.url());
+  });
+  await page.goto("/");
+  await expect(page.locator(".site-header .brand img")).toHaveAttribute(
+    "src",
+    /moonlight-logo.png$/,
+  );
+  await expect(page.locator("#astrobani")).toContainText("Wal the pink whale");
+  await page.getByRole("link", { name: "Explore with Astrobani" }).click();
+  await expect(
+    page.getByRole("button", { name: "Follow Astrobani", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".trail-route li")).toHaveText([
+    "1Lumina Maze",
+    "2Skywhale Lagoon",
+    "3Golden Moon",
+  ]);
+  await page.getByRole("button", { name: "See all 21 discoveries" }).click();
+  await expect(page.locator(".attraction-card")).toHaveCount(21);
+  await expect(page.locator(".map-pin")).toHaveCount(21);
+  await page
+    .getByRole("button", { name: "Show Rock-it! Playground on overview" })
+    .click();
+  await expect(page.locator(".map-sidebar h3")).toHaveText(
+    "Rock-it! Playground",
+  );
+  const checkArtwork = async () => {
+    const urls = await page
+      .locator(".attraction-card .artwork")
+      .evaluateAll((elements) =>
+        elements.map(
+          (el) =>
+            getComputedStyle(el).backgroundImage.match(
+              /url\(["']?(.*?)["']?\)/,
+            )?.[1],
+        ),
+      );
+    for (const url of urls) {
+      expect(url).toBeTruthy();
+      const response = await page.request.get(url!);
+      expect(response.ok(), url).toBe(true);
+      expect(response.headers()["content-type"]).toMatch(/^image\//);
+    }
+  };
+  await checkArtwork();
+  await page.getByRole("button", { name: "Switch to day experience" }).click();
+  await expect(page.locator(".map-art > img")).toHaveAttribute(
+    "src",
+    /map-day.webp$/,
+  );
+  await checkArtwork();
+  await expect(
+    page.getByRole("link", { name: "Open full-size day map" }),
+  ).toHaveAttribute("href", /map-day.webp$/);
+  await page.getByRole("button", { name: "Show featured discoveries" }).click();
+  await expect(page.locator(".attraction-card")).toHaveCount(8);
+  expect(broken).toEqual([]);
 });

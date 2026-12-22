@@ -6,3 +6,6 @@ playwright-report/
 .env
 .env.*
 !.env.example
+
+# Local reference originals; only optimized public derivatives are published.
+design-assets/moonlight-drive/

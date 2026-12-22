@@ -2329,3 +2329,477 @@ select:focus-visible {
     transform: none;
   }
 }
+
+/* Supplied Moonlight Garden identity and illustrated worlds. */
+.brand {
+  min-width: 215px;
+  width: 215px;
+  gap: 3px;
+  align-items: center;
+}
+.brand img {
+  width: 100%;
+  height: 64px;
+  object-fit: contain;
+}
+.brand small {
+  font-family: DM, sans-serif;
+  font-size: 6px;
+  line-height: 1.4;
+  letter-spacing: 1.7px;
+  color: var(--muted);
+}
+[data-theme="day"] .brand img {
+  filter: brightness(0) saturate(100%) invert(15%) sepia(16%) saturate(1555%)
+    hue-rotate(218deg) brightness(95%);
+}
+.moonlight-site[data-theme="day"] {
+  --bg: #fff9ef;
+  --surface: #fff1e7;
+  --surface2: #efe2fa;
+  --text: #302048;
+  --muted: #665576;
+  --accent: #71429b;
+  --soft: #764991;
+  --button: #6b3595;
+}
+.button {
+  border-radius: 100px;
+}
+.hero-night-scene {
+  background-image: url("/images/moonlight/rainbow-night.webp");
+}
+.hero-day-scene {
+  background: #e6f4ff url("/images/moonlight/map-day.webp") 112% 35% / 88% auto
+    no-repeat;
+}
+[data-theme="day"] .hero-wash {
+  background:
+    linear-gradient(
+      90deg,
+      #fff9ef 0%,
+      #fff9eff5 20%,
+      #fff9efab 42%,
+      transparent 72%
+    ),
+    linear-gradient(0deg, #fff9ef, transparent 25%);
+}
+.hero-guide {
+  position: absolute;
+  right: max(5%, calc((100% - 1280px) / 2));
+  bottom: 105px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 24px 12px 12px;
+  background: #fff8ed;
+  color: #38214d;
+  border: 1px solid #e8cbe3;
+  border-radius: 90px 28px 28px 90px;
+  box-shadow: 0 18px 65px #0f062c55;
+  transform: rotate(-3deg);
+  transition: transform 0.25s;
+}
+.hero-guide:hover {
+  transform: rotate(0);
+}
+.hero-guide > img {
+  width: 95px;
+  height: 132px;
+  object-fit: contain;
+  border-radius: 60px;
+  background: white;
+}
+.hero-guide > span {
+  display: block;
+  max-width: 160px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.hero-guide strong {
+  display: block;
+  font:
+    700 33px Bricolage,
+    sans-serif;
+  margin: 8px 0;
+}
+.hero-guide strong span {
+  color: #a44a9c;
+}
+.hero-guide small {
+  font-size: 6px;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+}
+.hero-guide svg {
+  vertical-align: middle;
+}
+.welcome {
+  position: relative;
+}
+.mascot-story {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 90px;
+  align-items: center;
+  padding-top: 10px;
+}
+.mascot-portrait {
+  position: relative;
+  width: 100%;
+  max-width: 445px;
+  justify-self: center;
+  padding: 36px 45px 28px;
+  background: #fff;
+  color: #48315e;
+  border: 12px solid #e7d5f1;
+  border-radius: 48% 48% 35% 35%;
+  box-shadow: 14px 16px 0 #b293d523;
+  transform: rotate(-4deg);
+}
+.mascot-portrait > img {
+  height: 310px;
+  object-fit: contain;
+}
+.mascot-orbit {
+  position: absolute;
+  inset: 15px 17px auto;
+  display: flex;
+  justify-content: space-between;
+  color: #894491;
+  font-size: 25px;
+}
+.mascot-orbit > span {
+  color: #bc6a29;
+}
+.mascot-name {
+  display: block;
+  text-align: center;
+  font:
+    700 40px Bricolage,
+    sans-serif;
+  margin-top: 18px;
+  letter-spacing: -2px;
+}
+.mascot-name small {
+  display: block;
+  font:
+    600 7px DM,
+    sans-serif;
+  letter-spacing: 1.3px;
+  margin-top: 8px;
+}
+.mascot-copy h2 {
+  margin: 20px 0 26px;
+}
+.mascot-copy > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.95;
+  max-width: 520px;
+  margin-top: 12px;
+}
+.mascot-copy > .text-link {
+  margin-top: 24px;
+}
+.story-stops {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.story-stops button {
+  position: relative;
+  text-align: left;
+  padding: 18px 13px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.story-stops button > span {
+  display: block;
+  font:
+    italic 24px Georgia,
+    serif;
+  color: var(--accent);
+  margin-bottom: 15px;
+}
+.story-stops strong {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.story-stops small {
+  font-size: 9px;
+  color: var(--muted);
+}
+.story-stops svg {
+  position: absolute;
+  right: 13px;
+  top: 20px;
+  color: var(--accent);
+}
+.attraction-card {
+  border-radius: 22px;
+}
+.attraction-image-button {
+  background: #fff6e7;
+}
+.supplied-artwork,
+[data-theme="night"] .supplied-artwork.artwork {
+  background-image: var(--night-image);
+  background-size: cover;
+  background-position: center;
+  background-color: #edf7e9;
+}
+[data-theme="day"] .supplied-artwork.artwork {
+  background-image: var(--day-image);
+  background-size: contain;
+  background-position: center;
+  background-color: #f4f8eb;
+}
+.discover-more {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 38px;
+}
+.discover-more > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.journey-mascot {
+  padding: 15px;
+  border-radius: 100px;
+  background: white;
+}
+.journey-mascot > img {
+  height: 180px;
+  object-fit: contain;
+}
+.journey-mascot small {
+  color: #593e70;
+  font-size: 20px;
+}
+.map-layout {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  background: var(--surface);
+}
+.map-art {
+  align-self: start;
+  position: sticky;
+  top: 100px;
+}
+.map-pin {
+  background: transparent;
+  border-color: transparent;
+  color: transparent;
+  box-shadow: none;
+  width: 30px;
+  height: 30px;
+}
+.map-pin.selected {
+  color: transparent;
+  background: transparent;
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px #49266a,
+    0 0 20px #fbe098;
+}
+.map-pin:hover {
+  border-color: #fff;
+}
+.map-list > button {
+  font-size: 10px;
+}
+.map-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: underline;
+  color: var(--text);
+}
+.experience-feature {
+  border-radius: 24px;
+}
+@media (min-width: 1500px) {
+  .hero-guide {
+    bottom: 130px;
+  }
+}
+@media (max-width: 1100px) {
+  .brand {
+    min-width: 180px;
+    width: 180px;
+  }
+  .desktop-nav {
+    gap: 15px;
+  }
+  .nav-inner {
+    gap: 16px;
+  }
+  .hero-guide {
+    right: 5%;
+    bottom: 95px;
+  }
+  .mascot-story {
+    gap: 40px;
+  }
+  .mascot-portrait {
+    padding-inline: 25px;
+  }
+  .mascot-portrait > img {
+    height: 280px;
+  }
+}
+@media (max-width: 800px) {
+  .hero-guide {
+    bottom: 80px;
+    right: 5%;
+    padding: 10px 17px 10px 10px;
+    gap: 12px;
+  }
+  .hero-guide > img {
+    width: 65px;
+    height: 88px;
+  }
+  .hero-guide strong {
+    font-size: 26px;
+  }
+  .hero-guide small {
+    font-size: 5px;
+  }
+  .mascot-story {
+    gap: 35px;
+    grid-template-columns: 1fr;
+  }
+  .mascot-portrait {
+    max-width: 320px;
+    border-width: 8px;
+  }
+  .mascot-portrait > img {
+    height: 230px;
+  }
+  .mascot-copy {
+    max-width: 600px;
+    justify-self: center;
+  }
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+  .map-art {
+    position: relative;
+    top: auto;
+  }
+  .map-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .brand {
+    min-width: 150px;
+    width: 150px;
+    gap: 0;
+  }
+  .brand img {
+    height: 49px;
+  }
+  .brand small {
+    font-size: 4.5px;
+    letter-spacing: 1px;
+  }
+  .hero {
+    min-height: 720px;
+    height: auto;
+  }
+  .hero-content {
+    padding-top: 78px;
+    padding-bottom: 265px;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 12.4vw, 70px);
+  }
+  .hero-guide {
+    bottom: 80px;
+    right: 7%;
+  }
+  .hero-guide > img {
+    width: 76px;
+    height: 102px;
+  }
+  .hero-guide > span {
+    max-width: 135px;
+  }
+  .hero-day-scene {
+    background: #dbedff url("/images/moonlight/map-day.webp") 70% 88% / 165%
+      auto no-repeat;
+  }
+  [data-theme="day"] .hero-wash {
+    background: linear-gradient(
+      180deg,
+      #fff9ef 1%,
+      #fff9eff5 34%,
+      #fff9ef66 65%,
+      #fff9ef 100%
+    );
+  }
+  .mascot-story {
+    padding-top: 10px;
+  }
+  .mascot-copy h2 {
+    font-size: 43px;
+  }
+  .mascot-copy > .eyebrow {
+    font-size: 7px;
+    letter-spacing: 1.3px;
+  }
+  .mascot-copy > p {
+    font-size: 12px;
+  }
+  .story-stops {
+    gap: 7px;
+  }
+  .story-stops button {
+    padding: 15px 9px;
+  }
+  .story-stops strong {
+    font-size: 10px;
+  }
+  .story-stops small {
+    font-size: 8px;
+  }
+  .story-stops svg {
+    right: 8px;
+  }
+  .journey-mascot {
+    padding: 8px;
+  }
+  .journey-mascot > img {
+    height: 145px;
+  }
+  .journey-mascot small {
+    font-size: 16px;
+  }
+  .map-pin {
+    width: 23px;
+    height: 23px;
+  }
+  .footer-main > div > .brand {
+    width: 215px;
+  }
+  .footer-main > div > .brand img {
+    height: 65px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-guide {
+    transition: none;
+  }
+}

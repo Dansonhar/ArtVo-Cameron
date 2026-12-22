@@ -46,15 +46,13 @@ function readSaved(): string[] {
 function Brand() {
   return (
     <a href="#home" className="brand" aria-label="Moonlight Garden home">
-      <span>
-        Moonlight
-        <span className="brand-spark" aria-hidden="true">
-          ✧
-        </span>
-      </span>
-      <span>
-        Garden<span className="brand-by">BY ARTVO · CAMERON HIGHLANDS</span>
-      </span>
+      <img
+        src={asset("moonlight-logo.png")}
+        alt="Moon Light Garden"
+        width="700"
+        height="320"
+      />
+      <small>BY ARTVO · CAMERON HIGHLANDS</small>
     </a>
   );
 }
@@ -67,10 +65,11 @@ function Art({
 }) {
   return (
     <div
-      className={`artwork crop-${item.image} ${className}`}
+      className={`artwork supplied-artwork ${className}`}
       style={
         {
-          "--night-image": `url("${asset(item.night || "map.webp")}")`,
+          "--day-image": `url("${asset(item.image + "-illustration.webp")}")`,
+          "--night-image": `url("${asset(item.night || item.image + "-illustration.webp")}")`,
         } as React.CSSProperties
       }
       role="img"
@@ -87,6 +86,7 @@ function App() {
     }
   });
   const [menu, setMenu] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [category, setCategory] = useState<Category>("All experiences");
   const [saved, setSaved] = useState<string[]>(readSaved);
   const [trail, setTrail] = useState<(typeof trails)[number]>(trails[0]);
@@ -158,6 +158,13 @@ function App() {
       `Hello Armani Cameron team,\n\nI would love to learn more about Moonlight Garden.\n\nName: ${d.get("name")}\nEmail: ${d.get("email")}\nInterest: ${d.get("interest")}\n${saved.length ? "My journey: " + saved.map((id) => find(id).name).join(", ") + "\n" : ""}\n${d.get("message")}\n\nPlease share confirmed opening, admission and visitor information. Thank you!`,
     );
   }
+  const filtered = attractions.filter(
+    (a) => category === "All experiences" || a.category === category,
+  );
+  const visibleAttractions =
+    category === "All experiences" && !expanded
+      ? filtered.slice(0, 8)
+      : filtered;
   const links = [
     ["#attractions", "Discover the magic"],
     ["#day-night", "Day & night"],
@@ -250,7 +257,7 @@ function App() {
               Find your <em>magic.</em>
             </h1>
             <p>
-              A garden of big imaginations, little discoveries,
+              Meet Astrobani in a garden of colourful discoveries,
               <br className="desktop-break" /> and moments that shine a little
               brighter.
             </p>
@@ -270,15 +277,21 @@ function App() {
             </a>
             <span>LIGHTING & GARDEN CONCEPT PREVIEW</span>
           </div>
-          <div className="hero-seal" aria-hidden="true">
-            <Moon size={28} />
+          <a className="hero-guide" href="#astrobani">
+            <img
+              src={asset("astrobani-hello.webp")}
+              alt="Astrobani, the cheerful pink-eared moon rabbit"
+              width="240"
+              height="320"
+            />
             <span>
-              MADE FOR
-              <br />
-              <b>wonder.</b>
+              <small>YOUR MOON RABBIT GUIDE</small>
+              <strong>
+                Dal-Bit!<span aria-hidden="true"> ✦</span>
+              </strong>
+              Come find your wonder. <ArrowUpRight size={15} />
             </span>
-            <Sparkles size={15} />
-          </div>
+          </a>
         </section>
         <section className="welcome container" id="welcome">
           <span className="eyebrow">WELCOME TO MOONLIGHT GARDEN</span>
@@ -302,6 +315,69 @@ function App() {
             </span>
           </div>
         </section>
+        <section
+          className="mascot-story container section-space"
+          id="astrobani"
+          aria-labelledby="astrobani-title"
+        >
+          <div className="mascot-portrait">
+            <span className="mascot-orbit" aria-hidden="true">
+              ✦ <span>✧</span> ✦
+            </span>
+            <img
+              src={asset("astrobani-wonder.webp")}
+              alt="Astrobani sitting with wide, starry eyes and a yellow star bag"
+              width="620"
+              height="825"
+              loading="lazy"
+            />
+            <span className="mascot-name">
+              Astrobani<small>A LITTLE RABBIT. A BIG ADVENTURE.</small>
+            </span>
+          </div>
+          <div className="mascot-copy">
+            <span className="eyebrow">
+              <Sparkles size={15} /> MEET YOUR COMPANION IN WONDER
+            </span>
+            <h2 id="astrobani-title">
+              A little lost.
+              <br />
+              <em>A lot to discover.</em>
+            </h2>
+            <p>
+              Say “Dal-Bit!” to Astrobani, our curious moon rabbit. A fragrant
+              meteor leads to an unexpected adventure: a colourful maze, Wal the
+              pink whale, and new friends along the way.
+            </p>
+            <p>
+              Follow a little of that story through the garden. Sometimes the
+              loveliest discovery is finding where you belong.
+            </p>
+            <ol className="story-stops" aria-label="Discover Astrobani’s story">
+              {[
+                ["maze", "A curious turn"],
+                ["whale", "A new friend"],
+                ["moon", "A familiar glow"],
+              ].map(([id, label], i) => (
+                <li key={id}>
+                  <button onClick={() => setModal(find(id))}>
+                    <span>0{i + 1}</span>
+                    <strong>{label}</strong>
+                    <small>{find(id).name}</small>
+                    <ArrowUpRight size={17} />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <a
+              className="text-link"
+              href="#trail"
+              onClick={() => setTrail(trails[3])}
+            >
+              Explore with Astrobani <ArrowUpRight size={17} />
+            </a>
+          </div>
+        </section>
         <section className="day-night section-space" id="day-night">
           <div className="container">
             <div className="section-heading">
@@ -316,7 +392,7 @@ function App() {
               <p>
                 Pick your light. Find your moment.
                 <br />
-                Watch the whole website change with you.
+                From colourful daydreams to a golden evening glow.
               </p>
             </div>
             <div
@@ -354,23 +430,21 @@ function App() {
                     controls
                     playsInline
                     preload="none"
-                    poster={asset("rainbow.jpg")}
+                    poster={asset("rainbow-night.webp")}
                     aria-label="Moonlight Garden lighting concept film"
                     src={`${base}media/after-dark.mp4`}
                   />
                 ) : (
                   <img
-                    src={asset("map.webp")}
-                    alt="Colourful illustrated Moonlight Garden concept with giant moon, maze and themed installations"
-                    width="1491"
-                    height="1055"
+                    src={asset("rainbow-day.webp")}
+                    alt="Supplied daytime render of the Starlight Rainbow arches"
+                    width="1200"
+                    height="675"
                     loading="lazy"
                   />
                 )}
                 <span className="image-label">
-                  {night
-                    ? "LIGHTING DESIGN CONCEPT"
-                    : "ILLUSTRATED GARDEN CONCEPT"}
+                  {night ? "LIGHTING DESIGN CONCEPT" : "DAYTIME GARDEN RENDER"}
                 </span>
               </div>
               <div className="experience-copy">
@@ -450,55 +524,74 @@ function App() {
             </span>
           </div>
           <div className="attractions-grid">
-            {attractions
-              .filter(
-                (a) =>
-                  category === "All experiences" || a.category === category,
-              )
-              .map((a) => (
-                <article className={`attraction-card item-${a.id}`} key={a.id}>
-                  <button
-                    className="attraction-image-button"
-                    aria-label={`Discover ${a.name}`}
-                    onClick={() => setModal(a)}
-                  >
-                    <Art item={a} />
-                    <span className="image-label">CONCEPT PREVIEW</span>
-                    {a.id === "moon" && (
-                      <span className="moon-card-tag">
-                        Meet me
-                        <br />
-                        <em>under the moon.</em>
-                      </span>
-                    )}
-                  </button>
-                  <button
-                    className="save-attraction icon-button"
-                    aria-label={`${saved.includes(a.id) ? "Remove" : "Save"} ${a.name}`}
-                    aria-pressed={saved.includes(a.id)}
-                    onClick={() => toggle(a.id)}
-                  >
-                    <Bookmark
-                      size={17}
-                      fill={saved.includes(a.id) ? "currentColor" : "none"}
-                    />
-                  </button>
-                  <div className="attraction-copy">
-                    <span className="eyebrow">{a.kicker}</span>
-                    <h3>
-                      <button onClick={() => setModal(a)}>
-                        {a.name}
-                        <ArrowUpRight size={22} />
-                      </button>
-                    </h3>
-                    <p>{a.description}</p>
-                  </div>
-                </article>
-              ))}
+            {visibleAttractions.map((a) => (
+              <article className={`attraction-card item-${a.id}`} key={a.id}>
+                <button
+                  className="attraction-image-button"
+                  aria-label={`Discover ${a.name}`}
+                  onClick={() => setModal(a)}
+                >
+                  <Art item={a} />
+                  <span className="image-label">
+                    {night
+                      ? "NIGHT LIGHTING CONCEPT"
+                      : "SUPPLIED LANDMARK ILLUSTRATION"}
+                  </span>
+                  {a.id === "moon" && (
+                    <span className="moon-card-tag">
+                      Meet me
+                      <br />
+                      <em>under the moon.</em>
+                    </span>
+                  )}
+                </button>
+                <button
+                  className="save-attraction icon-button"
+                  aria-label={`${saved.includes(a.id) ? "Remove" : "Save"} ${a.name}`}
+                  aria-pressed={saved.includes(a.id)}
+                  onClick={() => toggle(a.id)}
+                >
+                  <Bookmark
+                    size={17}
+                    fill={saved.includes(a.id) ? "currentColor" : "none"}
+                  />
+                </button>
+                <div className="attraction-copy">
+                  <span className="eyebrow">{a.kicker}</span>
+                  <h3>
+                    <button onClick={() => setModal(a)}>
+                      {a.name}
+                      <ArrowUpRight size={22} />
+                    </button>
+                  </h3>
+                  <p>{a.description}</p>
+                </div>
+              </article>
+            ))}
           </div>
+          {category === "All experiences" && (
+            <div className="discover-more">
+              <button
+                className="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded
+                  ? "Show featured discoveries"
+                  : `See all ${attractions.length} discoveries`}{" "}
+                {expanded ? <ArrowUpRight size={18} /> : <Plus size={18} />}
+              </button>
+              <span>
+                {expanded
+                  ? "Your next favourite is in here somewhere."
+                  : "A whole garden of little worlds awaits."}
+              </span>
+            </div>
+          )}
           <p className="footnote">
-            Descriptive attraction names follow supplied materials. Final names,
-            availability and visitor requirements may change.
+            Attraction names follow the supplied park map and signage
+            references. Illustrations and proposed lighting scenes preview the
+            design; final availability may change.
           </p>
         </section>
         <section className="journey section-space" id="trail">
@@ -570,13 +663,18 @@ function App() {
                   <Compass size={22} />
                 </div>
                 <div className="journey-inner">
-                  <div className="journey-moon" aria-hidden="true">
-                    <span>✧</span>
-                    <Moon size={80} strokeWidth={0.7} />
-                    <i>✦</i>
+                  <div className="journey-moon journey-mascot">
+                    <img
+                      src={asset("astrobani-love.webp")}
+                      alt="Astrobani holding a pink heart"
+                      width="300"
+                      height="400"
+                      loading="lazy"
+                    />
                     <small>
-                      once upon
-                      <br />a moonlight
+                      save a little
+                      <br />
+                      wonder
                     </small>
                   </div>
                   <div className="trail-route">
@@ -635,22 +733,25 @@ function App() {
           <div className="map-layout">
             <div className="map-art">
               <img
-                src={asset("map.webp")}
-                alt="Supplied illustrated Moonlight Garden concept map"
-                width="1491"
-                height="1055"
+                src={asset(night ? "map-night.webp" : "map-day.webp")}
+                alt={`Supplied ${night ? "night" : "day"} Moonlight Garden illustrated map with named landmarks`}
+                width="1448"
+                height="1086"
                 loading="lazy"
               />
-              {attractions.map((a, i) => (
+              {attractions.map((a) => (
                 <button
                   key={a.id}
                   className={`map-pin ${mapId === a.id ? "selected" : ""}`}
-                  style={{ left: `${a.x}%`, top: `${a.y}%` }}
+                  style={{
+                    left: `${night ? a.nx : a.x}%`,
+                    top: `${night ? a.ny : a.y}%`,
+                  }}
                   aria-label={`Show ${a.name} on overview`}
                   aria-pressed={mapId === a.id}
                   onClick={() => setMapId(a.id)}
                 >
-                  {i + 1}
+                  <span aria-hidden="true">{a.number}</span>
                 </button>
               ))}
             </div>
@@ -669,14 +770,14 @@ function App() {
                 role="group"
                 aria-label="Garden map attractions"
               >
-                {attractions.map((a, i) => (
+                {attractions.map((a) => (
                   <button
                     key={a.id}
                     className={mapId === a.id ? "active" : ""}
                     aria-pressed={mapId === a.id}
                     onClick={() => setMapId(a.id)}
                   >
-                    <span>{i + 1}</span>
+                    <span>{a.number}</span>
                     {a.name}
                     <ArrowUpRight size={13} />
                   </button>
@@ -685,8 +786,18 @@ function App() {
             </aside>
           </div>
           <p className="footnote">
-            Illustrated concept overview, not a visitor navigation map. Layout,
-            retail references and facilities are subject to confirmation.
+            Illustrated design overview, not a visitor navigation map. Numbers
+            follow the supplied map; 21 marks Habu Exit. Facilities and visitor
+            access await confirmation.{" "}
+            <a
+              className="map-download"
+              href={asset(night ? "map-night.webp" : "map-day.webp")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open full-size {night ? "night" : "day"} map{" "}
+              <ExternalLink size={12} />
+            </a>
           </p>
         </section>
         <section className="making section-space" id="making">
