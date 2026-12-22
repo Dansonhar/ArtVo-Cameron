@@ -122,7 +122,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
   line-height: 1.7;
@@ -137,7 +137,7 @@ select:focus-visible {
   color: var(--button-text);
   padding: 19px 24px;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   min-height: 50px;
   transition:
@@ -149,7 +149,7 @@ select:focus-visible {
   box-shadow: 0 5px 22px #0002;
 }
 .button-small {
-  font-size: 10px;
+  font-size: 13px;
   padding: 13px 17px;
   min-height: 43px;
   gap: 10px;
@@ -167,7 +167,7 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   background: transparent;
   color: var(--text);
@@ -189,12 +189,12 @@ select:focus-visible {
   margin-bottom: 18px;
 }
 .section-heading > p {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.9;
   color: var(--muted);
 }
 .footnote {
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
   margin-top: 24px;
@@ -218,7 +218,7 @@ select:focus-visible {
   padding: 9px 50px;
   background: #2c2547;
   color: #f5dfb9;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.3px;
 }
 .announcement span {
@@ -268,7 +268,7 @@ select:focus-visible {
   display: block;
   max-width: 100px;
   font-family: DM, sans-serif;
-  font-size: 5.5px;
+  font-size: 11px;
   line-height: 1.8;
   letter-spacing: 1px;
   color: var(--muted);
@@ -277,7 +277,7 @@ select:focus-visible {
   display: flex;
   gap: 25px;
   margin-inline: auto;
-  font-size: 11px;
+  font-size: 14px;
 }
 .desktop-nav a {
   padding: 15px 0;
@@ -388,7 +388,7 @@ select:focus-visible {
   font-size: 1.12em;
 }
 .hero p {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.9;
   color: var(--muted);
   margin: 25px 0 28px;
@@ -401,7 +401,7 @@ select:focus-visible {
   align-items: center;
   gap: 9px;
   margin-top: 22px;
-  font-size: 10px;
+  font-size: 13px;
   width: max-content;
   color: var(--muted);
 }
@@ -426,7 +426,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 1.2px;
 }
 .hero-bottom > a {
@@ -456,7 +456,7 @@ select:focus-visible {
 }
 .hero-seal > span {
   text-align: center;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   line-height: 1.6;
 }
@@ -510,7 +510,7 @@ select:focus-visible {
 .welcome > p {
   max-width: 610px;
   margin: auto;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 2;
   color: var(--muted);
 }
@@ -525,7 +525,7 @@ select:focus-visible {
 .welcome-charm span {
   display: block;
   font-family: Georgia, serif;
-  font-size: 15px;
+  font-size: 17px;
   font-style: italic;
   line-height: 1.1;
 }
@@ -562,7 +562,7 @@ select:focus-visible {
   display: block;
   font-family: DM, sans-serif;
   font-weight: 400;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 6px;
 }
@@ -596,7 +596,7 @@ select:focus-visible {
   position: absolute;
   left: 16px;
   bottom: 15px;
-  font-size: 6.5px;
+  font-size: 11px;
   letter-spacing: 1.3px;
   background: #17152edb;
   color: #fff6e7;
@@ -617,7 +617,7 @@ select:focus-visible {
   margin: 20px 0;
 }
 .experience-copy p {
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -626,7 +626,7 @@ select:focus-visible {
 }
 .experience-copy small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.8;
   margin-top: 25px;
@@ -643,7 +643,7 @@ select:focus-visible {
   border: 1px solid var(--line);
   background: transparent;
   border-radius: 30px;
-  font-size: 10px;
+  font-size: 13px;
   min-height: 40px;
 }
 .filters > button.active {
@@ -653,7 +653,7 @@ select:focus-visible {
 }
 .filters > span {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .attractions-grid {
@@ -745,7 +745,7 @@ select:focus-visible {
   padding: 22px 18px 25px;
 }
 .attraction-copy .eyebrow {
-  font-size: 6px;
+  font-size: 11px;
   letter-spacing: 1.2px;
 }
 .attraction-copy h3 {
@@ -765,7 +765,7 @@ select:focus-visible {
   letter-spacing: inherit;
 }
 .attraction-copy p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--muted);
 }
@@ -778,7 +778,7 @@ select:focus-visible {
   padding: 12px;
   background: #f1cb83;
   color: #2a2140;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.4;
   border-radius: 50% 50% 8px 8px;
 }
@@ -808,7 +808,7 @@ select:focus-visible {
   border: 1px solid var(--line);
   border-radius: 7px;
   text-align: left;
-  font-size: 13px;
+  font-size: 16px;
 }
 .trail-options > button span {
   flex: 1;
@@ -837,7 +837,7 @@ select:focus-visible {
 }
 .journey-card-top {
   border-bottom: 1px dashed var(--line);
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   color: var(--accent);
 }
@@ -845,12 +845,12 @@ select:focus-visible {
   border-top: 1px dashed var(--line);
 }
 .journey-card-bottom > span {
-  font-size: 6px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--muted);
 }
 .journey-card-bottom .text-link {
-  font-size: 10px;
+  font-size: 13px;
 }
 .journey-inner {
   display: grid;
@@ -884,14 +884,14 @@ select:focus-visible {
   position: absolute;
   left: 0;
   top: 40px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .trail-route h3 {
   font-size: 29px;
   margin: 10px 0;
 }
 .trail-route p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--muted);
 }
@@ -915,7 +915,7 @@ select:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 8px;
+  font-size: 12px;
   color: var(--accent);
 }
 .trail-route li button {
@@ -924,7 +924,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .saved-summary {
   display: flex;
@@ -933,7 +933,7 @@ select:focus-visible {
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 13px;
   flex-wrap: wrap;
 }
 .saved-summary > span {
@@ -943,7 +943,7 @@ select:focus-visible {
   background: none;
   padding: 5px;
   border-bottom: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 13px;
 }
 .saved-summary > div {
   display: flex;
@@ -959,7 +959,7 @@ select:focus-visible {
   padding: 7px 10px;
   border-radius: 20px;
   background: var(--surface2);
-  font-size: 9px;
+  font-size: 12px;
 }
 .map-layout {
   display: grid;
@@ -986,7 +986,7 @@ select:focus-visible {
   color: #fff6e7;
   box-shadow: 0 2px 10px #0005;
   border: 2px solid #fff;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 .map-pin.selected {
@@ -999,19 +999,19 @@ select:focus-visible {
   background: var(--surface);
 }
 .map-sidebar > .eyebrow {
-  font-size: 7px;
+  font-size: 12px;
 }
 .map-sidebar h3 {
   font-size: 30px;
   margin: 22px 0 15px;
 }
 .map-sidebar > p {
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--muted);
 }
 .map-sidebar > .text-link {
-  font-size: 10px;
+  font-size: 13px;
   margin-top: 12px;
 }
 .map-list {
@@ -1028,7 +1028,7 @@ select:focus-visible {
   background: none;
   text-align: left;
   padding: 8px 0;
-  font-size: 9px;
+  font-size: 12px;
 }
 .map-list > button > span {
   display: grid;
@@ -1037,7 +1037,7 @@ select:focus-visible {
   border-radius: 50%;
   width: 20px;
   height: 20px;
-  font-size: 8px;
+  font-size: 12px;
 }
 .map-list > button > svg {
   margin-left: auto;
@@ -1072,7 +1072,7 @@ select:focus-visible {
 }
 .making-film p,
 .christmas-story p {
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -1093,7 +1093,7 @@ select:focus-visible {
   align-self: center;
 }
 .christmas-story .eyebrow {
-  font-size: 7px;
+  font-size: 12px;
   margin-top: 18px;
 }
 .christmas-story > div > svg {
@@ -1123,7 +1123,7 @@ select:focus-visible {
   margin: 20px 0;
 }
 .visit-ticket p {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.9;
   margin-bottom: 25px;
 }
@@ -1133,7 +1133,7 @@ select:focus-visible {
 }
 .visit-ticket small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 18px;
 }
 .ticket-moon {
@@ -1148,7 +1148,7 @@ select:focus-visible {
 }
 .ticket-moon > span {
   text-align: center;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.8;
   letter-spacing: 2px;
 }
@@ -1183,7 +1183,7 @@ select:focus-visible {
 }
 .location {
   margin: 30px 0 12px;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -1193,7 +1193,7 @@ select:focus-visible {
   color: var(--accent);
 }
 .visit-layout .text-link {
-  font-size: 10px;
+  font-size: 13px;
 }
 .faq-list details {
   border-bottom: 1px solid var(--line);
@@ -1207,7 +1207,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  font-size: 13px;
+  font-size: 16px;
   padding: 24px 0;
   cursor: pointer;
 }
@@ -1221,7 +1221,7 @@ select:focus-visible {
   transform: rotate(45deg);
 }
 .faq-list details > p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.9;
   color: var(--muted);
   padding-bottom: 23px;
@@ -1262,7 +1262,7 @@ select:focus-visible {
   gap: 15px;
 }
 .footer-main p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -1270,13 +1270,13 @@ select:focus-visible {
   display: flex;
   gap: 9px;
   align-items: center;
-  font-size: 11px;
+  font-size: 14px;
 }
 .footer-main .eyebrow {
-  font-size: 7px;
+  font-size: 12px;
 }
 .footer-main .text-link {
-  font-size: 11px;
+  font-size: 14px;
 }
 .footer-bottom {
   display: flex;
@@ -1286,7 +1286,7 @@ select:focus-visible {
   margin-top: 45px;
   padding-top: 20px;
   color: var(--muted);
-  font-size: 7px;
+  font-size: 12px;
   line-height: 1.8;
 }
 .detail-dialog {
@@ -1321,7 +1321,7 @@ select:focus-visible {
   margin: 17px 0 22px;
 }
 .dialog-copy > p {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--muted);
   line-height: 1.9;
 }
@@ -1333,7 +1333,7 @@ select:focus-visible {
   background: var(--surface2);
   border-radius: 6px;
   margin: 23px 0;
-  font-size: 10px;
+  font-size: 13px;
 }
 .enquiry-copy {
   padding-top: 50px;
@@ -1353,7 +1353,7 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .enquiry-form input,
 .enquiry-form textarea,
@@ -1364,7 +1364,7 @@ select:focus-visible {
   color: var(--text);
   padding: 13px;
   border-radius: 5px;
-  font-size: 13px;
+  font-size: 16px;
   min-height: 46px;
 }
 .enquiry-form ::placeholder {
@@ -1378,7 +1378,7 @@ select:focus-visible {
 }
 .enquiry-form small,
 .enquiry-preview small {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.8;
 }
@@ -1389,11 +1389,11 @@ select:focus-visible {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
+  font-size: 15px;
 }
 .enquiry-preview pre {
   font:
-    12px/1.9 DM,
+    15px/1.8 DM,
     sans-serif;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1404,7 +1404,7 @@ select:focus-visible {
   overflow: auto;
 }
 .draft-recipient {
-  font-size: 10px;
+  font-size: 13px;
   overflow-wrap: anywhere;
   margin-bottom: 18px;
   color: var(--muted);
@@ -1417,7 +1417,7 @@ select:focus-visible {
   margin-bottom: 20px;
 }
 .draft-actions .button {
-  font-size: 11px;
+  font-size: 14px;
   padding: 16px 18px;
   gap: 8px;
 }
@@ -1437,7 +1437,7 @@ select:focus-visible {
   border-radius: 30px;
   background: var(--button);
   color: var(--button-text);
-  font-size: 11px;
+  font-size: 14px;
   max-width: calc(100% - 30px);
   text-align: center;
   transition:
@@ -1464,7 +1464,7 @@ select:focus-visible {
   }
   .desktop-nav {
     gap: 15px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .nav-inner {
     gap: 17px;
@@ -1475,7 +1475,7 @@ select:focus-visible {
   }
   .nav-ticket {
     gap: 7px;
-    font-size: 9px;
+    font-size: 12px;
     padding-inline: 11px;
   }
   .hero-content {
@@ -1495,7 +1495,7 @@ select:focus-visible {
     font-size: 35px;
   }
   .welcome-charm span {
-    font-size: 12px;
+    font-size: 15px;
   }
   .experience-copy {
     padding: 30px 25px;
@@ -1554,7 +1554,7 @@ select:focus-visible {
     justify-content: space-between;
     padding: 17px 0;
     border-top: 1px solid var(--line);
-    font-size: 13px;
+    font-size: 16px;
   }
   .hero {
     min-height: 680px;
@@ -1581,7 +1581,7 @@ select:focus-visible {
     font-size: 24px;
   }
   .hero-bottom > span {
-    font-size: 6px;
+    font-size: 11px;
   }
   .hero-stars {
     right: 20%;
@@ -1615,7 +1615,7 @@ select:focus-visible {
     padding: 24px;
   }
   .attraction-copy .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .attraction-copy h3 {
     font-size: 26px;
@@ -1631,7 +1631,7 @@ select:focus-visible {
   }
   .trail-options > button {
     padding: 18px 14px;
-    font-size: 11px;
+    font-size: 14px;
     gap: 9px;
   }
   .trail-options > button > svg:first-child {
@@ -1663,7 +1663,7 @@ select:focus-visible {
     gap: 0 24px;
   }
   .map-list > button {
-    font-size: 11px;
+    font-size: 14px;
   }
   .making-grid {
     grid-template-columns: 1fr;
@@ -1719,7 +1719,7 @@ select:focus-visible {
   .announcement {
     justify-content: center;
     padding: 9px 15px;
-    font-size: 8px;
+    font-size: 12px;
   }
   .announcement > span:last-child {
     display: none;
@@ -1733,7 +1733,7 @@ select:focus-visible {
     font-size: 21px;
   }
   .brand-by {
-    font-size: 4.5px;
+    font-size: 10px;
     max-width: 65px;
     letter-spacing: 0.7px;
   }
@@ -1778,23 +1778,23 @@ select:focus-visible {
     font-size: 1.17em;
   }
   .hero-content > .eyebrow {
-    font-size: 6.5px;
+    font-size: 11px;
     letter-spacing: 1.3px;
     gap: 6px;
   }
   .hero p {
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.9;
     margin-top: 25px;
     max-width: 330px;
   }
   .hero .button {
-    font-size: 11px;
+    font-size: 14px;
     padding: 17px 20px;
     gap: 23px;
   }
   .hero-secondary {
-    font-size: 9px;
+    font-size: 12px;
     margin-top: 20px;
   }
   .hero-night-scene {
@@ -1841,7 +1841,7 @@ select:focus-visible {
     height: 12px;
   }
   .hero-seal > span {
-    font-size: 6px;
+    font-size: 11px;
     line-height: 1.5;
   }
   .hero-seal b {
@@ -1852,7 +1852,7 @@ select:focus-visible {
     gap: 12px;
   }
   .hero-bottom > span:first-child {
-    font-size: 5px;
+    font-size: 10px;
     letter-spacing: 0.7px;
   }
   .hero-bottom > span:last-child {
@@ -1871,7 +1871,7 @@ select:focus-visible {
     padding-block: 60px;
   }
   .welcome > .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1.3px;
   }
   .welcome h2 {
@@ -1880,7 +1880,7 @@ select:focus-visible {
     margin: 22px 0;
   }
   .welcome p {
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.95;
   }
   .section-heading {
@@ -1888,7 +1888,7 @@ select:focus-visible {
     margin-bottom: 27px;
   }
   .section-heading .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1.3px;
     gap: 6px;
     margin-bottom: 17px;
@@ -1897,7 +1897,7 @@ select:focus-visible {
     font-size: 43px;
   }
   .section-heading > p {
-    font-size: 12px;
+    font-size: 15px;
     margin-top: 23px;
   }
   .experience-switch {
@@ -1921,7 +1921,7 @@ select:focus-visible {
     font-size: 17px;
   }
   .experience-switch small {
-    font-size: 8px;
+    font-size: 12px;
     line-height: 1.6;
     max-width: 100px;
   }
@@ -1935,20 +1935,20 @@ select:focus-visible {
     font-size: 31px;
   }
   .experience-copy .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .experience-copy p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .experience-copy small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .filters {
     gap: 7px;
     margin-bottom: 22px;
   }
   .filters > button {
-    font-size: 9px;
+    font-size: 12px;
     padding: 10px 13px;
     min-height: 38px;
   }
@@ -1966,19 +1966,19 @@ select:focus-visible {
     padding: 24px;
   }
   .attraction-copy .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .attraction-copy h3 {
     font-size: 29px;
   }
   .attraction-copy p {
-    font-size: 12px;
+    font-size: 15px;
   }
   .image-label {
-    font-size: 6px;
+    font-size: 11px;
   }
   .footnote {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.8;
     margin-top: 20px;
   }
@@ -1988,7 +1988,7 @@ select:focus-visible {
   }
   .trail-options > button {
     padding: 18px;
-    font-size: 12px;
+    font-size: 15px;
     gap: 12px;
   }
   .trail-options > button > svg:first-child {
@@ -2017,20 +2017,20 @@ select:focus-visible {
   .journey-moon > i {
     left: -3px;
     top: 47px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .trail-route h3 {
     font-size: 26px;
     line-height: 1.08;
   }
   .trail-route > .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .trail-route p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .trail-route li button {
-    font-size: 10px;
+    font-size: 13px;
     text-align: left;
     gap: 6px;
     line-height: 1.5;
@@ -2049,21 +2049,21 @@ select:focus-visible {
     gap: 12px;
   }
   .journey-card-top {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 1.1px;
   }
   .journey-card-bottom > span {
-    font-size: 5px;
+    font-size: 10px;
     letter-spacing: 0.6px;
   }
   .journey-card-bottom .text-link {
-    font-size: 9px;
+    font-size: 12px;
     gap: 4px;
   }
   .map-pin {
     width: 29px;
     height: 29px;
-    font-size: 9px;
+    font-size: 12px;
     border-width: 1.5px;
   }
   .map-pin.selected {
@@ -2076,7 +2076,7 @@ select:focus-visible {
     gap: 0 14px;
   }
   .map-list > button {
-    font-size: 9px;
+    font-size: 12px;
     min-height: 42px;
     gap: 6px;
   }
@@ -2090,7 +2090,7 @@ select:focus-visible {
     font-size: 28px;
   }
   .map-sidebar > p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .making-grid {
     gap: 20px;
@@ -2099,14 +2099,14 @@ select:focus-visible {
     padding: 25px;
   }
   .making-film .eyebrow {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 1.2px;
   }
   .making-film h3 {
     font-size: 28px;
   }
   .making-film p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .christmas-story {
     grid-template-columns: 0.8fr 1fr;
@@ -2124,11 +2124,11 @@ select:focus-visible {
     line-height: 1.1;
   }
   .christmas-story .eyebrow {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 0.9px;
   }
   .christmas-story p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .visit-ticket {
     grid-template-columns: 1fr;
@@ -2137,17 +2137,17 @@ select:focus-visible {
     padding: 32px 25px;
   }
   .visit-ticket .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1.1px;
   }
   .visit-ticket h2 {
     font-size: 48px;
   }
   .visit-ticket p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .visit-ticket .button {
-    font-size: 10px;
+    font-size: 13px;
     gap: 14px;
     padding: 17px 19px;
   }
@@ -2163,7 +2163,7 @@ select:focus-visible {
     height: 56px;
   }
   .ticket-moon > span {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 1.2px;
   }
   .ticket-moon em {
@@ -2182,17 +2182,17 @@ select:focus-visible {
     font-size: 44px;
   }
   .visit-layout > .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .location {
-    font-size: 11px;
+    font-size: 14px;
   }
   .faq-list summary {
-    font-size: 12px;
+    font-size: 15px;
     padding-block: 22px;
   }
   .faq-list details > p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .closing {
     gap: 16px;
@@ -2226,29 +2226,29 @@ select:focus-visible {
     font-size: 28px;
   }
   .footer-main .brand-by {
-    font-size: 5px;
+    font-size: 10px;
     max-width: 85px;
     letter-spacing: 1px;
   }
   .footer-main > div > a:not(.brand) {
-    font-size: 10px;
+    font-size: 13px;
     gap: 6px;
   }
   .footer-main p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .footer-main .eyebrow {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 1.1px;
   }
   .footer-main .text-link {
-    font-size: 10px;
+    font-size: 13px;
   }
   .footer-bottom {
     flex-direction: column;
     gap: 7px;
     margin-top: 32px;
-    font-size: 6px;
+    font-size: 11px;
   }
   .detail-dialog {
     width: calc(100% - 22px);
@@ -2264,18 +2264,18 @@ select:focus-visible {
     font-size: 33px;
   }
   .dialog-copy > .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1.1px;
   }
   .dialog-copy > p {
-    font-size: 12px;
+    font-size: 15px;
   }
   .dialog-copy .detail-status {
-    font-size: 9px;
+    font-size: 12px;
     padding: 15px;
   }
   .dialog-copy > .button {
-    font-size: 11px;
+    font-size: 14px;
     padding: 17px 18px;
     gap: 10px;
   }
@@ -2292,24 +2292,24 @@ select:focus-visible {
     font-size: 16px;
   }
   .enquiry-form .button {
-    font-size: 11px;
+    font-size: 14px;
     gap: 15px;
   }
   .enquiry-form small,
   .enquiry-preview small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .enquiry-preview pre {
-    font-size: 11px;
+    font-size: 14px;
   }
   .draft-actions {
     gap: 15px;
   }
   .draft-actions .button {
-    font-size: 10px;
+    font-size: 13px;
   }
   .toast {
-    font-size: 10px;
+    font-size: 13px;
     width: max-content;
     padding: 13px 17px;
   }
@@ -2344,9 +2344,10 @@ select:focus-visible {
 }
 .brand small {
   font-family: DM, sans-serif;
-  font-size: 6px;
+  font-size: 11px;
   line-height: 1.4;
-  letter-spacing: 1.7px;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
   color: var(--muted);
 }
 [data-theme="day"] .brand img {
@@ -2413,7 +2414,7 @@ select:focus-visible {
 .hero-guide > span {
   display: block;
   max-width: 160px;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .hero-guide strong {
@@ -2427,7 +2428,7 @@ select:focus-visible {
   color: #a44a9c;
 }
 .hero-guide small {
-  font-size: 6px;
+  font-size: 11px;
   letter-spacing: 1.4px;
   font-weight: 700;
 }
@@ -2484,7 +2485,7 @@ select:focus-visible {
 .mascot-name small {
   display: block;
   font:
-    600 7px DM,
+    600 12px DM,
     sans-serif;
   letter-spacing: 1.3px;
   margin-top: 8px;
@@ -2494,7 +2495,7 @@ select:focus-visible {
 }
 .mascot-copy > p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.95;
   max-width: 520px;
   margin-top: 12px;
@@ -2530,11 +2531,11 @@ select:focus-visible {
 }
 .story-stops strong {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   margin-bottom: 7px;
 }
 .story-stops small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .story-stops svg {
@@ -2571,7 +2572,7 @@ select:focus-visible {
 }
 .discover-more > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .journey-mascot {
   padding: 15px;
@@ -2616,7 +2617,7 @@ select:focus-visible {
   border-color: #fff;
 }
 .map-list > button {
-  font-size: 10px;
+  font-size: 13px;
 }
 .map-download {
   display: inline-flex;
@@ -2673,7 +2674,7 @@ select:focus-visible {
     font-size: 26px;
   }
   .hero-guide small {
-    font-size: 5px;
+    font-size: 10px;
   }
   .mascot-story {
     gap: 35px;
@@ -2704,16 +2705,19 @@ select:focus-visible {
 }
 @media (max-width: 600px) {
   .brand {
-    min-width: 150px;
-    width: 150px;
+    min-width: 190px;
+    width: 190px;
     gap: 0;
   }
   .brand img {
     height: 49px;
   }
   .brand small {
-    font-size: 4.5px;
-    letter-spacing: 1px;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+  .desktop-break {
+    display: none;
   }
   .hero {
     min-height: 720px;
@@ -2757,11 +2761,11 @@ select:focus-visible {
     font-size: 43px;
   }
   .mascot-copy > .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1.3px;
   }
   .mascot-copy > p {
-    font-size: 12px;
+    font-size: 15px;
   }
   .story-stops {
     gap: 7px;
@@ -2770,10 +2774,10 @@ select:focus-visible {
     padding: 15px 9px;
   }
   .story-stops strong {
-    font-size: 10px;
+    font-size: 13px;
   }
   .story-stops small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .story-stops svg {
     right: 8px;
