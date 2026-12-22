@@ -25,7 +25,8 @@ import {
 import { attractions, categories, trails, faqs } from "./data";
 import type { Attraction, Category } from "./data";
 const base = import.meta.env.BASE_URL;
-const asset = (p: string) => `${base}images/moonlight/${p}`;
+const asset = (p: string) =>
+  new URL(`${base}images/moonlight/${p}`, document.baseURI).href;
 const find = (id: string) => attractions.find((a) => a.id === id)!;
 function readSaved(): string[] {
   try {

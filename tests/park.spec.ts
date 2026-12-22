@@ -24,6 +24,34 @@ test("home loads with local artwork and no broken resources or page errors", asy
       }),
     );
   });
+  const backgroundAssets = await page
+    .locator(".artwork")
+    .evaluateAll(async (elements) => {
+      const urls = [
+        ...new Set(
+          elements.flatMap((element) =>
+            [
+              ...getComputedStyle(element).backgroundImage.matchAll(
+                /url\(["']?(.*?)["']?\)/g,
+              ),
+            ].map((match) => match[1]),
+          ),
+        ),
+      ];
+      return Promise.all(
+        urls.map(async (url) => {
+          const response = await fetch(url);
+          return {
+            ok: response.ok,
+            type: response.headers.get("content-type"),
+          };
+        }),
+      );
+    });
+  for (const image of backgroundAssets) {
+    expect(image.ok).toBe(true);
+    expect(image.type).toMatch(/^image\//);
+  }
   expect(errors).toEqual([]);
   expect(
     await page.evaluate(
