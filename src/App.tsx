@@ -140,6 +140,31 @@ function parseHash(hash: string): Omit<Route, "n"> | null {
   return legacy ? { page: legacy[0], anchor: legacy[1] } : null;
 }
 
+/** A homepage refresh starts at the entrance, while fresh shared links still
+ * open their requested section and dedicated page refreshes keep their route. */
+export function resetHomeOnReload() {
+  const navigation = performance.getEntriesByType("navigation")[0] as
+    PerformanceNavigationTiming | undefined;
+  if (
+    navigation?.type !== "reload" ||
+    parseHash(location.hash)?.page !== "home"
+  )
+    return;
+  history.scrollRestoration = "manual";
+  history.replaceState(
+    history.state,
+    "",
+    `${location.pathname}${location.search}#/`,
+  );
+  const top = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  top();
+  window.addEventListener(
+    "pageshow",
+    () => requestAnimationFrame(() => requestAnimationFrame(top)),
+    { once: true },
+  );
+}
+
 const hashFor = (page: Page, anchor?: string) =>
   page === "home"
     ? `#/${anchor ?? ""}`
