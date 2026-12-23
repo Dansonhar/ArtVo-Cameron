@@ -4,6 +4,15 @@ An immersive, responsive garden website concept inspired by the supplied Moonlig
 
 [View the Moonlight Garden website](https://dansonhar.github.io/ArtVo-Cameron/)
 
+## Tickets and business enquiries
+
+Settings that depend on confirmed operator information live in `src/config.ts`:
+
+- `TICKET_URL`: paste the official ticketing page when sales open. Every **Buy Tickets** button then links straight to it. While it is empty, the buttons open a “Ticket sales are coming soon” panel with a working enquiry.
+- `LEASING_EMAIL`: paste a verified leasing contact when one is supplied. Until then, business enquiry drafts go to the published township address, and the form says so.
+
+No prices, unit availability, payments or submissions are invented. Both enquiry forms prepare an email draft for the visitor to review and send.
+
 ## Run locally
 
 Requires Node.js 22.12+ and npm.

@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
-  use: { baseURL: "http://127.0.0.1:4173", trace: "retain-on-failure" },
+  use: { baseURL: "http://127.0.0.1:4317", trace: "retain-on-failure" },
   projects: [
     {
       name: "desktop",
@@ -21,8 +21,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run preview -- --port 4173 --strictPort",
-    url: "http://127.0.0.1:4173",
+    command: "npm run preview -- --port 4317 --strictPort",
+    url: "http://127.0.0.1:4317",
     reuseExistingServer: !process.env.CI,
   },
 });

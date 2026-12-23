@@ -12,9 +12,9 @@ test("home loads with local artwork and no broken resources or page errors", asy
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Follow the moon.Find your magic.",
+    "Three Ways to Find Your Wonder.",
   );
-  await expect(page.locator(".attraction-card")).toHaveCount(8);
+  await expect(page.locator(".highlight")).toHaveCount(3);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -25,7 +25,7 @@ test("home loads with local artwork and no broken resources or page errors", asy
     );
   });
   const backgroundAssets = await page
-    .locator(".artwork")
+    .locator(".art-layer")
     .evaluateAll(async (elements) => {
       const urls = [
         ...new Set(
@@ -63,7 +63,7 @@ test("home loads with local artwork and no broken resources or page errors", asy
 test("attraction filters show only the requested experiences", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/discover");
   await page.getByRole("button", { name: "Art & wonder", exact: true }).click();
   await expect(page.locator(".attraction-card")).toHaveCount(7);
   await expect(page.locator(".attractions-grid")).toContainText(
@@ -82,7 +82,7 @@ test("attraction filters show only the requested experiences", async ({
 test("details support keyboard closing and saved experiences persist", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/discover");
   const discover = page.getByRole("button", {
     name: "Discover Golden Moon",
     exact: true,
@@ -107,7 +107,7 @@ test("details support keyboard closing and saved experiences persist", async ({
 test("adventure styles change the suggested trail and can be saved", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/astrobani");
   await page
     .getByRole("button", { name: "Make family memories", exact: true })
     .click();
@@ -136,7 +136,7 @@ test("adventure styles change the suggested trail and can be saved", async ({
 test("park overview works through markers and the accessible attraction list", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/map");
   await page
     .getByRole("button", { name: "Show Skywhale Lagoon on overview" })
     .click();
@@ -146,7 +146,7 @@ test("park overview works through markers and the accessible attraction list", a
     .getByRole("button", { name: "ArtVo Gallery" })
     .click();
   await expect(page.locator(".map-sidebar h3")).toHaveText("ArtVo Gallery");
-  await expect(page.locator(".map-art>img")).toHaveAttribute(
+  await expect(page.locator(".map-art img")).toHaveAttribute(
     "src",
     /moonlight\/map-night.webp/,
   );
@@ -155,7 +155,7 @@ test("park overview works through markers and the accessible attraction list", a
 test("enquiries create a reviewable email draft without claiming to send", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/visit");
   await page
     .getByRole("button", { name: "Enquire about your visit", exact: true })
     .click();
@@ -192,12 +192,19 @@ test("FAQ disclosures expand and navigation works at the current viewport", asyn
     ).toHaveAttribute("aria-expanded", "true");
     await page
       .getByRole("navigation", { name: "Mobile navigation" })
-      .getByRole("link", { name: "Plan your visit" })
+      .getByRole("link", { name: "Plan Your Visit" })
       .click();
     await expect(
       page.getByRole("navigation", { name: "Mobile navigation" }),
     ).toHaveCount(0);
-    await expect(page).toHaveURL(/#visit$/);
+    await expect(page).toHaveURL(/#\/visit$/);
+    await expect(page.locator("#visit-title")).toBeFocused();
+  } else {
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Plan Your Visit" })
+      .click();
+    await expect(page).toHaveURL(/#\/visit$/);
   }
   await page.getByText("When can we visit?", { exact: true }).click();
   await expect(page.locator("details[open]")).toContainText(
@@ -205,25 +212,45 @@ test("FAQ disclosures expand and navigation works at the current viewport", asyn
   );
 });
 
-test("page and open dialogue pass automated accessibility checks", async ({
+for (const route of [
+  "",
+  "discover",
+  "astrobani",
+  "map",
+  "visit",
+  "business",
+  "behind-the-magic",
+]) {
+  test(`page /${route} passes automated accessibility checks`, async ({
+    page,
+  }) => {
+    await page.goto(`/#/${route}`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((animation) => animation.finished),
+      );
+    });
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      results.violations.map(({ id, nodes }) => ({
+        id,
+        targets: nodes.map((node) => node.target),
+      })),
+    ).toEqual([]);
+  });
+}
+
+test("open enquiry dialogue passes automated accessibility checks", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(
-      document.getAnimations().map((animation) => animation.finished),
-    );
-  });
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-    .analyze();
-  expect(
-    results.violations.map(({ id, nodes }) => ({
-      id,
-      targets: nodes.map((node) => node.target),
-    })),
-  ).toEqual([]);
+  await page.goto("/#/visit");
   await page
     .getByRole("button", { name: "Enquire about your visit", exact: true })
     .click();
@@ -264,6 +291,15 @@ test("day and night transform the whole site and persist on reload", async ({
     "data-theme",
     "day",
   );
+  await page.waitForTimeout(400);
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
   const audit = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
@@ -285,7 +321,7 @@ test("day and night transform the whole site and persist on reload", async ({
 test("all supplied video excerpts load with no audio and valid duration", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/behind-the-magic");
   const media = await page.locator("video").evaluateAll(async (videos) =>
     Promise.all(
       videos.map(
@@ -329,13 +365,15 @@ test("original branding, Astrobani story and all 21 discoveries work in both the
   page.on("response", (response) => {
     if (response.status() >= 400) broken.push(response.url());
   });
-  await page.goto("/");
+  await page.goto("/#/astrobani");
   await expect(page.locator(".site-header .brand img")).toHaveAttribute(
     "src",
     /moonlight-logo.png$/,
   );
   await expect(page.locator("#astrobani")).toContainText("Wal the pink whale");
-  await page.getByRole("link", { name: "Explore with Astrobani" }).click();
+  await page
+    .getByRole("button", { name: "Follow Astrobani’s Journey" })
+    .click();
   await expect(
     page.getByRole("button", { name: "Follow Astrobani", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -344,8 +382,7 @@ test("original branding, Astrobani story and all 21 discoveries work in both the
     "2Skywhale Lagoon",
     "3Golden Moon",
   ]);
-  await page.getByRole("button", { name: "See all 21 discoveries" }).click();
-  await expect(page.locator(".attraction-card")).toHaveCount(21);
+  await page.goto("/#/map");
   await expect(page.locator(".map-pin")).toHaveCount(21);
   await page
     .getByRole("button", { name: "Show Rock-it! Playground on overview" })
@@ -353,9 +390,14 @@ test("original branding, Astrobani story and all 21 discoveries work in both the
   await expect(page.locator(".map-sidebar h3")).toHaveText(
     "Rock-it! Playground",
   );
+  await page.goto("/#/discover");
+  await page
+    .getByRole("button", { name: "Explore All 21 Discoveries" })
+    .click();
+  await expect(page.locator(".attraction-card")).toHaveCount(21);
   const checkArtwork = async () => {
     const urls = await page
-      .locator(".attraction-card .artwork")
+      .locator(".attraction-card .art-layer")
       .evaluateAll((elements) =>
         elements.map(
           (el) =>
@@ -373,15 +415,205 @@ test("original branding, Astrobani story and all 21 discoveries work in both the
   };
   await checkArtwork();
   await page.getByRole("button", { name: "Switch to day experience" }).click();
-  await expect(page.locator(".map-art > img")).toHaveAttribute(
+  await checkArtwork();
+  await page.getByRole("button", { name: "Show featured discoveries" }).click();
+  await expect(page.locator(".attraction-card")).toHaveCount(8);
+  await page.goto("/#/map");
+  await expect(page.locator(".map-art img")).toHaveAttribute(
     "src",
     /map-day.webp$/,
   );
-  await checkArtwork();
   await expect(
     page.getByRole("link", { name: "Open full-size day map" }),
   ).toHaveAttribute("href", /map-day.webp$/);
-  await page.getByRole("button", { name: "Show featured discoveries" }).click();
-  await expect(page.locator(".attraction-card")).toHaveCount(8);
   expect(broken).toEqual([]);
+});
+
+test("opening boxes lead to the gallery and switch day or night", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const portals = page.locator(".portals .portal");
+  await expect(portals).toHaveCount(3);
+  await page.getByRole("button", { name: /Garden by Day/ }).click();
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "day",
+  );
+  await expect(page).toHaveURL(/#\/day-night$/);
+  await expect(page.locator("#day-night-title")).toBeFocused();
+  await page.goto("/");
+  await page.getByRole("button", { name: /Garden by Night/ }).click();
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "night",
+  );
+  await page.getByRole("link", { name: /ArtVo Gallery/ }).click();
+  await expect(page).toHaveURL(/#\/discover\/artvo-gallery$/);
+  await expect(page.locator("#gallery-title")).toBeInViewport();
+});
+
+test("buy tickets opens an honest coming-soon panel with a working enquiry", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator(".opening")
+    .getByRole("button", { name: "Buy Tickets" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading")).toHaveText(
+    "Ticket sales are coming soon.",
+  );
+  await expect(dialog).toContainText(
+    "Enquire for the latest admission information.",
+  );
+  await expect(dialog).not.toContainText("RM");
+  await dialog.getByRole("button", { name: "Enquire about admission" }).click();
+  await expect(dialog.getByLabel("What are you curious about?")).toHaveValue(
+    "Opening & tickets",
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+});
+
+test("business enquiries preselect the type, validate honestly and prepare a draft", async ({
+  page,
+}) => {
+  await page.goto("/#/business");
+  const form = page.locator(".business-form");
+  await expect(form).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Discuss a Collaboration", exact: true })
+    .click();
+  await expect(form.getByLabel("Opportunity type")).toHaveValue(
+    "Pop-ups & Brand Collaborations",
+  );
+  await form
+    .getByRole("button", { name: "Prepare my business enquiry" })
+    .click();
+  await expect(form.getByRole("alert")).toContainText("check the highlighted");
+  await expect(form.getByLabel(/Contact name/)).toBeFocused();
+  await expect(form.getByLabel(/Contact name/)).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await form.getByLabel(/Contact name/).fill("Mei Lin");
+  await form.getByLabel(/Business \/ brand name/).fill("Highland Bloom Tea");
+  await form.getByLabel(/^Email/).fill("not-an-email");
+  await form
+    .getByLabel(/Describe your business concept/)
+    .fill("A small tea kiosk serving local Cameron Highlands blends.");
+  await form
+    .getByRole("button", { name: "Prepare my business enquiry" })
+    .click();
+  await expect(form.getByLabel(/^Email/)).toBeFocused();
+  await expect(form).toContainText("valid email address");
+  await form.getByLabel(/^Email/).fill("mei@example.com");
+  await form
+    .getByLabel(/Opportunity type/)
+    .selectOption("Food & Beverage Spaces");
+  await form
+    .getByRole("button", { name: "Prepare my business enquiry" })
+    .click();
+  const preview = page.locator(".business-preview");
+  await expect(preview).toContainText("has not been sent");
+  await expect(preview.locator("pre")).toContainText(
+    "Opportunity type: Food & Beverage Spaces",
+  );
+  await expect(preview.locator("pre")).toContainText("Highland Bloom Tea");
+  await expect(
+    preview.getByRole("link", { name: "Open in email app" }),
+  ).toHaveAttribute(
+    "href",
+    /^mailto:contact.armanicameron@gmail.com\?subject=/,
+  );
+});
+
+test("ticket and business actions stay reachable on every layout", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  if (testInfo.project.name === "mobile") {
+    const bar = page.getByRole("region", { name: "Quick actions" });
+    await expect(
+      bar.getByRole("button", { name: "Buy Tickets" }),
+    ).toBeVisible();
+    await bar.getByRole("button", { name: "Business Enquiries" }).click();
+    await expect(page).toHaveURL(/#\/business\/business-form$/);
+    await expect(page.locator(".business-form")).toBeVisible();
+  } else {
+    await expect(
+      page.locator(".site-header").getByRole("button", { name: "Buy Tickets" }),
+    ).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Business Opportunities" })
+      .click();
+    await expect(page).toHaveURL(/#\/business$/);
+    await expect(page.locator("#business-title")).toBeFocused();
+  }
+});
+
+test("opening entrance finishes quickly and leaves every portal usable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const ticket = page
+    .locator(".opening")
+    .getByRole("button", { name: "Buy Tickets" });
+  await expect(ticket).toBeVisible();
+  await page.waitForTimeout(1700);
+  for (const portal of await page.locator(".portals .portal").all()) {
+    await expect(portal).toBeVisible();
+    expect(
+      Number(await portal.evaluate((el) => getComputedStyle(el).opacity)),
+    ).toBeGreaterThan(0.95);
+  }
+  await expect(page.locator(".opening h1")).toBeVisible();
+});
+
+test("reduced motion keeps all content visible and the theme switch working", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".portals .portal")).toHaveCount(3);
+  await page.getByRole("link", { name: /ArtVo Gallery/ }).click();
+  await expect(page.locator("#gallery-title")).toBeInViewport();
+  await page.goto("/#/map");
+  await expect(page.locator(".map-sidebar h3")).toBeVisible();
+  const hidden = await page.evaluate(() => {
+    window.scrollTo(0, document.body.scrollHeight);
+    return Array.from(
+      document.querySelectorAll("main h2, main h3, .attraction-card"),
+    ).filter((el) => Number(getComputedStyle(el).opacity) < 0.5).length;
+  });
+  expect(hidden).toBe(0);
+  await page.getByRole("button", { name: "Switch to day experience" }).click();
+  await expect(page.locator(".moonlight-site")).toHaveAttribute(
+    "data-theme",
+    "day",
+  );
+});
+
+test("pages have their own addresses, titles, back button and old links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore All 21 Discoveries" }).click();
+  await expect(page).toHaveURL(/#\/discover$/);
+  await expect(page).toHaveTitle(/Discover/);
+  await expect(page.locator("h1")).toHaveText("Discover the Garden.");
+  await expect(page.locator("h1")).toBeFocused();
+  await page.getByRole("link", { name: /Next: Meet Astrobani/ }).click();
+  await expect(page).toHaveURL(/#\/astrobani$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/discover$/);
+  await expect(page.locator(".attraction-card").first()).toBeVisible();
+  await page.goto("/#park-map");
+  await expect(page.locator("#map-title")).toBeVisible();
+  await expect(page).toHaveTitle(/Garden map/);
+  await page.goto("/#business-form");
+  await expect(page.locator("#business-title")).toBeVisible();
 });
