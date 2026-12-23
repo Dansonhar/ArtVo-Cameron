@@ -68,6 +68,12 @@ npm test
 npm run format:check
 ```
 
-The production build passes 22 desktop/mobile browser checks covering resource loading, filters, focus restoration, persistent favourites, journey cards, map interactions, email drafting, navigation, FAQs, both themes and their persistence, video metadata, and automated WCAG A/AA checks. Automated checks supplement visual inspection; they do not certify all accessibility requirements.
+The production build passes 54 desktop/mobile browser checks covering resource loading, filters, focus restoration, persistent favourites, journey cards, map interactions, email drafting, navigation, FAQs, both themes and their persistence, video metadata, and automated WCAG A/AA checks. Automated checks supplement visual inspection; they do not certify all accessibility requirements.
 
 Fonts include their SIL Open Font License notices. Supplied artwork and video remain subject to their owners’ rights. Historical artwork from the initial Starvalley concept is retained in `design-assets/` for provenance and is not used by the current site.
+
+## Cinematic motion
+
+The routed design now includes a 2.8-second GSAP sunrise/sunset sequence, queued theme requests, synchronized environmental colour and lighting, layered pointer/scroll depth, Lenis/ScrollTrigger integration on fine-pointer devices, progressive sticky-map highlights, rolling ticket labels and bounded golden shimmer. Existing Motion/React card springs, masked headlines and page transitions remain intact. Touch scrolling stays native. A Pause Motion control and system reduced-motion support keep every feature usable without animation.
+
+The 54 desktop/mobile checks include repeated celestial requests, reduced-motion commercial routes, ticket dialogs, business form validation, map zoom, navigation and automated accessibility checks.

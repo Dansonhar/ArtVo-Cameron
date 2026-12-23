@@ -44,6 +44,8 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
+import { Celestial } from "./Celestial";
+import { useParkMotion, scrollParkTo } from "./useParkMotion";
 import { attractions, categories, trails, faqs } from "./data";
 import type { Attraction, Category } from "./data";
 import {
@@ -485,6 +487,8 @@ function App() {
     n: 0,
   }));
   const page = route.page;
+  const [motionPaused, setMotionPaused] = useState(false);
+  useParkMotion(page, motionPaused);
   const shownPage = useRef<Page | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -499,7 +503,7 @@ function App() {
   const farY = useTransform(scrollY, [0, 900], [0, 140]);
   const midY = useTransform(scrollY, [0, 900], [0, 80]);
   const nearY = useTransform(scrollY, [0, 900], [0, 30]);
-  const parallax = !reduce && wide;
+  const parallax = !reduce && !motionPaused && wide;
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 701px)");
@@ -586,10 +590,11 @@ function App() {
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.scrollIntoView({
-        behavior: smooth && !reduce ? "smooth" : "auto",
-        block: "start",
-      });
+      if (!scrollParkTo(el, smooth && !reduce && !motionPaused))
+        el.scrollIntoView({
+          behavior: smooth && !reduce && !motionPaused ? "smooth" : "auto",
+          block: "start",
+        });
       const target = el.querySelector<HTMLElement>("[data-focus-target]") ?? el;
       target.focus({ preventScroll: true });
     });
@@ -700,7 +705,11 @@ function App() {
         target="_blank"
         rel="noreferrer"
       >
-        <Ticket size={18} /> {label}
+        <Ticket size={18} />{" "}
+        <span className="rolling-label">
+          <span>{label}</span>
+          <span aria-hidden="true">{label}</span>
+        </span>
       </a>
     ) : (
       <button
@@ -711,7 +720,11 @@ function App() {
         }}
         aria-haspopup="dialog"
       >
-        <Ticket size={18} /> {label}
+        <Ticket size={18} />{" "}
+        <span className="rolling-label">
+          <span>{label}</span>
+          <span aria-hidden="true">{label}</span>
+        </span>
       </button>
     );
   }
@@ -745,8 +758,12 @@ function App() {
   });
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="moonlight-site" data-theme={night ? "night" : "day"}>
+    <MotionConfig reducedMotion={motionPaused ? "always" : "user"}>
+      <div
+        className="moonlight-site"
+        data-theme={night ? "night" : "day"}
+        data-motion-paused={motionPaused}
+      >
         <a
           className="skip-link"
           href="#main"
@@ -784,6 +801,14 @@ function App() {
                   />
                 </span>
                 <Moon size={16} />
+              </button>
+              <button
+                className="motion-control"
+                aria-label={motionPaused ? "Resume motion" : "Pause motion"}
+                aria-pressed={motionPaused}
+                onClick={() => setMotionPaused(!motionPaused)}
+              >
+                <span aria-hidden="true">{motionPaused ? "▷" : "Ⅱ"}</span>
               </button>
               {ticketButton("nav-ticket")}
               <button
@@ -829,6 +854,7 @@ function App() {
                   id="home"
                   aria-labelledby="hero-title"
                 >
+                  <Celestial night={night} paused={motionPaused} />
                   <motion.div
                     className="sky"
                     initial={{ opacity: 0 }}
@@ -1388,7 +1414,7 @@ function App() {
                         const a = find(id);
                         return (
                           <article
-                            className={`feature feature-${i}`}
+                            className={`feature feature-${i} feature-${id}`}
                             key={id}
                             aria-labelledby={`feature-${id}`}
                           >
@@ -1488,7 +1514,7 @@ function App() {
                           {visibleAttractions.map((a, i) => (
                             <motion.article
                               layout
-                              className={`attraction-card shape-${i % 6}`}
+                              className={`attraction-card shape-${i % 6} item-${a.id}`}
                               key={a.id}
                               initial={{ opacity: 0, y: 24 }}
                               animate={{ opacity: 1, y: 0 }}
@@ -1820,6 +1846,9 @@ function App() {
                   >
                     Explore the Garden Map.
                   </SectionTitle>
+                  <div className="map-story-progress" aria-hidden="true">
+                    <span />
+                  </div>
                   <motion.div
                     className="map-layout"
                     initial={{ opacity: 0, y: 40 }}

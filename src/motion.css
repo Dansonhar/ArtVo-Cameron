@@ -1,0 +1,334 @@
+/* Additional motion layers; existing branding, page layouts and Motion/React
+   interactions remain the source of truth. */
+html.lenis {
+  scroll-behavior: auto;
+}
+.celestial-environment {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  --dusk: 1;
+}
+.celestial-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.celestial-sun,
+.celestial-moon {
+  will-change: transform;
+}
+.sky-cloud {
+  opacity: calc(0.65 - var(--dusk) * 0.4);
+}
+.mountain-far {
+  opacity: 0.25;
+}
+.mountain-near {
+  opacity: 0.32;
+}
+.garden-lights {
+  opacity: var(--dusk);
+  filter: drop-shadow(0 0 5px #ffd47d);
+}
+.horizon-east,
+.horizon-west {
+  position: absolute;
+  bottom: 18%;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #fff4cc;
+  opacity: 0.6;
+}
+.horizon-east {
+  left: 3%;
+}
+.horizon-west {
+  right: 3%;
+}
+.opening .sky-day,
+.opening .sky-night,
+.opening .stars {
+  display: none;
+}
+.opening .sky .cloud {
+  opacity: 0.3;
+}
+.opening .celestial-environment {
+  height: clamp(330px, 43vw, 640px);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.portal {
+  isolation: isolate;
+}
+.portal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #f4d58c;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    #fff3,
+    transparent 55%
+  );
+  transition: opacity 0.3s;
+}
+.portal:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+.button {
+  isolation: isolate;
+  overflow: hidden;
+}
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff2;
+  transform: translateX(-105%) skewX(-15deg);
+  transition: transform 0.4s;
+}
+.button:is(:hover, :focus-visible)::before {
+  transform: translateX(0) skewX(0);
+}
+.button svg {
+  transition: transform 0.3s;
+}
+.button:is(:hover, :focus-visible) > svg:last-child {
+  transform: translate(3px, -2px);
+}
+.button-ticket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    #fff5 48%,
+    transparent 70%
+  );
+  transform: translateX(-140%);
+}
+.button-ticket:is(:hover, :focus-visible)::after {
+  animation: golden-shimmer 0.9s ease;
+}
+@keyframes golden-shimmer {
+  to {
+    transform: translateX(140%);
+  }
+}
+.rolling-label {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.rolling-label > span {
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rolling-label > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(110%);
+}
+.button:is(:hover, :focus-visible) .rolling-label > span:first-child {
+  transform: translateY(-110%);
+}
+.button:is(:hover, :focus-visible) .rolling-label > span + span {
+  transform: translateY(0);
+}
+.motion-control {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+.map-story-progress {
+  height: 3px;
+  background: var(--line);
+  margin-bottom: 28px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.map-story-progress span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transform: scaleX(var(--map-progress, 0));
+}
+[data-motion="ready"] .map-pin {
+  transition:
+    opacity 0.35s,
+    box-shadow 0.35s,
+    transform 0.2s;
+}
+[data-motion="ready"] .map-pin[data-revealed="false"] {
+  box-shadow: 0 3px 10px #0005;
+}
+[data-motion="ready"] .map-pin[data-revealed="true"] {
+  opacity: 1;
+  box-shadow: 0 0 0 3px #efd68b55;
+}
+.map-pin:is(:focus-visible, :hover),
+.map-pin.selected {
+  opacity: 1 !important;
+}
+.attraction-card.item-moon:is(:hover, :focus-within) .artwork {
+  filter: drop-shadow(0 0 12px #efd07780);
+}
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .map-layout {
+    min-height: 115vh;
+  }
+  .map-art {
+    position: sticky;
+    top: 120px;
+  }
+}
+@media (max-width: 700px) {
+  .opening .celestial-environment {
+    height: 290px;
+  }
+  .horizon-east,
+  .horizon-west {
+    display: none;
+  }
+  .motion-control {
+    width: 28px;
+    height: 28px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+}
+[data-motion-paused="true"] *,
+[data-motion-paused="true"] *::before,
+[data-motion-paused="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .celestial-sun,
+  .celestial-moon {
+    will-change: auto;
+  }
+  .portal::after,
+  .button::before,
+  .rolling-label > span {
+    transition: none;
+  }
+  .button-ticket::after {
+    display: none;
+  }
+  .button:is(:hover, :focus-visible) .rolling-label > span:first-child {
+    transform: none;
+  }
+  .rolling-label > span + span {
+    display: none;
+  }
+  .map-story-progress span {
+    transform: scaleX(1);
+  }
+}
+
+.moonlight-site {
+  --theme-dur: 2.8s;
+}
+.feature-moon .feature-art {
+  transition: box-shadow 0.6s;
+}
+.feature-moon:is(:hover, :focus-within) .feature-art {
+  box-shadow: 0 0 50px #edca6855;
+}
+.feature-maze:is(:hover, :focus-within) .art-layer,
+.item-maze:is(:hover, :focus-within) .art-layer {
+  transform: scale(1.045) rotate(-1deg);
+}
+.feature-whale .feature-art {
+  position: relative;
+}
+.feature-whale .feature-art::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border: 2px solid #d4f3ff;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.feature-whale:is(:hover, :focus-within) .feature-art::after {
+  animation: lagoon-ripple 1.3s ease-out;
+}
+@keyframes lagoon-ripple {
+  from {
+    opacity: 0.55;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-whale .feature-art::after {
+    display: none;
+  }
+  .feature-maze .art-layer,
+  .item-maze .art-layer {
+    transform: none !important;
+  }
+}
+/* Anchor navigation is handled explicitly; native focus/scroll-into-view must
+   not race a second CSS smooth-scroll animation, especially on touch screens. */
+html {
+  scroll-behavior: auto;
+}
+.toast {
+  pointer-events: none;
+}
+.opening .moon-deco {
+  display: none;
+}
+/* Decorative fills belong to their button and never capture input. */
+.button {
+  position: relative;
+}
+.button::before {
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .site-header .brand {
+    min-width: 0;
+  }
+  .site-header .brand small {
+    font-size: 8px;
+  }
+  .site-header .header-actions {
+    gap: 6px;
+  }
+  .site-header .theme-toggle {
+    padding: 5px;
+    gap: 4px;
+  }
+  .site-header .menu-toggle {
+    width: 42px;
+    height: 42px;
+  }
+}

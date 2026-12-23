@@ -228,7 +228,7 @@ for (const route of [
     await expect(page.locator("h1")).toHaveCount(1);
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all(
+      await Promise.allSettled(
         document
           .getAnimations()
           .filter((a) => a.effect?.getTiming().iterations !== Infinity)
@@ -293,7 +293,7 @@ test("day and night transform the whole site and persist on reload", async ({
   );
   await page.waitForTimeout(400);
   await page.evaluate(() =>
-    Promise.all(
+    Promise.allSettled(
       document
         .getAnimations()
         .filter((a) => a.effect?.getTiming().iterations !== Infinity)

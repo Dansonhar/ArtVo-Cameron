@@ -44,3 +44,11 @@ Day/night preference and saved attraction IDs persist locally. Enquiry name/emai
 ## Operator confirmation needed
 
 Final operator approval of brand asset variants and attraction naming; final opening; rates and booking system; museum content; day/evening admission; weather and accessibility policies; parking and entrance; moon dimensions and any independently awarded record status. Public retail and partnership references need approval before being promoted as confirmed offers.
+
+## Celestial and scroll motion enhancement
+
+The existing routed redesign, Fredoka typography, portal spring tilt, headline masks, source imagery, attraction content, ticket dialog, map zoom and business enquiry flow are retained. Motion/React continues to own those component animations. `Celestial.tsx` adds a decorative responsive SVG environment driven by one GSAP timeline: the outgoing body sets toward the right-hand western horizon, the incoming body rises from the left-hand eastern horizon, and the sky passes through warm/twilight colours over 2.8 seconds. Incoming bodies are repositioned only while hidden behind the horizon. Toggle requests are serialised and coalesced to the latest desired theme. No timer-based sun/moon swaps are used.
+
+`useParkMotion.ts` integrates Lenis with GSAP's ticker and ScrollTrigger on fine-pointer devices, with one animation clock and cleanup on route changes. Touch devices retain native scrolling. Existing hash routes, focus management and section navigation remain in place. Dialog scrolling and inner lists are excluded from smoothing. The desktop garden map sticks during its discovery sequence and progressively highlights its hotspots; accessible list controls and zoom stay available throughout.
+
+Additional pointer depth, portal border highlights, directional button fills, rolling ticket labels, arrow feedback, golden ticket shimmer and landmark-specific moon/maze/lagoon responses supplement the existing motion language. Decorative button layers are bounded and never capture pointer events. The Pause Motion control disables ambient/interpolated motion; system reduced-motion preferences remove smoothing and replace celestial travel with immediate final states. No images or branding were generated or replaced by this enhancement.
