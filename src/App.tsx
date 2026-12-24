@@ -10,6 +10,7 @@ import {
   MotionConfig,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -70,11 +71,14 @@ import {
   T,
   finePointer,
   group,
+  maskInner,
+  maskReveal,
   onView,
   rise,
   settle,
   springSoft,
 } from "./motion";
+import { DayNightJourney } from "./DayNight";
 
 const base = import.meta.env.BASE_URL;
 const asset = (p: string) =>
@@ -474,6 +478,139 @@ function StoryPath() {
   );
 }
 
+/* ----- Astrobani peeks over the portals and waves when greeted ----- */
+
+function Mascot() {
+  const [hello, setHello] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const greet = () => {
+    setHello((n) => n + 1);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setHello(0), 2200);
+  };
+  return (
+    <motion.button
+      type="button"
+      className="opening-mascot"
+      aria-label="Say hello to Astrobani"
+      onClick={greet}
+      initial={{ opacity: 0, y: 60, rotate: 12 }}
+      animate={{ opacity: 1, y: 0, rotate: -6 }}
+      transition={{ ...springSoft, delay: 1.05 }}
+      whileHover={{ rotate: 0, scale: 1.05, transition: { duration: T.hover } }}
+      whileTap={{ scale: 0.94, transition: { duration: T.tap } }}
+    >
+      <motion.img
+        key={hello}
+        src={asset("astrobani-hello.webp")}
+        alt=""
+        width="620"
+        height="827"
+        animate={
+          hello
+            ? { rotate: [0, -12, 10, -7, 4, 0], y: [0, -10, 0, -4, 0, 0] }
+            : undefined
+        }
+        transition={{ duration: 0.9, ease: "easeInOut" }}
+      />
+      <AnimatePresence>
+        {hello > 0 && (
+          <motion.span
+            className="mascot-bubble"
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.5, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, transition: { duration: T.tap } }}
+            transition={springSoft}
+          >
+            Dal-Bit!
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  );
+}
+
+/* ----- The garden illustration: labels light up in turn as you scroll ----- */
+
+function WelcomeScene() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 75%", "end 35%"],
+  });
+  const [spot, setSpot] = useState(-1);
+  useMotionValueEvent(scrollYProgress, "change", (v) =>
+    setSpot(v <= 0 || v >= 1 ? -1 : Math.min(3, Math.floor(v * 4))),
+  );
+  return (
+    <motion.div
+      ref={ref}
+      className="scene"
+      initial={{ opacity: 0, scale: 0.96, y: 40 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.9, ease: EASE_OUT }}
+    >
+      <img
+        className="scene-art"
+        src={asset("garden-scene.webp")}
+        alt="Supplied illustration of the whole Moonlight Garden: the gallery, the giant moon, the rainbow maze, the whale plaza and winding paths across the hillside"
+        width="1700"
+        height="1203"
+        loading="lazy"
+      />
+      {[
+        [31, 33],
+        [66, 10],
+        [70, 50],
+        [20, 66],
+        [39, 27],
+        [25, 22],
+      ].map(([x, y]) => (
+        <span
+          key={`${x}-${y}`}
+          className="scene-glow"
+          style={{ left: `${x}%`, top: `${y}%` }}
+          aria-hidden="true"
+        />
+      ))}
+      <motion.ul
+        className="scene-labels"
+        variants={group(0.5, 0.12)}
+        {...onView}
+      >
+        {[
+          ["Immersive art", "Become part of the picture", 21, 62],
+          ["Giant landmarks", "Meet the golden moon", 31, 31],
+          ["Photo moments", "Say hi to Wal the whale", 65, 9],
+          ["Lose your way", "A rainbow-coloured maze", 71, 47],
+        ].map(([t, s, x, y], i) => (
+          <motion.li
+            key={t as string}
+            className={`scene-label label-${i} ${spot === i ? "is-active" : ""}`}
+            style={{ left: `${x}%`, top: `${y}%` }}
+            variants={{
+              hidden: { opacity: 0, scale: 0.6, y: 14 },
+              show: {
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                transition: springSoft,
+              },
+            }}
+          >
+            <span className="pin" aria-hidden="true" />
+            <strong>{t}</strong>
+            <span>{s}</span>
+          </motion.li>
+        ))}
+      </motion.ul>
+    </motion.div>
+  );
+}
+
 type FieldErrors = Partial<Record<string, string>>;
 
 /* ======================================================================
@@ -494,6 +631,7 @@ function App() {
   const [saved, setSaved] = useState<string[]>(readSaved);
   const [trail, setTrail] = useState<(typeof trails)[number]>(trails[3]);
   const [mapId, setMapId] = useState("moon");
+  const [hintId, setHintId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [modal, setModal] = useState<Attraction | "enquiry" | "tickets" | null>(
     null,
@@ -528,6 +666,10 @@ function App() {
   const farY = useTransform(scrollY, [0, 900], [0, 140]);
   const midY = useTransform(scrollY, [0, 900], [0, 80]);
   const nearY = useTransform(scrollY, [0, 900], [0, 30]);
+  // clouds ride the wind at their own speeds, independent of the hills
+  const cloudFar = useTransform(scrollY, [0, 900], [0, -40]);
+  const cloudMid = useTransform(scrollY, [0, 900], [0, -70]);
+  const cloudNear = useTransform(scrollY, [0, 900], [0, -130]);
   const parallax = !reduce && !motionPaused && wide;
 
   useEffect(() => {
@@ -569,6 +711,38 @@ function App() {
       clearTimeout(timer.current);
     };
   }, []);
+
+  /* Magnetic calls to action: desktop pointers only, never with reduced motion */
+  useEffect(() => {
+    if (reduce || motionPaused || !finePointer()) return;
+    let el: HTMLElement | null = null;
+    const release = () => {
+      el?.style.removeProperty("--mx");
+      el?.style.removeProperty("--my");
+      el = null;
+    };
+    const move = (e: PointerEvent) => {
+      const hit =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>("[data-magnetic]")
+          : null;
+      if (hit !== el) release();
+      if (!hit) return;
+      el = hit;
+      const r = hit.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      hit.style.setProperty("--mx", `${(dx * 12).toFixed(1)}px`);
+      hit.style.setProperty("--my", `${(dy * 10).toFixed(1)}px`);
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", release);
+    return () => {
+      release();
+      document.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", release);
+    };
+  }, [reduce, motionPaused]);
 
   useEffect(() => {
     const onHash = () => {
@@ -647,7 +821,7 @@ function App() {
   });
   function chooseTheme(isNight: boolean) {
     setNight(isNight);
-    nav("home", "day-night");
+    nav("home", isNight ? "moonrise" : "day-night");
   }
   function close() {
     dialog.current?.close();
@@ -723,8 +897,11 @@ function App() {
     ) : null;
 
   function ticketButton(className = "", label = "Buy Tickets") {
+    // the main ticket calls to action lean gently towards the pointer
+    const magnetic = /button-lg|nav-ticket/.test(className) || undefined;
     return TICKET_URL ? (
       <a
+        data-magnetic={magnetic}
         className={`button button-ticket ${className}`}
         href={TICKET_URL}
         target="_blank"
@@ -738,6 +915,7 @@ function App() {
       </a>
     ) : (
       <button
+        data-magnetic={magnetic}
         className={`button button-ticket ${className}`}
         onClick={() => {
           setMenu(false);
@@ -890,9 +1068,21 @@ function App() {
                     <span className="sky-day" />
                     <span className="sky-night" />
                     <span className="stars" />
-                    <Cloud className="drift c1" />
-                    <Cloud className="drift c2" />
-                    <Cloud className="drift c3" />
+                    {(
+                      [
+                        ["c1", cloudFar],
+                        ["c2", cloudNear],
+                        ["c3", cloudMid],
+                      ] as const
+                    ).map(([c, x]) => (
+                      <motion.div
+                        key={c}
+                        className={`cloud-wrap ${c}`}
+                        style={parallax ? { x } : undefined}
+                      >
+                        <Cloud className="drift" />
+                      </motion.div>
+                    ))}
                   </motion.div>
                   <div className="landscape" aria-hidden="true">
                     <motion.div style={parallax ? { y: farY } : undefined}>
@@ -976,16 +1166,7 @@ function App() {
                         icon={<Moon size={22} />}
                         onActivate={() => chooseTheme(true)}
                       />
-                      <motion.img
-                        className="opening-mascot"
-                        src={asset("astrobani-hello.webp")}
-                        alt=""
-                        width="620"
-                        height="827"
-                        initial={{ opacity: 0, y: 60, rotate: 12 }}
-                        animate={{ opacity: 1, y: 0, rotate: -6 }}
-                        transition={{ ...springSoft, delay: 1.05 }}
-                      />
+                      <Mascot />
                     </div>
 
                     <motion.div
@@ -998,7 +1179,6 @@ function App() {
                       <Sparkle className="twinkle s1" />
                       <Sparkle className="twinkle s2" />
                       <Sparkle className="twinkle s3" />
-                      <Crescent className="moon-deco" />
                       <Flower className="f1" />
                       <Flower className="f2" />
                     </motion.div>
@@ -1047,183 +1227,30 @@ function App() {
                       </p>
                     </Reveal>
                   </div>
-                  <motion.div
-                    className="scene"
-                    initial={{ opacity: 0, scale: 0.96, y: 40 }}
-                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.9, ease: EASE_OUT }}
-                  >
-                    <img
-                      className="scene-art"
-                      src={asset("garden-scene.webp")}
-                      alt="Supplied illustration of the whole Moonlight Garden: the gallery, the giant moon, the rainbow maze, the whale plaza and winding paths across the hillside"
-                      width="1700"
-                      height="1203"
-                      loading="lazy"
-                    />
-                    {[
-                      [31, 33],
-                      [66, 10],
-                      [70, 50],
-                      [20, 66],
-                      [39, 27],
-                      [25, 22],
-                    ].map(([x, y]) => (
-                      <span
-                        key={`${x}-${y}`}
-                        className="scene-glow"
-                        style={{ left: `${x}%`, top: `${y}%` }}
-                        aria-hidden="true"
-                      />
-                    ))}
-                    <motion.ul
-                      className="scene-labels"
-                      variants={group(0.5, 0.12)}
-                      {...onView}
-                    >
-                      {[
-                        ["Immersive art", "Become part of the picture", 21, 62],
-                        ["Giant landmarks", "Meet the golden moon", 31, 31],
-                        ["Photo moments", "Say hi to Wal the whale", 65, 9],
-                        ["Lose your way", "A rainbow-coloured maze", 71, 47],
-                      ].map(([t, s, x, y], i) => (
-                        <motion.li
-                          key={t as string}
-                          className={`scene-label label-${i}`}
-                          style={{ left: `${x}%`, top: `${y}%` }}
-                          variants={{
-                            hidden: { opacity: 0, scale: 0.6, y: 14 },
-                            show: {
-                              opacity: 1,
-                              scale: 1,
-                              y: 0,
-                              transition: springSoft,
-                            },
-                          }}
-                        >
-                          <span className="pin" aria-hidden="true" />
-                          <strong>{t}</strong>
-                          <span>{s}</span>
-                        </motion.li>
-                      ))}
-                    </motion.ul>
-                  </motion.div>
+                  <WelcomeScene />
                 </section>
 
-                {/* ================= 3 · Day to night ================= */}
-                <section className="day-night" id="day-night">
-                  <Divider kind="clouds" />
-                  <div className="dn-sky" aria-hidden="true">
-                    <span className="sky-day" />
-                    <span className="sky-night" />
-                    <span className="stars" />
-                    <Cloud className="drift c4" />
-                    <Cloud className="drift c5" />
-                  </div>
-                  <div className="container dn-layout">
-                    <div className="dn-copy">
-                      <SectionTitle
-                        id="day-night-title"
-                        eyebrow="From daydreams to moonbeams"
-                      >
-                        One Garden. <br />
-                        <span className="hl-color">Two Kinds of Magic.</span>
-                      </SectionTitle>
-                      <div
-                        className="experience-switch"
-                        role="group"
-                        aria-label="Choose day or night"
-                      >
-                        <button
-                          className={!night ? "active" : ""}
-                          aria-pressed={!night}
-                          onClick={() => setNight(false)}
-                        >
-                          <Sun size={22} />
-                          <span>
-                            By daylight
-                            <small>Colour. Curiosity. Discovery.</small>
-                          </span>
-                        </button>
-                        <button
-                          className={night ? "active" : ""}
-                          aria-pressed={night}
-                          onClick={() => setNight(true)}
-                        >
-                          <Moon size={22} />
-                          <span>
-                            By moonlight
-                            <small>Glow. Wonder. A little romance.</small>
-                          </span>
-                        </button>
-                        <motion.span
-                          className="switch-pill"
-                          aria-hidden="true"
-                          animate={{ x: night ? "100%" : "0%" }}
-                          transition={springSoft}
-                        />
-                      </div>
-                      <div className="experience-copy" aria-live="polite">
-                        <AnimatePresence mode="wait" initial={false}>
-                          <motion.div
-                            key={String(night)}
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -8 }}
-                            transition={{ duration: 0.35 }}
-                          >
-                            <h3>
-                              {night
-                                ? "When the ordinary turns extraordinary."
-                                : "A little fresh air. A lot of imagination."}
-                            </h3>
-                            <p>
-                              {night
-                                ? "Rainbow arches glow, paths shimmer and familiar shapes take on a little mystery — as imagined in the lighting design concept."
-                                : "Follow winding paths, get happily lost in the maze and meet the giant creations that make this garden a world of its own."}
-                            </p>
-                          </motion.div>
-                        </AnimatePresence>
-                        <a className="text-link" {...navProps("map")}>
-                          See the {night ? "night" : "day"} map{" "}
-                          <ArrowUpRight size={16} />
-                        </a>
-                      </div>
-                    </div>
-                    <motion.div
-                      className="dn-stage"
-                      variants={settle(1.5)}
-                      {...onView}
+                {/* ================= 3 · Day to night (scroll-driven) ================= */}
+                <DayNightJourney
+                  asset={asset}
+                  paused={motionPaused}
+                  onChoose={setNight}
+                  title={
+                    <SectionTitle
+                      id="day-night-title"
+                      eyebrow="From daydreams to moonbeams"
                     >
-                      <DayNightImage
-                        className="dn-main"
-                        day="hobbit-day.webp"
-                        night="hobbit-night.webp"
-                        dayAlt="Site photo of the Hobbit House, mushroom and flower beds on a bright day"
-                        nightAlt="The Hobbit House glowing with warm light — proposed lighting concept"
-                      />
-                      {[
-                        [22, 38],
-                        [48, 30],
-                        [63, 58],
-                        [80, 44],
-                        [35, 70],
-                      ].map(([x, y]) => (
-                        <span
-                          key={`${x}${y}`}
-                          className="lamp"
-                          style={{ left: `${x}%`, top: `${y}%` }}
-                          aria-hidden="true"
-                        />
-                      ))}
-                      <span className="chip">
-                        {night ? "Lighting concept" : "Site photo"} · Hobbit
-                        House
-                      </span>
-                    </motion.div>
-                  </div>
-                </section>
+                      One Garden. <br />
+                      <span className="hl-color">Two Kinds of Magic.</span>
+                    </SectionTitle>
+                  }
+                  mapLink={(isNight) => (
+                    <a className="text-link" {...navProps("map")}>
+                      See the {isNight ? "night" : "day"} map{" "}
+                      <ArrowUpRight size={16} />
+                    </a>
+                  )}
+                />
 
                 {/* ================= Home · Highlights ================= */}
                 <section className="highlights" id="highlights">
@@ -1253,18 +1280,35 @@ function App() {
                           <motion.li
                             key={id}
                             className={`highlight highlight-${i}`}
-                            variants={rise}
+                            variants={group(0, 0.08)}
                           >
-                            <button
+                            <motion.button
                               className="highlight-art"
                               onClick={() => setModal(a)}
                               aria-label={`Discover ${a.name}`}
+                              variants={maskReveal}
                             >
-                              <Art item={a} />
-                            </button>
-                            <span className="eyebrow">{line}</span>
-                            <h3>{a.name}</h3>
-                            <p>{a.description}</p>
+                              <motion.span
+                                className="mask-inner"
+                                variants={maskInner}
+                              >
+                                <Art item={a} />
+                              </motion.span>
+                            </motion.button>
+                            <motion.span className="eyebrow" variants={rise}>
+                              {line}
+                            </motion.span>
+                            <motion.h3 variants={rise}>{a.name}</motion.h3>
+                            <motion.p variants={rise}>{a.description}</motion.p>
+                            <motion.button
+                              className="card-cta"
+                              variants={rise}
+                              onClick={() => setModal(a)}
+                            >
+                              Discover the story
+                              <span className="sr-only"> of {a.name}</span>
+                              <ArrowRight size={17} />
+                            </motion.button>
                           </motion.li>
                         );
                       })}
@@ -1550,16 +1594,23 @@ function App() {
                                 delay: (i % 4) * 0.06,
                               }}
                             >
-                              <button
+                              <motion.button
                                 className="attraction-image-button"
                                 aria-label={`Discover ${a.name}`}
                                 onClick={() => setModal(a)}
+                                variants={maskReveal}
+                                {...onView}
                               >
-                                <Art item={a} />
+                                <motion.span
+                                  className="mask-inner"
+                                  variants={maskInner}
+                                >
+                                  <Art item={a} />
+                                </motion.span>
                                 <span className="map-number" aria-hidden="true">
                                   {a.number}
                                 </span>
-                              </button>
+                              </motion.button>
                               <button
                                 className="save-attraction icon-button"
                                 aria-label={`${saved.includes(a.id) ? "Remove" : "Save"} ${a.name}`}
@@ -1895,22 +1946,36 @@ function App() {
                           height="1086"
                           loading="lazy"
                         />
-                        {attractions.map((a) => (
-                          <button
-                            key={a.id}
-                            className={`map-pin ${mapId === a.id ? "selected" : ""}`}
-                            style={{
-                              left: `${night ? a.nx : a.x}%`,
-                              top: `${night ? a.ny : a.y}%`,
-                              scale: String(1 / zoom),
-                            }}
-                            aria-label={`Show ${a.name} on overview`}
-                            aria-pressed={mapId === a.id}
-                            onClick={() => setMapId(a.id)}
-                          >
-                            <span aria-hidden="true">{a.number}</span>
-                          </button>
-                        ))}
+                        {attractions.map((a) => {
+                          const px = night ? a.nx : a.x;
+                          const py = night ? a.ny : a.y;
+                          const tip = [
+                            py < 16 ? "tip-below" : "",
+                            px < 16 ? "tip-start" : px > 84 ? "tip-end" : "",
+                          ].join(" ");
+                          return (
+                            <button
+                              key={a.id}
+                              className={`map-pin ${mapId === a.id ? "selected" : ""} ${hintId === a.id ? "hinted" : ""} ${tip}`}
+                              style={
+                                {
+                                  left: `${px}%`,
+                                  top: `${py}%`,
+                                  scale: String(1 / zoom),
+                                  "--i": a.number,
+                                } as React.CSSProperties
+                              }
+                              aria-label={`Show ${a.name} on overview`}
+                              aria-pressed={mapId === a.id}
+                              onClick={() => setMapId(a.id)}
+                            >
+                              <span aria-hidden="true">{a.number}</span>
+                              <span className="map-tip" aria-hidden="true">
+                                {a.name}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                       <div
                         className="map-tools"
@@ -1993,6 +2058,10 @@ function App() {
                               className={mapId === a.id ? "active" : ""}
                               aria-pressed={mapId === a.id}
                               onClick={() => setMapId(a.id)}
+                              onPointerEnter={() => setHintId(a.id)}
+                              onPointerLeave={() => setHintId(null)}
+                              onFocus={() => setHintId(a.id)}
+                              onBlur={() => setHintId(null)}
                             >
                               <span>{a.number}</span>
                               {a.name}

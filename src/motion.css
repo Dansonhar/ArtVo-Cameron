@@ -97,11 +97,10 @@ html.lenis {
 .button:is(:hover, :focus-visible)::before {
   transform: translateX(0) skewX(0);
 }
-.button svg {
-  transition: transform 0.3s;
-}
-.button:is(:hover, :focus-visible) > svg:last-child {
-  transform: translate(3px, -2px);
+/* Arrow icons nudge in their own direction (styles.css, interaction layer).
+   Outline buttons keep their bottom-up fill instead of the sweep. */
+.button-soft::before {
+  display: none;
 }
 .button-ticket::after {
   content: "";
@@ -302,9 +301,6 @@ html {
 }
 .toast {
   pointer-events: none;
-}
-.opening .moon-deco {
-  display: none;
 }
 /* Decorative fills belong to their button and never capture input. */
 .button {

@@ -283,14 +283,17 @@ test("day and night transform the whole site and persist on reload", async ({
     "data-theme",
     "day",
   );
-  await expect(page.locator(".experience-copy")).toContainText(
-    "A little fresh air.",
-  );
+  // the switch also scrubs the scene to its daylight chapter
+  await expect(page.locator("#daylight")).toContainText("A little fresh air.");
+  await expect(page.locator("#daylight h3")).toBeInViewport();
   await page.reload();
   await expect(page.locator(".moonlight-site")).toHaveAttribute(
     "data-theme",
     "day",
   );
+  // the browser may restore the scroll position mid-scene, where titles are
+  // still waiting to reveal; audit from a known place instead
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(400);
   await page.evaluate(() =>
     Promise.allSettled(
@@ -616,4 +619,97 @@ test("pages have their own addresses, titles, back button and old links", async 
   await expect(page).toHaveTitle(/Garden map/);
   await page.goto("/#business-form");
   await expect(page.locator("#business-title")).toBeVisible();
+});
+
+/** Read a CSS custom property the sky writes on the day/night section. */
+const skyVar = (page: import("@playwright/test").Page, name: string) =>
+  page
+    .locator("#day-night")
+    .evaluate(
+      (el, n) => Number(getComputedStyle(el).getPropertyValue(n)),
+      name,
+    );
+
+async function scrollTo(page: import("@playwright/test").Page, y: number) {
+  // step there like a visitor would, so scroll-linked values follow
+  const from = await page.evaluate(() => window.scrollY);
+  for (let k = 1; k <= 10; k++) {
+    await page.evaluate(
+      (v) => window.scrollTo(0, v),
+      from + ((y - from) * k) / 10,
+    );
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(250);
+}
+
+test("scrolling carries the sun east to west, brings the moon, and reverses", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const section = page.locator("#day-night");
+  const { top, height } = await section.evaluate((el) => ({
+    top: el.getBoundingClientRect().top + window.scrollY,
+    height: el.offsetHeight,
+  }));
+  const vh = await page.evaluate(() => window.innerHeight);
+  const at = (f: number) => top - vh + f * height;
+  const moonlight = page.getByRole("button", { name: /By moonlight/ });
+
+  await scrollTo(page, at(0.3));
+  const morningX = await skyVar(page, "--sun-x");
+  const morningY = await skyVar(page, "--sun-y");
+  await scrollTo(page, at(0.5));
+  const noonX = await skyVar(page, "--sun-x");
+  const noonY = await skyVar(page, "--sun-y");
+  expect(noonX).toBeGreaterThan(morningX); // travelling west (right)
+  expect(noonY).toBeLessThan(morningY); // and climbing
+  await expect(moonlight).toHaveAttribute("aria-pressed", "false");
+
+  await scrollTo(page, at(0.97));
+  expect(await skyVar(page, "--stars")).toBeGreaterThan(0.6);
+  expect(await skyVar(page, "--moon-o")).toBeGreaterThan(0.9);
+  expect(await skyVar(page, "--moon-x")).toBeLessThan(50); // risen in the east
+  await expect(moonlight).toHaveAttribute("aria-pressed", "true");
+
+  // scrolling back up runs time backwards
+  await scrollTo(page, at(0.5));
+  expect(Math.abs((await skyVar(page, "--sun-x")) - noonX)).toBeLessThan(3);
+  await expect(moonlight).toHaveAttribute("aria-pressed", "false");
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("map markers name themselves and follow the list", async ({ page }) => {
+  await page.goto("/#/map");
+  const pin = page.locator(".map-pin").first();
+  const tip = pin.locator(".map-tip");
+  await expect(pin).toBeVisible();
+  await pin.focus();
+  await expect(tip).toHaveCSS("opacity", "1");
+  await page.locator(".map-list button", { hasText: "Lumina Maze" }).hover();
+  await expect(page.locator(".map-pin.hinted")).toHaveCount(1);
+  await expect(page.locator(".map-pin.hinted .map-tip")).toHaveText(
+    "Lumina Maze",
+  );
+});
+
+test("Astrobani waves hello when greeted", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.getByRole("button", { name: "Say hello to Astrobani" });
+  await expect(mascot).toBeVisible();
+  await mascot.click({ force: true }); // she bobs gently, so never "stable"
+  await expect(page.locator(".mascot-bubble")).toHaveText("Dal-Bit!");
+  await expect(page.locator(".mascot-bubble")).toBeHidden({ timeout: 4000 });
+});
+
+test("Garden by Night lands on moonrise with the moon up", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Garden by Night/ }).click();
+  await expect(page).toHaveURL(/#\/moonrise$/);
+  await expect(page.locator("#moonrise h3")).toBeFocused();
+  await expect(page.locator("#moonrise h3")).toBeInViewport();
 });

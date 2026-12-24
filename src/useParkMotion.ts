@@ -15,6 +15,13 @@ export function scrollParkTo(element: HTMLElement, smooth: boolean) {
   return true;
 }
 
+/** Scroll to a page position through Lenis when it is running. */
+export function scrollParkToY(y: number, smooth: boolean) {
+  if (!scrolling) return false;
+  scrolling.scrollTo(y, { immediate: !smooth, duration: 1.1 });
+  return true;
+}
+
 // Motion/React retains ownership of existing entrances, card tilt and routes.
 // GSAP drives celestial scenery, scroll-linked map discovery and pointer depth.
 export function useParkMotion(page: string, paused: boolean) {
@@ -146,21 +153,8 @@ export function useParkMotion(page: string, paused: boolean) {
               overwrite: "auto",
             });
           }
-          const button = el.closest<HTMLElement>(".button");
-          if (button) {
-            const r = button.getBoundingClientRect();
-            gsap.to(button, {
-              x: (e.clientX - r.left - r.width / 2) * 0.07,
-              y: (e.clientY - r.top - r.height / 2) * 0.1,
-              duration: 0.3,
-              overwrite: "auto",
-            });
-          }
-        };
-        const leave = (e: PointerEvent) => {
-          const b = (e.target as HTMLElement).closest<HTMLElement>(".button");
-          if (b && !b.contains(e.relatedTarget as Node | null))
-            gsap.to(b, { x: 0, y: 0, duration: 0.4, overwrite: "auto" });
+          // Magnetic pull is reserved for the main ticket calls to action
+          // ([data-magnetic], App.tsx) rather than applied to every button.
         };
         const observer = new MutationObserver(() => {
           if (root.querySelector("dialog[open]")) lenis.stop();
@@ -178,14 +172,12 @@ export function useParkMotion(page: string, paused: boolean) {
         });
         resize.observe(root);
         root.addEventListener("pointermove", move);
-        root.addEventListener("pointerout", leave);
         return () => {
           ctx.revert();
           observer.disconnect();
           resize.disconnect();
           clearTimeout(timer);
           root.removeEventListener("pointermove", move);
-          root.removeEventListener("pointerout", leave);
           gsap.ticker.remove(tick);
           lenis.destroy();
           scrolling = undefined;
@@ -194,10 +186,6 @@ export function useParkMotion(page: string, paused: boolean) {
           root
             .querySelectorAll<HTMLElement>(".map-pin")
             .forEach((p) => delete p.dataset.revealed);
-          gsap.killTweensOf(root.querySelectorAll(".button"));
-          gsap.set(root.querySelectorAll(".button"), {
-            clearProps: "transform",
-          });
         };
       },
     );
