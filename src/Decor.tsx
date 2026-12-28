@@ -205,3 +205,78 @@ export function Trail({ className = "" }: P) {
     </svg>
   );
 }
+
+/* Foreground planting for the hero: broad leaves, ferns, tea bushes and
+   flowers framing the bottom corners. Mirrored for the right side. */
+export function HeroFoliage({ side }: { side: "left" | "right" }) {
+  const leaf = "M0 0C-26-34-30-92 0-150 30-92 26-34 0 0Z";
+  const vein =
+    "M0 -4V-140M0-40-14-58M0-70-16-90M0-100-12-116M0-40 14-58M0-70 16-90M0-100 12-116";
+  const fern = Array.from({ length: 9 }, (_, i) => {
+    const y = -18 - i * 16;
+    const w = 34 - i * 3.2;
+    return `M0 ${y}c${-w * 0.4} -6 ${-w * 0.8} -4 ${-w} 4M0 ${y}c${w * 0.4} -6 ${w * 0.8} -4 ${w} 4`;
+  }).join("");
+  return (
+    <svg
+      className={`hero-foliage foliage-${side}`}
+      viewBox="0 0 520 340"
+      preserveAspectRatio="xMinYMax meet"
+      {...svgProps}
+    >
+      <g className="fol-back">
+        <ellipse cx="120" cy="330" rx="170" ry="70" className="fol-bush" />
+        <ellipse
+          cx="330"
+          cy="345"
+          rx="150"
+          ry="52"
+          className="fol-bush fol-bush-2"
+        />
+      </g>
+      <g className="sway sw-1" transform="translate(70 330) rotate(-28)">
+        <path d={leaf} className="fol-leaf-a" transform="scale(1.25)" />
+        <path d={vein} className="fol-vein" transform="scale(1.25)" />
+      </g>
+      <g className="sway sw-2" transform="translate(150 336) rotate(-6)">
+        <path d={leaf} className="fol-leaf-b" transform="scale(1.05 1.15)" />
+        <path d={vein} className="fol-vein" transform="scale(1.05 1.15)" />
+      </g>
+      <g className="sway sw-3" transform="translate(240 340) rotate(18)">
+        <path d={`M0 0V-170${fern}`} className="fol-fern" />
+      </g>
+      <g className="sway sw-4" transform="translate(20 340) rotate(-52)">
+        <path d={`M0 0V-150${fern}`} className="fol-fern" />
+      </g>
+      <g className="sway sw-2" transform="translate(300 338) rotate(30)">
+        <path d={leaf} className="fol-leaf-a" transform="scale(.8)" />
+        <path d={vein} className="fol-vein" transform="scale(.8)" />
+      </g>
+      {[
+        [110, 262, 1, "fol-flower"],
+        [196, 286, 0.8, "fol-flower-2"],
+        [262, 300, 0.7, "fol-flower"],
+        [56, 296, 0.75, "fol-flower-2"],
+        [360, 312, 0.6, "fol-flower"],
+      ].map(([x, y, sc, c], i) => (
+        <g
+          key={i}
+          className={`fol-bloom ${c}`}
+          transform={`translate(${x} ${y}) scale(${sc})`}
+        >
+          {[0, 72, 144, 216, 288].map((r) => (
+            <ellipse
+              key={r}
+              cx="0"
+              cy="-13"
+              rx="9"
+              ry="12"
+              transform={`rotate(${r})`}
+            />
+          ))}
+          <circle r="7" className="fol-heart" />
+        </g>
+      ))}
+    </svg>
+  );
+}

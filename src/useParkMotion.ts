@@ -18,6 +18,11 @@ export function scrollParkTo(element: HTMLElement, smooth: boolean) {
 /** Scroll to a page position through Lenis when it is running. */
 export function scrollParkToY(y: number, smooth: boolean) {
   if (!scrolling) return false;
+  // A native scroll Lenis has not heard about yet would leave it believing
+  // it is already at `y`; catch it up before asking it to travel.
+  const here = window.scrollY;
+  if (!scrolling.isScrolling && Math.abs(scrolling.targetScroll - here) > 2)
+    scrolling.scrollTo(here, { immediate: true });
   scrolling.scrollTo(y, { immediate: !smooth, duration: 1.1 });
   return true;
 }
@@ -77,6 +82,31 @@ export function useParkMotion(page: string, paused: boolean) {
                 scrub: 0.6,
               },
             });
+            // Scene 01 · Arrival: the headline lifts away, the portals settle
+            // back into the landscape and the foreground planting rises.
+            const arrival = {
+              trigger: ".opening",
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.7,
+            };
+            gsap.to(".opening .hero-head", {
+              y: -110,
+              opacity: 0.4,
+              ease: "none",
+              scrollTrigger: arrival,
+            });
+            gsap.to(".opening .portals", {
+              y: -60,
+              scale: 0.93,
+              ease: "none",
+              scrollTrigger: arrival,
+            });
+            gsap.to(".opening .hero-foreground", {
+              y: -150,
+              ease: "none",
+              scrollTrigger: arrival,
+            });
             gsap.to(".cloud-far", {
               x: 25,
               duration: 14,
@@ -135,7 +165,7 @@ export function useParkMotion(page: string, paused: boolean) {
               `${((e.clientY - r.top) / r.height) * 100}%`,
             );
           }
-          const opening = el.closest(".opening");
+          const opening = el.closest<HTMLElement>(".opening");
           if (opening) {
             const r = opening.getBoundingClientRect();
             const x = (e.clientX - r.left) / r.width - 0.5,
@@ -146,10 +176,13 @@ export function useParkMotion(page: string, paused: boolean) {
               duration: 1,
               overwrite: "auto",
             });
-            gsap.to(".opening .sky", {
-              x: x * 7,
-              y: y * 3,
-              duration: 1,
+            // Every [data-depth] layer reads these through CSS `translate`,
+            // scaled by its own --d, so near layers travel further.
+            gsap.to(opening, {
+              "--hx": x * 34,
+              "--hy": y * 16,
+              duration: 1.2,
+              ease: "power3.out",
               overwrite: "auto",
             });
           }
@@ -183,6 +216,12 @@ export function useParkMotion(page: string, paused: boolean) {
           scrolling = undefined;
           delete root.dataset.motion;
           root.style.removeProperty("--map-progress");
+          root
+            .querySelector<HTMLElement>(".opening")
+            ?.style.removeProperty("--hx");
+          root
+            .querySelector<HTMLElement>(".opening")
+            ?.style.removeProperty("--hy");
           root
             .querySelectorAll<HTMLElement>(".map-pin")
             .forEach((p) => delete p.dataset.revealed);

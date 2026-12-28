@@ -1,19 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import type {
-  FormEvent,
-  MouseEvent as RMouseEvent,
-  PointerEvent as RPointerEvent,
-  ReactNode,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { FormEvent, MouseEvent as RMouseEvent, ReactNode } from "react";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
-  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import {
@@ -26,11 +19,11 @@ import {
   ChevronDown,
   Copy,
   ExternalLink,
-  Heart,
   Mail,
   MapPin,
   Maximize2,
-  Menu,
+  Expand,
+  Minimize,
   Minus,
   Moon,
   Palette,
@@ -46,7 +39,7 @@ import {
   X,
 } from "lucide-react";
 import { Celestial } from "./Celestial";
-import { useParkMotion, scrollParkTo } from "./useParkMotion";
+import { useParkMotion, scrollParkTo, scrollParkToY } from "./useParkMotion";
 import { attractions, categories, trails, faqs } from "./data";
 import type { Attraction, Category } from "./data";
 import {
@@ -56,16 +49,7 @@ import {
   MAPS_URL,
   TOWNSHIP_URL,
 } from "./config";
-import {
-  Sparkle,
-  Cloud,
-  Flower,
-  Crescent,
-  Divider,
-  HillsFar,
-  HillsMid,
-  HillsNear,
-} from "./Decor";
+import { Divider, HeroFoliage } from "./Decor";
 import {
   EASE_OUT,
   T,
@@ -79,6 +63,28 @@ import {
   springSoft,
 } from "./motion";
 import { DayNightJourney } from "./DayNight";
+import { Portal } from "./Portal";
+import { CloudPassage } from "./CloudPassage";
+import { Memories } from "./Memories";
+import { Landmarks } from "./Landmarks";
+import { Guide } from "./Guide";
+import { MapTeaser } from "./MapTeaser";
+import { useHeaderTone } from "./useHeaderTone";
+import type { Memory } from "./Memories";
+import {
+  CompassButton,
+  DiscoverLink,
+  Envelope,
+  MapButton,
+  MenuButton,
+  SaveStar,
+  ShopSign,
+  SkySwitch,
+  TicketButton,
+} from "./Buttons";
+import { SiteMenu } from "./SiteMenu";
+import type { MenuLink } from "./SiteMenu";
+import { CoverflowCarousel } from "./components/ui/coverflow-carousel";
 
 const base = import.meta.env.BASE_URL;
 const asset = (p: string) =>
@@ -362,96 +368,6 @@ function SectionTitle({
   );
 }
 
-/* ----- Opening portal with lift, zoom and restrained pointer tilt ----- */
-
-function Portal({
-  kind,
-  image,
-  label,
-  title,
-  tagline,
-  icon,
-  index,
-  href,
-  onActivate,
-}: {
-  kind: "gallery" | "day" | "night";
-  image: string;
-  label: string;
-  title: ReactNode;
-  tagline: string;
-  icon: ReactNode;
-  index: number;
-  href?: string;
-  onActivate: () => void;
-}) {
-  const reduce = useReducedMotion();
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const rotateX = useSpring(rx, { stiffness: 200, damping: 20 });
-  const rotateY = useSpring(ry, { stiffness: 200, damping: 20 });
-  const tilt = (e: RPointerEvent<HTMLElement>) => {
-    if (reduce || !finePointer()) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 8);
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 6);
-  };
-  const reset = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-  const restRotate = kind === "gallery" ? -2.5 : kind === "night" ? 2.5 : 0;
-  const content = (
-    <>
-      <span className="portal-image">
-        <img src={asset(image)} alt="" />
-        <span className="portal-chip">{label}</span>
-      </span>
-      <span className="portal-caption">
-        <span>
-          <strong>{title}</strong>
-          <span>{tagline}</span>
-        </span>
-        <span className="portal-arrow" aria-hidden="true">
-          {icon}
-        </span>
-      </span>
-    </>
-  );
-  const shared = {
-    className: `portal portal-${kind}`,
-    initial: { opacity: 0, y: 90, rotate: restRotate * 3 },
-    animate: { opacity: 1, y: 0, rotate: restRotate },
-    transition: {
-      duration: 0.75,
-      ease: EASE_OUT,
-      delay: 0.45 + index * T.stagger,
-    },
-    whileHover: { y: -12, rotate: 0, transition: { duration: T.tap } },
-    whileFocus: { y: -12, rotate: 0, transition: { duration: T.tap } },
-    whileTap: { scale: 0.98 },
-    style: { rotateX, rotateY, transformPerspective: 900 },
-    onPointerMove: tilt,
-    onPointerLeave: reset,
-  };
-  return href ? (
-    <motion.a
-      {...shared}
-      href={href}
-      onClick={(e) => {
-        e.preventDefault();
-        onActivate();
-      }}
-    >
-      {content}
-    </motion.a>
-  ) : (
-    <motion.button {...shared} onClick={onActivate}>
-      {content}
-    </motion.button>
-  );
-}
-
 /* ----- Astrobani's winding path that draws as visitors scroll ----- */
 
 function StoryPath() {
@@ -495,18 +411,18 @@ function Mascot() {
       className="opening-mascot"
       aria-label="Say hello to Astrobani"
       onClick={greet}
-      initial={{ opacity: 0, y: 60, rotate: 12 }}
+      initial={{ opacity: 0, y: 90, rotate: 14 }}
       animate={{ opacity: 1, y: 0, rotate: -6 }}
-      transition={{ ...springSoft, delay: 1.05 }}
+      transition={{ type: "spring", stiffness: 150, damping: 13, delay: 1.45 }}
       whileHover={{ rotate: 0, scale: 1.05, transition: { duration: T.hover } }}
       whileTap={{ scale: 0.94, transition: { duration: T.tap } }}
     >
       <motion.img
         key={hello}
-        src={asset("astrobani-hello.webp")}
+        src={asset("astrobani-hello-cut.webp")}
         alt=""
-        width="620"
-        height="827"
+        width="528"
+        height="794"
         animate={
           hello
             ? { rotate: [0, -12, 10, -7, 4, 0], y: [0, -10, 0, -4, 0, 0] }
@@ -633,6 +549,14 @@ function App() {
   const [mapId, setMapId] = useState("moon");
   const [hintId, setHintId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const mapArt = useRef<HTMLDivElement>(null);
+  const [mapFull, setMapFull] = useState(false);
+  const [pinching, setPinching] = useState(false);
+  const pinch = useRef<{
+    pts: Map<number, { x: number; y: number }>;
+    d0: number;
+    z0: number;
+  }>({ pts: new Map(), d0: 0, z0: 1 });
   const [modal, setModal] = useState<Attraction | "enquiry" | "tickets" | null>(
     null,
   );
@@ -651,7 +575,17 @@ function App() {
   }));
   const page = route.page;
   const [motionPaused, setMotionPaused] = useState(false);
+  const [featured, setFeatured] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const instantNav = useRef(false);
+  const [launch, setLaunch] = useState(false);
+  const [guideSay, setGuideSay] = useState<{ text: string; n: number } | null>(
+    null,
+  );
+  const themeSeen = useRef(false);
   useParkMotion(page, motionPaused);
+  useHeaderTone([page, night]);
   const shownPage = useRef<Page | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -663,9 +597,7 @@ function App() {
 
   /* Opening parallax: modest travel, desktop only, off for reduced motion */
   const { scrollY } = useScroll();
-  const farY = useTransform(scrollY, [0, 900], [0, 140]);
   const midY = useTransform(scrollY, [0, 900], [0, 80]);
-  const nearY = useTransform(scrollY, [0, 900], [0, 30]);
   // clouds ride the wind at their own speeds, independent of the hills
   const cloudFar = useTransform(scrollY, [0, 900], [0, -40]);
   const cloudMid = useTransform(scrollY, [0, 900], [0, -70]);
@@ -679,10 +611,66 @@ function App() {
     return () => mq.removeEventListener("change", fn);
   }, []);
   useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 40);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => {
     try {
       localStorage.setItem("moonlight-saved", JSON.stringify(saved));
     } catch {}
   }, [saved]);
+  // The painted mountains rise from just under the hero heading, wherever
+  // that falls at this width, so the lede always sits on the pale ridges.
+  // Layout offsets ignore the scroll and entrance transforms.
+  useLayoutEffect(() => {
+    if (page !== "home") return;
+    const opening = document.querySelector<HTMLElement>(".opening");
+    const inner = document.querySelector<HTMLElement>(".opening-inner");
+    const head = document.querySelector<HTMLElement>(".hero-head");
+    if (!opening || !inner || !head) return;
+    const measure = () =>
+      opening.style.setProperty(
+        "--head-end",
+        `${inner.offsetTop + head.offsetTop + head.offsetHeight}px`,
+      );
+    const ro = new ResizeObserver(measure);
+    ro.observe(opening);
+    ro.observe(head);
+    measure();
+    return () => ro.disconnect();
+  }, [page]);
+  useEffect(() => {
+    const sync = () =>
+      setMapFull(
+        document.fullscreenElement === mapArt.current && !!mapArt.current,
+      );
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  useEffect(() => {
+    if (!themeSeen.current) {
+      themeSeen.current = true;
+      return;
+    }
+    setGuideSay((g) => ({
+      text: night
+        ? "Moonrise! The garden is glowing."
+        : "Good morning! The sun’s up.",
+      n: (g?.n ?? 0) + 1,
+    }));
+  }, [night]);
   useEffect(() => {
     try {
       localStorage.setItem("moonlight-theme", night ? "night" : "day");
@@ -757,8 +745,10 @@ function App() {
     const samePage = shownPage.current === route.page;
     shownPage.current = route.page;
     document.title = PAGE_TITLES[route.page];
+    const instant = instantNav.current;
+    instantNav.current = false;
     if (route.anchor) {
-      scrollToId(route.anchor, samePage);
+      scrollToId(route.anchor, samePage && !instant);
       return;
     }
     if (first) return;
@@ -777,6 +767,11 @@ function App() {
     timer.current = setTimeout(() => setNotice(""), 3500);
   }
   function toggle(id: string) {
+    if (!saved.includes(id))
+      setGuideSay((g) => ({
+        text: "Dal-Bit! Saved to your journey.",
+        n: (g?.n ?? 0) + 1,
+      }));
     setSaved((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
     toast(
       saved.includes(id)
@@ -794,7 +789,10 @@ function App() {
           behavior: smooth && !reduce && !motionPaused ? "smooth" : "auto",
           block: "start",
         });
-      const target = el.querySelector<HTMLElement>("[data-focus-target]") ?? el;
+      const target =
+        el.querySelector<HTMLElement>("[data-focus-target]") ??
+        (el.dataset.focus ? document.getElementById(el.dataset.focus) : null) ??
+        el;
       target.focus({ preventScroll: true });
     });
   }
@@ -898,37 +896,24 @@ function App() {
 
   function ticketButton(className = "", label = "Buy Tickets") {
     // the main ticket calls to action lean gently towards the pointer
-    const magnetic = /button-lg|nav-ticket/.test(className) || undefined;
-    return TICKET_URL ? (
-      <a
-        data-magnetic={magnetic}
-        className={`button button-ticket ${className}`}
-        href={TICKET_URL}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <Ticket size={18} />{" "}
-        <span className="rolling-label">
-          <span>{label}</span>
-          <span aria-hidden="true">{label}</span>
-        </span>
-      </a>
-    ) : (
-      <button
-        data-magnetic={magnetic}
-        className={`button button-ticket ${className}`}
+    return (
+      <TicketButton
+        label={label}
+        size={
+          /button-lg/.test(className)
+            ? "lg"
+            : /action|footer-ticket/.test(className)
+              ? "sm"
+              : "md"
+        }
+        className={className}
+        magnetic={/button-lg|nav-ticket/.test(className)}
+        href={TICKET_URL || undefined}
         onClick={() => {
           setMenu(false);
           setModal("tickets");
         }}
-        aria-haspopup="dialog"
-      >
-        <Ticket size={18} />{" "}
-        <span className="rolling-label">
-          <span>{label}</span>
-          <span aria-hidden="true">{label}</span>
-        </span>
-      </button>
+      />
     );
   }
 
@@ -946,6 +931,151 @@ function App() {
     ["visit", undefined, "Plan Your Visit"],
     ["business", undefined, "Business Opportunities"],
   ];
+  const menuLinks: MenuLink[] = (
+    [
+      [
+        "home",
+        undefined,
+        "Home",
+        "garden-scene.webp",
+        "#1c1752",
+        "The whole garden, drawn by hand",
+      ],
+      [
+        "discover",
+        undefined,
+        "Discover",
+        night ? "moon-night.webp" : "moon-illustration.webp",
+        "#14432c",
+        "Twenty-one discoveries",
+      ],
+      [
+        "home",
+        "day-night",
+        "Day & Night",
+        night ? "hobbit-night.webp" : "hobbit-day.webp",
+        "#3a1b5e",
+        "Watch the garden turn to moonlight",
+      ],
+      [
+        "astrobani",
+        undefined,
+        "Meet Astrobani",
+        "astrobani-love-cut.webp",
+        "#5e1543",
+        "Your moon-rabbit guide",
+      ],
+      [
+        "map",
+        undefined,
+        "Garden Map",
+        night ? "map-night.webp" : "map-day.webp",
+        "#103e48",
+        "The illustrated garden map",
+      ],
+      [
+        "visit",
+        undefined,
+        "Plan Your Visit",
+        "garden-day.webp",
+        "#2a1c66",
+        "Tickets, location and questions",
+      ],
+      [
+        "business",
+        undefined,
+        "Business Opportunities",
+        "candy-illustration.webp",
+        "#4a1f63",
+        "Shops, cafés and pop-ups",
+      ],
+      [
+        "behind-the-magic",
+        undefined,
+        "Behind the Magic",
+        "making.jpg",
+        "#1d1b3a",
+        "Films and artwork from the making",
+      ],
+    ] as const
+  ).map(([to, anchor, label, img, tint, note]) => {
+    const p = navProps(to, anchor);
+    return {
+      key: label,
+      label,
+      href: p.href,
+      current: p["aria-current"] === "page",
+      image: asset(img),
+      tint,
+      note,
+      onClick: p.onClick,
+    };
+  });
+  const memories: Memory[] = [
+    {
+      src: asset("garden-day.webp"),
+      title: "Morning on the terraces",
+      kind: "Site photo",
+      text: "Sunshine over the garden terraces and the green hills of Cameron Highlands.",
+      alt: "Site photo of the garden terraces and hills on a sunny day",
+    },
+    {
+      src: asset("rainbow.jpg"),
+      title: "Under the rainbow arches",
+      kind: "Lighting concept",
+      text: "Rainbow arches glowing over a shining path, as imagined for after dark.",
+      alt: "Rainbow arches glowing over a path at night while a visitor is photographed — proposed lighting concept",
+    },
+    {
+      src: asset("hobbit-day.webp"),
+      title: "Up the Hobbit House steps",
+      kind: "Site photo",
+      text: "Stone steps, giant mushrooms and a little house tucked into the garden.",
+      alt: "Site photo of the Hobbit House with stone steps and giant mushroom sculptures",
+    },
+    {
+      src: asset("whale.jpg"),
+      title: "Evening at the plaza",
+      kind: "Lighting concept film",
+      text: "A still from the lighting concept film: families wander the plaza as the lights come up.",
+      alt: "Families walking across a softly lit plaza at dusk — still from the lighting concept film",
+    },
+    {
+      src: asset("christmas.jpg"),
+      title: "A very big teddy",
+      kind: "Christmas making-of",
+      text: "A giant pink teddy beside a brick fireplace, from the Christmas making-of teaser.",
+      alt: "Giant pink teddy bear beside a brick fireplace with gifts — Christmas making-of still",
+    },
+    {
+      src: asset("storybook.jpg"),
+      title: "The fairytale carriage",
+      kind: "Lighting concept",
+      text: "A storybook carriage glowing after dark, as imagined in the lighting design.",
+      alt: "Fairytale carriage glowing at night — proposed lighting concept",
+    },
+    {
+      src: asset("pavilion.jpg"),
+      title: "The Pavilion, aglow",
+      kind: "Lighting concept",
+      text: "The Pavilion outlined in warm light — a proposed evening scene.",
+      alt: "The Pavilion outlined in warm light — proposed lighting concept",
+    },
+    {
+      src: asset("museum.jpg"),
+      title: "A moon-landing mural",
+      kind: "Concept artwork",
+      text: "The ArtVo Gallery facade and its moon-landing mural, from the supplied concept artwork.",
+      alt: "ArtVo Gallery facade with its moon-landing mural — supplied concept artwork",
+    },
+    {
+      src: asset("making.jpg"),
+      title: "From the ground up",
+      kind: "Construction · 02 Sep 2026",
+      text: "The terraced site from above during construction. Progress shown does not establish opening status.",
+      alt: "Aerial view of the terraced garden site under construction, 2 September 2026",
+    },
+  ];
   const bizEmail = LEASING_EMAIL || GENERAL_EMAIL;
   const selected = find(mapId);
   const sx = night ? selected.nx : selected.x;
@@ -955,9 +1085,9 @@ function App() {
   const tx = zoom === 1 ? 0 : clamp(50 - sx * zoom, 100 - 100 * zoom, 0);
   const ty = zoom === 1 ? 0 : clamp(50 - sy * zoom, 100 - 100 * zoom, 0);
   const lineUp = (i: number) => ({
-    initial: { y: "105%" },
-    animate: { y: "0%" },
-    transition: { duration: 0.6, ease: EASE_OUT, delay: 0.15 + i * 0.1 },
+    initial: reduce ? false : { y: "108%", rotate: 3 },
+    animate: { y: "0%", rotate: 0 },
+    transition: { duration: 0.8, ease: EASE_OUT, delay: 0.6 + i * 0.16 },
   });
 
   return (
@@ -978,74 +1108,66 @@ function App() {
           Skip to content
         </a>
 
-        {/* ---------------- Header ---------------- */}
-        <header className="site-header">
-          <div className="nav-inner">
-            <Brand {...navProps("home")} />
-            <nav className="desktop-nav" aria-label="Main navigation">
-              {links.map(([to, anchor, label]) => (
-                <a key={label} {...navProps(to, anchor)}>
-                  {label}
-                </a>
-              ))}
-            </nav>
-            <div className="header-actions">
-              <button
-                className="theme-toggle"
-                onClick={() => setNight(!night)}
-                aria-label={`Switch to ${night ? "day" : "night"} experience`}
-              >
-                <Sun size={16} />
-                <span className="toggle-track">
-                  <motion.span
-                    className="toggle-knob"
-                    animate={{ x: night ? 18 : 0 }}
-                    transition={springSoft}
-                  />
-                </span>
-                <Moon size={16} />
-              </button>
-              <button
-                className="motion-control"
-                aria-label={motionPaused ? "Resume motion" : "Pause motion"}
-                aria-pressed={motionPaused}
-                onClick={() => setMotionPaused(!motionPaused)}
-              >
-                <span aria-hidden="true">{motionPaused ? "▷" : "Ⅱ"}</span>
-              </button>
-              {ticketButton("nav-ticket")}
-              <button
-                className="menu-toggle icon-button"
-                aria-label={menu ? "Close navigation" : "Open navigation"}
-                aria-expanded={menu}
-                aria-controls="mobile-nav"
-                onClick={() => setMenu(!menu)}
-              >
-                {menu ? <X /> : <Menu />}
-              </button>
-            </div>
+        {/* ---------------- Floating header ---------------- */}
+        <header
+          className={`site-header float-header ${scrolled ? "is-scrolled" : ""} ${menu ? "menu-open" : ""} ${page === "home" && !scrolled && !menu ? "hide-brand" : ""}`}
+        >
+          <div className="hdr-left">
+            <MenuButton
+              ref={menuButton}
+              open={menu}
+              onToggle={() => setMenu(!menu)}
+              controls="site-menu"
+            />
+            <span className="hdr-menu-label" aria-hidden="true">
+              {menu ? "Close" : "Menu"}
+            </span>
+            <button
+              className="motion-control"
+              aria-label={motionPaused ? "Resume motion" : "Pause motion"}
+              aria-pressed={motionPaused}
+              onClick={() => setMotionPaused(!motionPaused)}
+            >
+              <span aria-hidden="true">{motionPaused ? "▷" : "Ⅱ"}</span>
+            </button>
           </div>
-          <AnimatePresence>
-            {menu && (
-              <motion.nav
-                className="mobile-nav"
-                id="mobile-nav"
-                aria-label="Mobile navigation"
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: T.tap }}
-              >
-                {links.map(([to, anchor, label]) => (
-                  <a key={label} {...navProps(to, anchor)}>
-                    {label}
-                    <ArrowUpRight size={20} />
-                  </a>
-                ))}
-              </motion.nav>
-            )}
-          </AnimatePresence>
+          <div className="hdr-center">
+            <Brand {...navProps("home")} />
+          </div>
+          <div className="hdr-right">
+            <ShopSign
+              compact
+              className="hdr-business"
+              {...navProps("business")}
+            >
+              Business Opportunities
+            </ShopSign>
+            {ticketButton("nav-ticket")}
+            <SkySwitch night={night} onToggle={() => setNight(!night)} />
+          </div>
         </header>
+        <SiteMenu
+          open={menu}
+          onClose={() => setMenu(false)}
+          links={menuLinks}
+          toggleRef={menuButton}
+          asset={asset}
+          footer={
+            <>
+              <a href={`mailto:${GENERAL_EMAIL}`}>{GENERAL_EMAIL}</a>
+              <span>Habu, Ringlet · Cameron Highlands</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenu(false);
+                  openEnquiry();
+                }}
+              >
+                Visitor enquiries <ArrowUpRight size={16} />
+              </button>
+            </>
+          }
+        />
 
         <main id="main" tabIndex={-1}>
           <div key={page} className={`page page-${page}`}>
@@ -1058,90 +1180,146 @@ function App() {
                   aria-labelledby="hero-title"
                 >
                   <Celestial night={night} paused={motionPaused} />
-                  <motion.div
-                    className="sky"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.4 }}
-                    aria-hidden="true"
-                  >
-                    <span className="sky-day" />
-                    <span className="sky-night" />
-                    <span className="stars" />
+                  <div className="sky hero-clouds" aria-hidden="true">
                     {(
                       [
-                        ["c1", cloudFar],
-                        ["c2", cloudNear],
-                        ["c3", cloudMid],
+                        ["c1", cloudFar, "cloud-b", 0.5],
+                        ["c2", cloudNear, "cloud-d", 1.4],
+                        ["c3", cloudMid, "cloud-c", 0.9],
                       ] as const
-                    ).map(([c, x]) => (
-                      <motion.div
+                    ).map(([c, x, img, d]) => (
+                      <div
                         key={c}
                         className={`cloud-wrap ${c}`}
-                        style={parallax ? { x } : undefined}
+                        data-depth=""
+                        style={{ "--d": d } as React.CSSProperties}
                       >
-                        <Cloud className="drift" />
-                      </motion.div>
+                        <motion.img
+                          className="sky-cloud-img"
+                          src={asset(`clouds/${img}.webp`)}
+                          alt=""
+                          style={parallax ? { x } : undefined}
+                        />
+                      </div>
                     ))}
-                  </motion.div>
-                  <div className="landscape" aria-hidden="true">
-                    <motion.div style={parallax ? { y: farY } : undefined}>
-                      <HillsFar />
+                  </div>
+                  <div
+                    className="landscape has-photo"
+                    aria-hidden="true"
+                    data-depth=""
+                    style={{ "--d": 0.6 } as React.CSSProperties}
+                  >
+                    <motion.div
+                      className="mountains"
+                      style={parallax ? { y: midY } : undefined}
+                    >
+                      {(["day", "night"] as const).map((t) => (
+                        <img
+                          key={t}
+                          className={`mtn mtn-${t}`}
+                          src={asset(`hero-mountains-${t}.webp`)}
+                          srcSet={`${asset(`hero-mountains-${t}-820.webp`)} 820w, ${asset(`hero-mountains-${t}.webp`)} 1493w`}
+                          sizes="(max-width: 700px) 820px, 104vw"
+                          alt=""
+                          width="1493"
+                          height="640"
+                          decoding="async"
+                        />
+                      ))}
+                      <span className="mtn-mist" />
                     </motion.div>
-                    <motion.div style={parallax ? { y: midY } : undefined}>
-                      <HillsMid />
-                    </motion.div>
-                    <motion.div style={parallax ? { y: nearY } : undefined}>
-                      <HillsNear />
-                    </motion.div>
+                  </div>
+                  <div className="hero-curtain" aria-hidden="true">
+                    <motion.img
+                      className="curtain curtain-l"
+                      src={asset("clouds/cloud-a.webp")}
+                      alt=""
+                      initial={reduce ? false : { x: "18%", opacity: 1 }}
+                      animate={{ x: "-58%", opacity: 0 }}
+                      transition={{
+                        duration: 1.1,
+                        delay: 0.3,
+                        ease: [0.65, 0, 0.35, 1],
+                      }}
+                    />
+                    <motion.img
+                      className="curtain curtain-r"
+                      src={asset("clouds/cloud-b.webp")}
+                      alt=""
+                      initial={reduce ? false : { x: "-18%", opacity: 1 }}
+                      animate={{ x: "58%", opacity: 0 }}
+                      transition={{
+                        duration: 1.1,
+                        delay: 0.3,
+                        ease: [0.65, 0, 0.35, 1],
+                      }}
+                    />
                   </div>
 
                   <div className="opening-inner">
-                    <motion.img
-                      className="opening-logo"
-                      src={asset("moonlight-logo.png")}
-                      alt="Moon Light Garden by ArtVo"
-                      width="700"
-                      height="316"
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: 0.1 }}
-                    />
-                    <h1 id="hero-title" tabIndex={-1} data-page-title="">
-                      <span className="line">
-                        <motion.span {...lineUp(0)}>Three Ways to</motion.span>
-                      </span>{" "}
-                      <span className="line">
-                        <motion.span className="hl-glow" {...lineUp(1)}>
-                          Find Your Wonder.
-                        </motion.span>
-                      </span>
-                    </h1>
-                    <motion.p
-                      className="opening-lede"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.5, delay: 0.4 }}
-                    >
-                      Step into art. Wander through daydreams. Follow the glow.
-                    </motion.p>
+                    <div className="hero-head">
+                      <motion.img
+                        className="opening-logo"
+                        src={asset("moonlight-logo.png")}
+                        alt="Moon Light Garden by ArtVo"
+                        width="700"
+                        height="316"
+                        initial={
+                          reduce ? false : { opacity: 0, scale: 0.86, y: 10 }
+                        }
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{
+                          duration: 0.8,
+                          delay: 0.45,
+                          ease: EASE_OUT,
+                        }}
+                      />
+                      <h1 id="hero-title" tabIndex={-1} data-page-title="">
+                        <span className="line">
+                          <motion.span {...lineUp(0)}>
+                            Three Ways to
+                          </motion.span>
+                        </span>{" "}
+                        <span className="line">
+                          <motion.span className="hl-glow" {...lineUp(1)}>
+                            Find Your Wonder.
+                          </motion.span>
+                        </span>
+                      </h1>
+                      <motion.p
+                        className="opening-lede"
+                        initial={reduce ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 1.15 }}
+                      >
+                        Step into art. Wander through daydreams. Follow the
+                        glow.
+                      </motion.p>
+                    </div>
 
-                    <div className="portals">
+                    <div
+                      className="portals"
+                      data-depth=""
+                      style={{ "--d": -0.35 } as React.CSSProperties}
+                    >
                       <Portal
                         kind="gallery"
                         index={0}
-                        image="museum.jpg"
+                        image={asset("museum.jpg")}
                         label="Concept artwork"
                         title="ArtVo Gallery"
                         tagline="Step into the picture."
                         icon={<ArrowRight size={22} />}
                         href={hashFor("discover", "artvo-gallery")}
-                        onActivate={() => nav("discover", "artvo-gallery")}
+                        onActivate={() => {
+                          instantNav.current = true;
+                          nav("discover", "artvo-gallery");
+                        }}
                       />
                       <Portal
                         kind="day"
                         index={1}
-                        image="garden-day.webp"
+                        image={asset("garden-day.webp")}
                         label="Site photo"
                         title={
                           <>
@@ -1150,12 +1328,15 @@ function App() {
                         }
                         tagline="A colourful world of little discoveries."
                         icon={<Sun size={22} />}
-                        onActivate={() => chooseTheme(false)}
+                        onActivate={() => {
+                          instantNav.current = true;
+                          chooseTheme(false);
+                        }}
                       />
                       <Portal
                         kind="night"
                         index={2}
-                        image="rainbow-night.webp"
+                        image={asset("rainbow-night.webp")}
                         label="Lighting concept"
                         title={
                           <>
@@ -1164,70 +1345,105 @@ function App() {
                         }
                         tagline="Watch your imagination glow."
                         icon={<Moon size={22} />}
-                        onActivate={() => chooseTheme(true)}
+                        onActivate={() => {
+                          instantNav.current = true;
+                          chooseTheme(true);
+                        }}
                       />
                       <Mascot />
                     </div>
 
                     <motion.div
-                      className="opening-decor"
-                      aria-hidden="true"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.4, delay: 1.1 }}
+                      className="opening-actions"
+                      initial={reduce ? false : { opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 1.8, ease: EASE_OUT }}
                     >
-                      <Sparkle className="twinkle s1" />
-                      <Sparkle className="twinkle s2" />
-                      <Sparkle className="twinkle s3" />
-                      <Flower className="f1" />
-                      <Flower className="f2" />
-                    </motion.div>
-
-                    <div className="opening-actions">
-                      <a
-                        className="button button-soft"
+                      <CompassButton
                         href="#/welcome"
                         onClick={(e) => {
                           e.preventDefault();
                           scrollToId("welcome");
                         }}
                       >
-                        Continue Exploring <ArrowDown size={19} />
-                      </a>
+                        Continue Exploring
+                      </CompassButton>
                       {ticketButton("button-lg")}
-                      <a className="text-link" {...navProps("business")}>
-                        <Briefcase size={17} /> Business Opportunities
-                      </a>
-                    </div>
+                      <ShopSign {...navProps("business")}>
+                        Business Opportunities
+                      </ShopSign>
+                    </motion.div>
+                  </div>
+                  <div
+                    className="hero-foreground"
+                    aria-hidden="true"
+                    data-depth=""
+                    style={{ "--d": 1.6 } as React.CSSProperties}
+                  >
+                    <HeroFoliage side="left" />
+                    <HeroFoliage side="right" />
                   </div>
                 </section>
 
                 {/* ================= 2 · Welcome scene ================= */}
-                <section className="welcome" id="welcome">
-                  <Divider kind="hills" />
-                  <div className="welcome-copy">
-                    <Reveal>
+                <section className="welcome" aria-labelledby="welcome-title">
+                  <CloudPassage
+                    asset={asset}
+                    paused={motionPaused}
+                    guide={
+                      <>
+                        <img
+                          src={asset("astrobani-wonder-cut.webp")}
+                          alt=""
+                          width="563"
+                          height="749"
+                        />
+                        <span className="guide-say" aria-hidden="true">
+                          Dal-Bit! This way…
+                        </span>
+                      </>
+                    }
+                  >
+                    <div className="welcome-copy">
                       <span className="eyebrow">
                         Welcome to Moonlight Garden
                       </span>
-                    </Reveal>
-                    <Reveal delay={0.08}>
-                      <h2 tabIndex={-1} data-focus-target>
+                      <h2 id="welcome-title" tabIndex={-1} data-focus-target>
                         Some places you visit.{" "}
                         <span className="hl-swash">
                           This one, you step into.
                         </span>
                       </h2>
-                    </Reveal>
-                    <Reveal delay={0.16}>
                       <p className="lede">
                         ArtVo Cameron is a hillside world of immersive art,
                         larger-than-life garden landmarks and photo discoveries
                         in the cool green heights of Cameron Highlands.
                       </p>
-                    </Reveal>
-                  </div>
+                    </div>
+                  </CloudPassage>
                   <WelcomeScene />
+                </section>
+
+                {/* ================= 3 · A day of discovery ================= */}
+                <section
+                  className="memories-section"
+                  id="memories"
+                  aria-labelledby="memories-title"
+                >
+                  <div className="container">
+                    <SectionTitle
+                      id="memories-title"
+                      eyebrow="A day of discovery"
+                      lede="Sunny terraces, glowing arches and a very big teddy. Tap a photograph to take a closer look."
+                    >
+                      Little Moments,{" "}
+                      <span className="hl-swash">Magical Memories.</span>
+                    </SectionTitle>
+                  </div>
+                  <Memories
+                    items={memories}
+                    sticker={asset("astrobani-love-cut.webp")}
+                  />
                 </section>
 
                 {/* ================= 3 · Day to night (scroll-driven) ================= */}
@@ -1256,71 +1472,133 @@ function App() {
                 <section className="highlights" id="highlights">
                   <Divider kind="treeline" />
                   <div className="container">
-                    <SectionTitle
-                      id="highlights-title"
-                      eyebrow="Around every corner, a little wonder"
-                      lede="Three favourites to start with. Twenty-one discoveries in all."
-                    >
-                      Say Hello to the Extraordinary.
-                    </SectionTitle>
-                    <motion.ul
-                      className="highlight-grid"
-                      variants={group(0.1)}
-                      {...onView}
-                    >
-                      {(
-                        [
-                          ["moon", "The heart of the garden"],
-                          ["maze", "Take the colourful way round"],
-                          ["whale", "Make a splash with Wal"],
-                        ] as const
-                      ).map(([id, line], i) => {
-                        const a = find(id);
-                        return (
-                          <motion.li
-                            key={id}
-                            className={`highlight highlight-${i}`}
-                            variants={group(0, 0.08)}
-                          >
-                            <motion.button
-                              className="highlight-art"
-                              onClick={() => setModal(a)}
-                              aria-label={`Discover ${a.name}`}
-                              variants={maskReveal}
-                            >
-                              <motion.span
-                                className="mask-inner"
-                                variants={maskInner}
-                              >
-                                <Art item={a} />
-                              </motion.span>
-                            </motion.button>
-                            <motion.span className="eyebrow" variants={rise}>
-                              {line}
-                            </motion.span>
-                            <motion.h3 variants={rise}>{a.name}</motion.h3>
-                            <motion.p variants={rise}>{a.description}</motion.p>
-                            <motion.button
-                              className="card-cta"
-                              variants={rise}
-                              onClick={() => setModal(a)}
-                            >
-                              Discover the story
-                              <span className="sr-only"> of {a.name}</span>
-                              <ArrowRight size={17} />
-                            </motion.button>
-                          </motion.li>
-                        );
-                      })}
-                    </motion.ul>
-                    <div className="highlights-cta">
-                      <a
-                        className="button button-ticket-alt"
-                        {...navProps("discover")}
+                    <div className="lm-intro">
+                      <SectionTitle
+                        id="highlights-title"
+                        eyebrow="Around every corner, a little wonder"
+                        lede="Five landmarks to start with: a golden moon, a maze of light, a pink whale, a rainbow and a very big teddy."
                       >
-                        Explore All 21 Discoveries <ArrowRight size={18} />
+                        Say Hello to the Extraordinary.
+                      </SectionTitle>
+                      <a
+                        className="lm-skip"
+                        href="#/all-discoveries"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToId("all-discoveries");
+                        }}
+                      >
+                        Skip to all 21 discoveries <ArrowDown size={17} />
                       </a>
                     </div>
+                  </div>
+                  <Landmarks
+                    items={["moon", "maze", "whale", "rainbow", "bear"].map(
+                      find,
+                    )}
+                    art={night ? nightArt : dayArt}
+                    paused={motionPaused}
+                    saved={saved}
+                    onSave={toggle}
+                    onOpen={(a) => setModal(a)}
+                  />
+                  <div
+                    className="container all-discoveries"
+                    id="all-discoveries"
+                  >
+                    <div className="all-head">
+                      <h3 tabIndex={-1} data-focus-target>
+                        Twenty-one discoveries in all.
+                      </h3>
+                      <p>Drag, swipe or tap a card to meet the next one.</p>
+                    </div>
+                    <motion.div
+                      className="highlight-coverflow"
+                      variants={rise}
+                      {...onView}
+                    >
+                      <CoverflowCarousel
+                        label="Discoveries in the garden"
+                        slides={attractions.map((a) => ({
+                          src: night ? nightArt(a) : dayArt(a),
+                          alt: `${a.name}${night ? " after dark" : ""}`,
+                          title: a.name,
+                        }))}
+                        cardWidth="clamp(180px, 26vw, 330px)"
+                        cardClassName="highlight-card"
+                        showNavigation
+                        instant={!!reduce || motionPaused}
+                        onSelect={setFeatured}
+                        onActivate={(i) => setModal(attractions[i])}
+                      />
+                      <div className="highlight-caption" aria-live="polite">
+                        <span className="eyebrow">
+                          No. {attractions[featured].number} ·{" "}
+                          {attractions[featured].kicker.toLowerCase()}
+                        </span>
+                        <h3>{attractions[featured].name}</h3>
+                        <p>{attractions[featured].description}</p>
+                        <button
+                          type="button"
+                          className="card-cta"
+                          onClick={() => setModal(attractions[featured])}
+                        >
+                          Discover the story
+                          <span className="sr-only">
+                            {" "}
+                            of {attractions[featured].name}
+                          </span>
+                          <ArrowRight size={17} />
+                        </button>
+                      </div>
+                    </motion.div>
+                    <div className="highlights-cta">
+                      <DiscoverLink as="a" {...navProps("discover")}>
+                        Explore All 21 Discoveries
+                      </DiscoverLink>
+                    </div>
+                  </div>
+                </section>
+
+                {/* ================= Home · Map reveal ================= */}
+                <section
+                  className="map-teaser"
+                  id="map-teaser"
+                  aria-labelledby="teaser-title"
+                >
+                  <div className="container">
+                    <SectionTitle
+                      id="teaser-title"
+                      eyebrow="Let curiosity be your compass"
+                      lede="Every landmark has its own place in the garden. Step back and see how the whole world fits together."
+                    >
+                      A Garden Worth Getting Lost In.
+                    </SectionTitle>
+                    <MapTeaser
+                      img={asset(night ? "map-night.webp" : "map-day.webp")}
+                      focus={(() => {
+                        const m = find("moon");
+                        return night
+                          ? { x: m.nx, y: m.ny }
+                          : { x: m.x, y: m.y };
+                      })()}
+                      paused={motionPaused}
+                      pins={["moon", "maze", "whale", "rainbow", "bear"].map(
+                        (id) => {
+                          const a = find(id);
+                          return {
+                            n: a.number,
+                            name: a.name,
+                            x: night ? a.nx : a.x,
+                            y: night ? a.ny : a.y,
+                          };
+                        },
+                      )}
+                    >
+                      <MapButton {...navProps("map")}>
+                        Explore the map
+                      </MapButton>
+                    </MapTeaser>
                   </div>
                 </section>
 
@@ -1334,59 +1612,68 @@ function App() {
                     >
                       Where would you like to go next?
                     </SectionTitle>
-                    <motion.ul
-                      className="plan-grid"
-                      variants={group(0.05)}
-                      {...onView}
-                    >
-                      {(
-                        [
+                    <div className="counter">
+                      <div className="counter-awning" aria-hidden="true" />
+                      <p className="counter-sign" aria-hidden="true">
+                        Garden information
+                      </p>
+                      <motion.ul
+                        className="plan-grid"
+                        variants={group(0.05)}
+                        {...onView}
+                      >
+                        {(
                           [
-                            "map",
-                            "Garden Map",
-                            "Find the moon, the maze and the whale on the illustrated map.",
-                            night ? "map-night.webp" : "map-day.webp",
-                          ],
-                          [
-                            "visit",
-                            "Plan Your Visit",
-                            "Location, opening plans, tickets and visitor questions.",
-                            night ? "storybook-night.webp" : "garden-day.webp",
-                          ],
-                          [
-                            "business",
-                            "Business Opportunities",
-                            "Retail, food & beverage and brand collaborations.",
-                            night
-                              ? "galaxy-night.webp"
-                              : "candy-illustration.webp",
-                          ],
-                          [
-                            "behind-the-magic",
-                            "Behind the Magic",
-                            "Films, artwork and progress from the making of the garden.",
-                            "making.jpg",
-                          ],
-                        ] as const
-                      ).map(([to, title, text, img]) => (
-                        <motion.li key={to} variants={rise}>
-                          <a
-                            className={`plan-card plan-${to}`}
-                            {...navProps(to)}
-                          >
-                            <span className="plan-image">
-                              <img src={asset(img)} alt="" loading="lazy" />
-                            </span>
-                            <span className="plan-text">
-                              <strong>
-                                {title} <ArrowRight size={18} />
-                              </strong>
-                              <span>{text}</span>
-                            </span>
-                          </a>
-                        </motion.li>
-                      ))}
-                    </motion.ul>
+                            [
+                              "map",
+                              "Garden Map",
+                              "Find the moon, the maze and the whale on the illustrated map.",
+                              night ? "map-night.webp" : "map-day.webp",
+                            ],
+                            [
+                              "visit",
+                              "Plan Your Visit",
+                              "Location, opening plans, tickets and visitor questions.",
+                              night
+                                ? "storybook-night.webp"
+                                : "garden-day.webp",
+                            ],
+                            [
+                              "business",
+                              "Business Opportunities",
+                              "Retail, food & beverage and brand collaborations.",
+                              night
+                                ? "galaxy-night.webp"
+                                : "candy-illustration.webp",
+                            ],
+                            [
+                              "behind-the-magic",
+                              "Behind the Magic",
+                              "Films, artwork and progress from the making of the garden.",
+                              "making.jpg",
+                            ],
+                          ] as const
+                        ).map(([to, title, text, img]) => (
+                          <motion.li key={to} variants={rise}>
+                            <a
+                              className={`plan-card plan-${to}`}
+                              {...navProps(to)}
+                            >
+                              <span className="plan-image">
+                                <img src={asset(img)} alt="" loading="lazy" />
+                              </span>
+                              <span className="plan-text">
+                                <strong>
+                                  {title} <ArrowRight size={18} />
+                                </strong>
+                                <span>{text}</span>
+                              </span>
+                            </a>
+                          </motion.li>
+                        ))}
+                      </motion.ul>
+                      <div className="counter-top" aria-hidden="true" />
+                    </div>
                     <div className="plan-actions">
                       {ticketButton("button-lg")}
                       <button
@@ -1529,25 +1816,16 @@ function App() {
                                   Read the {a.name} story{" "}
                                   <ArrowUpRight size={17} />
                                 </button>
-                                <button
-                                  className="icon-text"
-                                  aria-pressed={saved.includes(a.id)}
-                                  onClick={() => toggle(a.id)}
+                                <SaveStar
+                                  saved={saved.includes(a.id)}
+                                  onToggle={() => toggle(a.id)}
                                 >
-                                  <Heart
-                                    size={18}
-                                    fill={
-                                      saved.includes(a.id)
-                                        ? "currentColor"
-                                        : "none"
-                                    }
-                                  />
                                   {saved.includes(a.id) ? "Saved" : "Save"}
                                   <span className="sr-only">
                                     {" "}
                                     {a.name} to my journey
                                   </span>
-                                </button>
+                                </SaveStar>
                               </div>
                             </Reveal>
                           </article>
@@ -1611,21 +1889,12 @@ function App() {
                                   {a.number}
                                 </span>
                               </motion.button>
-                              <button
-                                className="save-attraction icon-button"
-                                aria-label={`${saved.includes(a.id) ? "Remove" : "Save"} ${a.name}`}
-                                aria-pressed={saved.includes(a.id)}
-                                onClick={() => toggle(a.id)}
-                              >
-                                <Heart
-                                  size={18}
-                                  fill={
-                                    saved.includes(a.id)
-                                      ? "currentColor"
-                                      : "none"
-                                  }
-                                />
-                              </button>
+                              <SaveStar
+                                className="save-attraction"
+                                label={`${saved.includes(a.id) ? "Remove" : "Save"} ${a.name}`}
+                                saved={saved.includes(a.id)}
+                                onToggle={() => toggle(a.id)}
+                              />
                               <div className="attraction-copy">
                                 <span className="eyebrow">{a.kicker}</span>
                                 <h4>
@@ -1932,13 +2201,66 @@ function App() {
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: T.section, ease: EASE_OUT }}
                   >
-                    <div className="map-art">
+                    <div
+                      className="map-art"
+                      ref={mapArt}
+                      onPointerDown={(e) => {
+                        if (e.pointerType !== "touch") return;
+                        const p = pinch.current;
+                        p.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                        if (p.pts.size === 2) {
+                          const [a, b] = [...p.pts.values()];
+                          p.d0 = Math.hypot(a.x - b.x, a.y - b.y);
+                          p.z0 = zoom;
+                          setPinching(true);
+                        }
+                      }}
+                      onPointerMove={(e) => {
+                        const p = pinch.current;
+                        if (!p.pts.has(e.pointerId)) return;
+                        p.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                        if (p.pts.size !== 2 || !p.d0) return;
+                        const [a, b] = [...p.pts.values()];
+                        const d = Math.hypot(a.x - b.x, a.y - b.y);
+                        setZoom(clamp((p.z0 * d) / p.d0, 1, 2.4));
+                      }}
+                      onPointerUp={(e) => {
+                        pinch.current.pts.delete(e.pointerId);
+                        if (pinch.current.pts.size < 2) {
+                          pinch.current.d0 = 0;
+                          setPinching(false);
+                          setZoom((z) => (z < 1.08 ? 1 : z));
+                        }
+                      }}
+                      onPointerCancel={(e) => {
+                        pinch.current.pts.delete(e.pointerId);
+                        pinch.current.d0 = 0;
+                        setPinching(false);
+                      }}
+                    >
                       <div
-                        className="map-canvas"
+                        className={`map-canvas ${pinching ? "is-pinching" : ""}`}
                         style={{
                           transform: `translate(${tx}%, ${ty}%) scale(${zoom})`,
                         }}
                       >
+                        <svg
+                          className="map-route-path"
+                          viewBox="0 0 100 100"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            pathLength={1}
+                            d={[...attractions]
+                              .sort((a, b) => a.number - b.number)
+                              .map(
+                                (a, i) =>
+                                  `${i ? "L" : "M"}${night ? a.nx : a.x} ${night ? a.ny : a.y}`,
+                              )
+                              .join("")}
+                          />
+                        </svg>
                         <img
                           src={asset(night ? "map-night.webp" : "map-day.webp")}
                           alt={`Supplied ${night ? "night" : "day"} Moonlight Garden illustrated map with named landmarks`}
@@ -2006,6 +2328,30 @@ function App() {
                         >
                           <RotateCcw size={17} />
                         </button>
+                        {typeof document !== "undefined" &&
+                          document.fullscreenEnabled && (
+                            <button
+                              className="icon-button"
+                              aria-label={
+                                mapFull
+                                  ? "Exit full-screen map"
+                                  : "View the map full screen"
+                              }
+                              onClick={() =>
+                                mapFull
+                                  ? document.exitFullscreen()
+                                  : mapArt.current
+                                      ?.requestFullscreen()
+                                      .catch(() => {})
+                              }
+                            >
+                              {mapFull ? (
+                                <Minimize size={17} />
+                              ) : (
+                                <Expand size={17} />
+                              )}
+                            </button>
+                          )}
                         <a
                           className="icon-button map-download"
                           href={asset(
@@ -2020,6 +2366,7 @@ function App() {
                       </div>
                     </div>
                     <aside className="map-sidebar" aria-live="polite">
+                      <span className="sheet-handle" aria-hidden="true" />
                       <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                           key={mapId}
@@ -2036,12 +2383,19 @@ function App() {
                             </span>
                             <h3>{selected.name}</h3>
                             <p>{selected.description}</p>
-                            <button
-                              className="text-link"
-                              onClick={() => setModal(selected)}
-                            >
-                              Discover the story <ArrowUpRight size={16} />
-                            </button>
+                            <div className="map-detail-actions">
+                              <DiscoverLink
+                                onClick={() => setModal(selected)}
+                                srExtra={`about ${selected.name}`}
+                              >
+                                Discover more
+                              </DiscoverLink>
+                              <SaveStar
+                                saved={saved.includes(selected.id)}
+                                onToggle={() => toggle(selected.id)}
+                                label={`${saved.includes(selected.id) ? "Remove" : "Save"} ${selected.name}`}
+                              />
+                            </div>
                           </div>
                         </motion.div>
                       </AnimatePresence>
@@ -2233,8 +2587,17 @@ function App() {
                     </div>
                   </div>
 
+                  <div className="market-head">
+                    <SectionTitle
+                      id="market-title"
+                      eyebrow="The garden marketplace"
+                      lede="Three kinds of space, each with its own little shopfront. Knock on a door to tell us what you have in mind."
+                    >
+                      Bring Your Brand Into Our World.
+                    </SectionTitle>
+                  </div>
                   <motion.ul
-                    className="opportunities"
+                    className="opportunities market-street"
                     variants={group(0, T.stagger)}
                     {...onView}
                   >
@@ -2260,16 +2623,30 @@ function App() {
                         className={`opportunity opp-${i}`}
                         variants={rise}
                       >
-                        {o.icon}
-                        <h3>{o.t}</h3>
-                        <p>{o.d}</p>
-                        <button
-                          className="opp-link"
-                          onClick={() => openBusiness(o.t)}
-                        >
-                          Enquire <span className="sr-only">about {o.t}</span>
-                          <ArrowRight size={17} />
-                        </button>
+                        <span className="shop-awning" aria-hidden="true" />
+                        <span className="shop-board">
+                          <h3>{o.t}</h3>
+                        </span>
+                        <span className="shop-front">
+                          <span className="shop-window">
+                            <span className="shop-icon" aria-hidden="true">
+                              {o.icon}
+                            </span>
+                            <p>{o.d}</p>
+                          </span>
+                          <button
+                            className="opp-link shop-door"
+                            onClick={() => openBusiness(o.t)}
+                          >
+                            <span className="door-panel" aria-hidden="true" />
+                            <span className="door-label">
+                              Enquire{" "}
+                              <span className="sr-only">about {o.t}</span>
+                              <ArrowRight size={17} />
+                            </span>
+                          </button>
+                        </span>
+                        <span className="shop-lamp" aria-hidden="true" />
                       </motion.li>
                     ))}
                   </motion.ul>
@@ -2430,8 +2807,7 @@ function App() {
                                   className="button button-business"
                                   type="submit"
                                 >
-                                  Prepare my business enquiry{" "}
-                                  <ArrowUpRight size={18} />
+                                  <Envelope /> Prepare my business enquiry
                                 </button>
                                 <small>
                                   Nothing is sent automatically or stored on a
@@ -2441,7 +2817,7 @@ function App() {
                             ) : (
                               <div className="enquiry-preview business-preview">
                                 <p className="draft-status" role="status">
-                                  <Check size={18} /> Your enquiry is prepared —
+                                  <Envelope sealed /> Your enquiry is prepared —
                                   it has not been sent.
                                 </p>
                                 <pre>{bizDraft}</pre>
@@ -2610,31 +2986,123 @@ function App() {
                 </div>
               </section>
             )}
-
-            {page !== "home" && (
-              <section className="closing" aria-label="Keep exploring">
-                <Divider kind="clouds" />
-                <Reveal className="closing-inner">
-                  <Crescent className="closing-moon" />
-                  <p>
-                    Come curious. <span>Leave a little enchanted.</span>
-                  </p>
-                  <div className="button-row">
-                    <a
-                      className="button button-soft button-lg"
-                      {...navProps(NEXT[page][0])}
-                    >
-                      Next: {NEXT[page][1]} <ArrowRight size={18} />
-                    </a>
-                    {ticketButton("button-lg")}
-                  </div>
-                </Reveal>
-              </section>
-            )}
           </div>
         </main>
 
         <footer className="site-footer">
+          <div className="footer-scene" aria-labelledby="goodbye-title">
+            <div className="fs-sky" aria-hidden="true">
+              <span className="fs-moon" />
+              {Array.from({ length: 14 }, (_, i) => (
+                <i
+                  key={i}
+                  className="firefly"
+                  style={
+                    {
+                      left: `${(i * 37) % 100}%`,
+                      top: `${38 + ((i * 23) % 50)}%`,
+                      animationDelay: `${-(i * 0.9) % 6}s`,
+                      "--fx": `${((i * 13) % 30) - 15}px`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+            <svg
+              className="fs-ridge fs-far"
+              viewBox="0 0 1440 260"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M0 150 120 70l110 60 140-96 130 88 120-54 150 84 140-110 150 98 120-46 160 76V260H0Z" />
+            </svg>
+            <svg
+              className="fs-ridge fs-near"
+              viewBox="0 0 1440 260"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M0 190c90-30 180-50 280-26s170 40 260 8 200-60 330-24 190 46 300 14 170-34 270-10V260H0Z" />
+            </svg>
+            <svg
+              className="fs-forest"
+              viewBox="0 0 1440 200"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              {Array.from({ length: 36 }, (_, i) => {
+                const x = i * 41 + ((i * 17) % 23);
+                const h = 70 + ((i * 53) % 80);
+                return (
+                  <path
+                    key={i}
+                    d={`M${x} 200V${200 - h * 0.2}l-${h * 0.22} 0 ${h * 0.2}-${h * 0.42}-${h * 0.13} 0 ${h * 0.13}-${h * 0.34}-${h * 0.08} 0L${x} ${200 - h}l${h * 0.13} ${h * 0.24}-${h * 0.08} 0 ${h * 0.13} ${h * 0.34}-${h * 0.13} 0 ${h * 0.2} ${h * 0.42}-${h * 0.22} 0V200Z`}
+                  />
+                );
+              })}
+            </svg>
+            <div className="fs-content">
+              <img
+                className="fs-logo"
+                src={asset("moonlight-logo.png")}
+                alt=""
+                width="700"
+                height="316"
+                loading="lazy"
+              />
+              <h2 id="goodbye-title" className="fs-title">
+                <span>Come curious.</span>{" "}
+                <span className="hl-glow">Leave a little enchanted.</span>
+              </h2>
+              <div className="fs-actions">
+                {ticketButton("button-lg")}
+                {page !== "home" && (
+                  <DiscoverLink as="a" {...navProps(NEXT[page][0])}>
+                    {`Next: ${NEXT[page][1]}`}
+                  </DiscoverLink>
+                )}
+              </div>
+            </div>
+            <img
+              className="fs-astrobani"
+              src={asset("astrobani-hello-cut.webp")}
+              alt=""
+              width="528"
+              height="794"
+              loading="lazy"
+            />
+            <button
+              type="button"
+              className={`shooting-star ${launch ? "is-launching" : ""}`}
+              aria-label="Back to the top"
+              onClick={() => {
+                setLaunch(true);
+                setTimeout(() => setLaunch(false), 1100);
+                const smooth = !reduce && !motionPaused;
+                if (!scrollParkToY(0, smooth))
+                  window.scrollTo({
+                    top: 0,
+                    behavior: smooth ? "smooth" : "auto",
+                  });
+                setTimeout(
+                  () =>
+                    document
+                      .querySelector<HTMLElement>("[data-page-title]")
+                      ?.focus({ preventScroll: true }),
+                  smooth ? 1000 : 0,
+                );
+              }}
+            >
+              <svg viewBox="0 0 60 60" aria-hidden="true">
+                <path className="ss-trail" d="M8 52 38 22" />
+                <path
+                  className="ss-star"
+                  d="M42 8l3.6 8 8.4.9-6.3 5.7 1.8 8.3L42 26.6 34.5 31l1.8-8.3-6.3-5.7 8.4-.9Z"
+                />
+              </svg>
+              <span>Back to the top</span>
+            </button>
+          </div>
           <div className="container">
             <div className="footer-main">
               <div>
@@ -2690,6 +3158,47 @@ function App() {
           </div>
         </footer>
 
+        <Guide
+          face={asset("astrobani-hello-cut.webp")}
+          say={guideSay}
+          hidden={menu || modal !== null}
+          waitForScroll={page === "home"}
+          actions={[
+            {
+              key: "discover",
+              label: "Explore attractions",
+              icon: <Sparkles size={18} />,
+              run: () => nav("discover"),
+            },
+            {
+              key: "map",
+              label: "Open the garden map",
+              icon: <MapPin size={18} />,
+              run: () => nav("map"),
+            },
+            {
+              key: "tickets",
+              label: "Buy tickets",
+              icon: <Ticket size={18} />,
+              run: () =>
+                TICKET_URL
+                  ? window.open(TICKET_URL, "_blank")
+                  : setModal("tickets"),
+            },
+            {
+              key: "business",
+              label: "Business enquiries",
+              icon: <Store size={18} />,
+              run: () => openBusiness(),
+            },
+            {
+              key: "contact",
+              label: "Contact us",
+              icon: <Mail size={18} />,
+              run: () => openEnquiry(),
+            },
+          ]}
+        />
         <div className="action-bar" aria-label="Quick actions" role="region">
           {ticketButton()}
           <button className="button button-soft" onClick={() => openBusiness()}>
@@ -2729,16 +3238,15 @@ function App() {
                   <Sparkles size={18} /> Opening, admission and participation
                   details to be confirmed.
                 </p>
-                <button className="button" onClick={() => toggle(modal.id)}>
-                  {saved.includes(modal.id) ? (
-                    <Check size={17} />
-                  ) : (
-                    <Bookmark size={17} />
-                  )}{" "}
+                <SaveStar
+                  className="dialog-save"
+                  saved={saved.includes(modal.id)}
+                  onToggle={() => toggle(modal.id)}
+                >
                   {saved.includes(modal.id)
                     ? "Saved to your journey"
                     : "Add to my journey"}
-                </button>
+                </SaveStar>
               </div>
             </>
           ) : modal === "tickets" ? (
@@ -2831,7 +3339,7 @@ function App() {
                     </small>
                   )}
                   <button className="button" type="submit">
-                    Prepare my enquiry <ArrowUpRight size={17} />
+                    <Envelope /> Prepare my enquiry
                   </button>
                   <small>
                     Nothing is sent automatically or stored on a server.
@@ -2840,7 +3348,7 @@ function App() {
               ) : (
                 <div className="enquiry-preview">
                   <p className="draft-status" role="status">
-                    <Check size={18} /> Your draft is ready — it has not been
+                    <Envelope sealed /> Your draft is ready — it has not been
                     sent.
                   </p>
                   <pre>{draft}</pre>

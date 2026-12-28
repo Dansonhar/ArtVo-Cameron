@@ -14,7 +14,7 @@ test("home loads with local artwork and no broken resources or page errors", asy
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Three Ways to Find Your Wonder.",
   );
-  await expect(page.locator(".highlight")).toHaveCount(3);
+  await expect(page.locator(".highlights .cf-card")).toHaveCount(21);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -182,30 +182,21 @@ test("enquiries create a reviewable email draft without claiming to send", async
 
 test("FAQ disclosures expand and navigation works at the current viewport", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.goto("/");
-  if (testInfo.project.name === "mobile") {
-    const toggle = page.getByRole("button", { name: "Open navigation" });
-    await toggle.click();
-    await expect(
-      page.getByRole("button", { name: "Close navigation" }),
-    ).toHaveAttribute("aria-expanded", "true");
-    await page
-      .getByRole("navigation", { name: "Mobile navigation" })
-      .getByRole("link", { name: "Plan Your Visit" })
-      .click();
-    await expect(
-      page.getByRole("navigation", { name: "Mobile navigation" }),
-    ).toHaveCount(0);
-    await expect(page).toHaveURL(/#\/visit$/);
-    await expect(page.locator("#visit-title")).toBeFocused();
-  } else {
-    await page
-      .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "Plan Your Visit" })
-      .click();
-    await expect(page).toHaveURL(/#\/visit$/);
-  }
+  const toggle = page.getByRole("button", { name: "Open navigation" });
+  await toggle.click();
+  await expect(
+    page.getByRole("button", { name: "Close navigation" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  const menu = page.getByRole("dialog", { name: "Site menu" });
+  await menu
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: /Plan Your Visit/ })
+    .click();
+  await expect(menu).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/visit$/);
+  await expect(page.locator("#visit-title")).toBeFocused();
   await page.getByText("When can we visit?", { exact: true }).click();
   await expect(page.locator("details[open]")).toContainText(
     "proposed launch timeline",
@@ -231,7 +222,12 @@ for (const route of [
       await Promise.allSettled(
         document
           .getAnimations()
-          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .filter(
+            // scroll-linked animations follow the page and never "finish"
+            (a) =>
+              a.timeline === document.timeline &&
+              a.effect?.getTiming().iterations !== Infinity,
+          )
           .map((animation) => animation.finished),
       );
     });
@@ -299,7 +295,12 @@ test("day and night transform the whole site and persist on reload", async ({
     Promise.allSettled(
       document
         .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .filter(
+          // scroll-linked animations follow the page and never "finish"
+          (a) =>
+            a.timeline === document.timeline &&
+            a.effect?.getTiming().iterations !== Infinity,
+        )
         .map((animation) => animation.finished),
     ),
   );
@@ -550,7 +551,7 @@ test("ticket and business actions stay reachable on every layout", async ({
       page.locator(".site-header").getByRole("button", { name: "Buy Tickets" }),
     ).toBeVisible();
     await page
-      .getByRole("navigation", { name: "Main navigation" })
+      .locator(".site-header")
       .getByRole("link", { name: "Business Opportunities" })
       .click();
     await expect(page).toHaveURL(/#\/business$/);
@@ -646,6 +647,8 @@ async function scrollTo(page: import("@playwright/test").Page, y: number) {
 test("scrolling carries the sun east to west, brings the moon, and reverses", async ({
   page,
 }) => {
+  // scrubs a long page step by step; give it room when workers run in parallel
+  test.slow();
   await page.goto("/");
   const section = page.locator("#day-night");
   const { top, height } = await section.evaluate((el) => ({
@@ -701,7 +704,22 @@ test("Astrobani waves hello when greeted", async ({ page }) => {
   await page.goto("/");
   const mascot = page.getByRole("button", { name: "Say hello to Astrobani" });
   await expect(mascot).toBeVisible();
-  await mascot.click({ force: true }); // she bobs gently, so never "stable"
+  // she bobs gently, so never "stable", and peeks from behind the day
+  // portal: find a spot of her that the portal does not cover and greet that
+  const findSpot = () =>
+    mascot.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      for (let y = r.top + 12; y < r.bottom - 12; y += 8) {
+        const mine = (py: number) =>
+          document.elementFromPoint(x, py)?.closest(".opening-mascot") === el;
+        if (mine(y) && mine(y + 24)) return { x, y: y + 12 };
+      }
+      return null;
+    });
+  await expect.poll(findSpot).not.toBeNull();
+  const spot = (await findSpot()) ?? (await mascot.boundingBox())!;
+  await page.mouse.click(spot.x, spot.y);
   await expect(page.locator(".mascot-bubble")).toHaveText("Dal-Bit!");
   await expect(page.locator(".mascot-bubble")).toBeHidden({ timeout: 4000 });
 });
@@ -712,4 +730,187 @@ test("Garden by Night lands on moonrise with the moon up", async ({ page }) => {
   await expect(page).toHaveURL(/#\/moonrise$/);
   await expect(page.locator("#moonrise h3")).toBeFocused();
   await expect(page.locator("#moonrise h3")).toBeInViewport();
+});
+
+test("coverflow highlights turn by arrows, keys, taps and drags", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const section = page.locator("#highlights");
+  const caption = section.locator(".highlight-caption h3");
+  const front = section.locator(".cf-card.is-active");
+  await section.scrollIntoViewIfNeeded();
+  await expect(caption).toHaveText("Golden Moon");
+
+  await section.getByRole("button", { name: "Next slide" }).click();
+  await expect(caption).toHaveText("Lumina Maze");
+  await section.getByRole("button", { name: "Previous slide" }).click();
+  await section.getByRole("button", { name: "Previous slide" }).click();
+  await expect(caption).not.toHaveText(/Golden Moon|Lumina Maze/); // looped
+
+  // Keyboard: arrows turn, Enter opens the front card's story.
+  await section.locator(".cf-frame").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(caption).toHaveText("Golden Moon");
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading")).toHaveText("Golden Moon");
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+
+  // Tapping a side card brings it to the front; tapping again opens it.
+  await expect(front).toHaveAttribute("aria-label", /Golden Moon/);
+  const box = (await front.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 1.25, box.y + box.height / 2);
+  await expect(caption).toHaveText("Lumina Maze");
+  await page.waitForTimeout(600);
+  await front.click();
+  await expect(dialog.getByRole("heading")).toHaveText("Lumina Maze");
+  await page.keyboard.press("Escape");
+
+  // A drag to the left moves forward without opening anything.
+  const b = (await front.boundingBox())!;
+  const y = b.y + b.height / 2;
+  await page.mouse.move(b.x + b.width / 2, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++)
+    await page.mouse.move(b.x + b.width / 2 - i * (b.width / 7), y);
+  await page.mouse.up();
+  await expect(caption).not.toHaveText("Lumina Maze");
+  await expect(dialog).not.toBeVisible();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(overflow).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("the site menu traps focus, closes on Escape and hands focus back", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Open navigation" });
+  await toggle.click();
+  const menu = page.getByRole("dialog", { name: "Site menu" });
+  await expect(menu).toBeVisible();
+  const links = menu.getByRole("navigation").getByRole("link");
+  await expect(links).toHaveCount(8);
+  await expect(links.first()).toBeFocused();
+  for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
+  const inside = await page.evaluate(
+    () =>
+      !!document.activeElement?.closest("#site-menu") ||
+      document.activeElement?.getAttribute("aria-controls") === "site-menu",
+  );
+  expect(inside).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Open navigation" }),
+  ).toBeFocused();
+});
+
+test("continue exploring parts the clouds and lands on the welcome", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Continue Exploring" }).click();
+  await expect(page.locator("#welcome-title")).toBeFocused();
+  await expect(page.locator("#welcome-title")).toBeInViewport();
+});
+
+test("photo memories open in a viewer that steps with keys and closes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const first = page.locator(".memories-section .polaroid").first();
+  // the polaroids swing on their strings, so never settle as "stable"
+  await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(500);
+  await first.click({ force: true });
+  const viewer = page.locator("dialog.memory-viewer");
+  await expect(viewer).toBeVisible();
+  const title = viewer.locator("#memory-title");
+  const before = await title.textContent();
+  await page.keyboard.press("ArrowRight");
+  await expect(title).not.toHaveText(before ?? "");
+  await viewer.getByRole("button", { name: "Previous photograph" }).click();
+  await expect(title).toHaveText(before ?? "");
+  await page.keyboard.press("Escape");
+  await expect(viewer).not.toBeVisible();
+  await expect(first).toBeFocused();
+});
+
+test("featured landmarks save to the journey and Astrobani notices", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const panels = page.locator(".lm-panel");
+  await expect(panels).toHaveCount(5);
+  const save = page.getByRole("button", {
+    name: "Save Golden Moon to your journey",
+  });
+  await save.scrollIntoViewIfNeeded();
+  await save.click();
+  await expect(
+    page.getByRole("button", { name: "Remove Golden Moon from your journey" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".guide-bubble")).toContainText("Saved");
+  await page.getByRole("link", { name: "Skip to all 21 discoveries" }).click();
+  await expect(page.locator(".all-head h3")).toBeFocused();
+});
+
+test("Astrobani's quick actions open, close on Escape and lead to the map", async ({
+  page,
+}) => {
+  await page.goto("/#/discover");
+  const guide = page.getByRole("button", {
+    name: "Ask Astrobani: quick actions",
+  });
+  await guide.click();
+  const actions = page.getByRole("group", {
+    name: "Quick actions from Astrobani",
+  });
+  await expect(actions.getByRole("button")).toHaveCount(5);
+  await expect(
+    actions.getByRole("button", { name: "Explore attractions" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(actions).toHaveCount(0);
+  await expect(guide).toBeFocused();
+  await guide.click();
+  await actions.getByRole("button", { name: "Open the garden map" }).click();
+  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page.locator("#map-title")).toBeFocused();
+});
+
+test("the map panel saves and opens the story; the footer returns to the top", async ({
+  page,
+}) => {
+  await page.goto("/#/map");
+  await page
+    .getByRole("button", { name: "Show Lumina Maze on overview" })
+    .click();
+  const panel = page.locator(".map-sidebar");
+  await panel.getByRole("button", { name: "Save Lumina Maze" }).click();
+  await expect(
+    panel.getByRole("button", { name: "Remove Lumina Maze" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await panel.getByRole("button", { name: /Discover more/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Lumina Maze" });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Saved to your journey" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("heading", { name: /Come curious/ }),
+  ).toBeAttached();
+  await page.getByRole("button", { name: "Back to the top" }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 })
+    .toBeLessThan(10);
 });
