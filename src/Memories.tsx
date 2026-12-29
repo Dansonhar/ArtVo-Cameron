@@ -1,18 +1,14 @@
 /*
  * Scene 03 · Little Moments, Magical Memories. Photographs hang from a
- * golden constellation line that draws itself as you scroll; each one
- * swings gently from its star clip, lifts when hovered and opens in a
+ * golden constellation line that draws itself end to end as each row comes
+ * into view. On phones the photographs use a native swipe strip.
+ * Each photograph swings gently from its star clip, lifts when hovered and opens in a
  * viewer with previous / next, swipe and keyboard support.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as RPointerEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { EASE_OUT } from "./motion";
 
 export type Memory = {
@@ -54,12 +50,6 @@ export function Memories({
   const [anchors, setAnchors] = useState<{ x: number; y: number }[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const swipe = useRef<number | null>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: wrap,
-    offset: ["start 85%", "end 60%"],
-  });
-  const draw = useTransform(scrollYProgress, [0, 1], [0.04, 1]);
 
   // Place each photograph on its point of the curve, in container pixels.
   useLayoutEffect(() => {
@@ -121,7 +111,12 @@ export function Memories({
                 }}
                 className="line-gold"
                 d={d}
-                style={{ pathLength: reduce ? 1 : draw }}
+                // each row's thread draws itself end to end once that row is
+                // in view, so it is never left half-finished mid-scroll
+                initial={reduce ? false : { pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 1.6, ease: EASE_OUT, delay: 0.15 }}
               />
             </g>
           ))}
@@ -225,6 +220,9 @@ export function Memories({
               className="viewer-photo"
               onPointerDown={onDown}
               onPointerUp={onUp}
+              onPointerCancel={() => {
+                swipe.current = null;
+              }}
             >
               <motion.img
                 key={shown.src}

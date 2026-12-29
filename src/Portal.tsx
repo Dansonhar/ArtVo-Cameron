@@ -78,38 +78,39 @@ function Butterfly({ className }: { className: string }) {
 
 function Leaf({ className }: { className: string }) {
   return (
-    <svg className={`leaf ${className}`} viewBox="0 0 60 90" aria-hidden="true">
-      <path
-        className="leaf-blade"
-        d="M30 88C8 70 2 40 14 18 20 8 27 3 30 1c3 2 10 7 16 17 12 22 6 52-16 70Z"
-      />
-      <path
-        className="leaf-vein"
-        d="M30 86V8M30 30 18 20M30 44 14 34M30 58 17 50M30 30l12-10M30 44l16-10M30 58l13-8"
-      />
-    </svg>
+    // wrapped in a span: Chrome only hands HTML elements to the compositor
+    <span className={`leaf ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 60 90">
+        <path
+          className="leaf-blade"
+          d="M30 88C8 70 2 40 14 18 20 8 27 3 30 1c3 2 10 7 16 17 12 22 6 52-16 70Z"
+        />
+        <path
+          className="leaf-vein"
+          d="M30 86V8M30 30 18 20M30 44 14 34M30 58 17 50M30 30l12-10M30 44l16-10M30 58l13-8"
+        />
+      </svg>
+    </span>
   );
 }
 
 function Bloom({ className }: { className: string }) {
   return (
-    <svg
-      className={`bloom ${className}`}
-      viewBox="0 0 48 48"
-      aria-hidden="true"
-    >
-      {[0, 72, 144, 216, 288].map((r) => (
-        <ellipse
-          key={r}
-          cx="24"
-          cy="12"
-          rx="8.5"
-          ry="11.5"
-          transform={`rotate(${r} 24 24)`}
-        />
-      ))}
-      <circle className="bloom-heart" cx="24" cy="24" r="6.5" />
-    </svg>
+    <span className={`bloom ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        {[0, 72, 144, 216, 288].map((r) => (
+          <ellipse
+            key={r}
+            cx="24"
+            cy="12"
+            rx="8.5"
+            ry="11.5"
+            transform={`rotate(${r} 24 24)`}
+          />
+        ))}
+        <circle className="bloom-heart" cx="24" cy="24" r="6.5" />
+      </svg>
+    </span>
   );
 }
 
@@ -164,6 +165,12 @@ export function Portal({
   const content = (
     <>
       <span className="portal-shape">
+        {kind === "night" && (
+          // the rainbow rim turns as one spinning disc, clipped to the arch
+          <span className="rim-clip" aria-hidden="true">
+            <span className="rim-disc" />
+          </span>
+        )}
         <span className="portal-image">
           <img src={image} alt="" />
         </span>

@@ -62,26 +62,8 @@ export function useParkMotion(page: string, paused: boolean) {
                 scrub: 0.6,
               },
             });
-            gsap.to(".celestial-environment .mountain-far", {
-              y: 12,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".opening",
-                start: "top top",
-                end: "bottom top",
-                scrub: 1,
-              },
-            });
-            gsap.to(".celestial-environment .mountain-near", {
-              y: 28,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".opening",
-                start: "top top",
-                end: "bottom top",
-                scrub: 0.6,
-              },
-            });
+            // (the celestial SVG mountains are hidden in the hero: the painted
+            // mountains carry the parallax, so they are not animated here)
             // Scene 01 · Arrival: the headline lifts away, the portals settle
             // back into the landscape and the foreground planting rises.
             const arrival = {
@@ -107,28 +89,7 @@ export function useParkMotion(page: string, paused: boolean) {
               ease: "none",
               scrollTrigger: arrival,
             });
-            gsap.to(".cloud-far", {
-              x: 25,
-              duration: 14,
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-            });
-            gsap.to(".cloud-near", {
-              x: -30,
-              duration: 11,
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-            });
-            gsap.to(".celestial-stars circle:nth-child(5n)", {
-              opacity: 0.25,
-              duration: 2.8,
-              stagger: 0.15,
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-            });
+            // (the stars twinkle in CSS on their own layer: see Celestial)
           }
           if (page === "map") {
             ScrollTrigger.create({

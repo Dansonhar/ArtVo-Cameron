@@ -217,66 +217,112 @@ export function HeroFoliage({ side }: { side: "left" | "right" }) {
     const w = 34 - i * 3.2;
     return `M0 ${y}c${-w * 0.4} -6 ${-w * 0.8} -4 ${-w} 4M0 ${y}c${w * 0.4} -6 ${w * 0.8} -4 ${w} 4`;
   }).join("");
-  return (
-    <svg
-      className={`hero-foliage foliage-${side}`}
-      viewBox="0 0 520 340"
-      preserveAspectRatio="xMinYMax meet"
-      {...svgProps}
-    >
-      <g className="fol-back">
-        <ellipse cx="120" cy="330" rx="170" ry="70" className="fol-bush" />
-        <ellipse
-          cx="330"
-          cy="345"
-          rx="150"
-          ry="52"
-          className="fol-bush fol-bush-2"
-        />
-      </g>
-      <g className="sway sw-1" transform="translate(70 330) rotate(-28)">
+  const box = {
+    viewBox: "0 0 520 340",
+    preserveAspectRatio: "xMinYMax meet",
+    ...svgProps,
+  } as const;
+  // [class, base x, base y, rotation, content]: each leaf is its own layer,
+  // turned about its base by the compositor (no repaint of the planting)
+  const sways: [string, number, number, number, React.ReactNode][] = [
+    [
+      "sw-1",
+      70,
+      330,
+      -28,
+      <>
         <path d={leaf} className="fol-leaf-a" transform="scale(1.25)" />
         <path d={vein} className="fol-vein" transform="scale(1.25)" />
-      </g>
-      <g className="sway sw-2" transform="translate(150 336) rotate(-6)">
+      </>,
+    ],
+    [
+      "sw-2",
+      150,
+      336,
+      -6,
+      <>
         <path d={leaf} className="fol-leaf-b" transform="scale(1.05 1.15)" />
         <path d={vein} className="fol-vein" transform="scale(1.05 1.15)" />
-      </g>
-      <g className="sway sw-3" transform="translate(240 340) rotate(18)">
-        <path d={`M0 0V-170${fern}`} className="fol-fern" />
-      </g>
-      <g className="sway sw-4" transform="translate(20 340) rotate(-52)">
-        <path d={`M0 0V-150${fern}`} className="fol-fern" />
-      </g>
-      <g className="sway sw-2" transform="translate(300 338) rotate(30)">
+      </>,
+    ],
+    [
+      "sw-3",
+      240,
+      340,
+      18,
+      <path d={`M0 0V-170${fern}`} className="fol-fern" />,
+    ],
+    [
+      "sw-4",
+      20,
+      340,
+      -52,
+      <path d={`M0 0V-150${fern}`} className="fol-fern" />,
+    ],
+    [
+      "sw-2",
+      300,
+      338,
+      30,
+      <>
         <path d={leaf} className="fol-leaf-a" transform="scale(.8)" />
         <path d={vein} className="fol-vein" transform="scale(.8)" />
-      </g>
-      {[
-        [110, 262, 1, "fol-flower"],
-        [196, 286, 0.8, "fol-flower-2"],
-        [262, 300, 0.7, "fol-flower"],
-        [56, 296, 0.75, "fol-flower-2"],
-        [360, 312, 0.6, "fol-flower"],
-      ].map(([x, y, sc, c], i) => (
-        <g
-          key={i}
-          className={`fol-bloom ${c}`}
-          transform={`translate(${x} ${y}) scale(${sc})`}
-        >
-          {[0, 72, 144, 216, 288].map((r) => (
-            <ellipse
-              key={r}
-              cx="0"
-              cy="-13"
-              rx="9"
-              ry="12"
-              transform={`rotate(${r})`}
-            />
-          ))}
-          <circle r="7" className="fol-heart" />
+      </>,
+    ],
+  ];
+  return (
+    <span className={`hero-foliage foliage-${side}`} aria-hidden="true">
+      <svg {...box}>
+        <g className="fol-back">
+          <ellipse cx="120" cy="330" rx="170" ry="70" className="fol-bush" />
+          <ellipse
+            cx="330"
+            cy="345"
+            rx="150"
+            ry="52"
+            className="fol-bush fol-bush-2"
+          />
         </g>
+      </svg>
+      {sways.map(([c, x, y, r, content], i) => (
+        // the span turns, not the svg: Chrome composites only HTML elements
+        <span
+          key={i}
+          className={`sway ${c}`}
+          style={{ "--ox": x, "--oy": y } as React.CSSProperties}
+        >
+          <svg {...box}>
+            <g transform={`translate(${x} ${y}) rotate(${r})`}>{content}</g>
+          </svg>
+        </span>
       ))}
-    </svg>
+      <svg {...box}>
+        {[
+          [110, 262, 1, "fol-flower"],
+          [196, 286, 0.8, "fol-flower-2"],
+          [262, 300, 0.7, "fol-flower"],
+          [56, 296, 0.75, "fol-flower-2"],
+          [360, 312, 0.6, "fol-flower"],
+        ].map(([x, y, sc, c], i) => (
+          <g
+            key={i}
+            className={`fol-bloom ${c}`}
+            transform={`translate(${x} ${y}) scale(${sc})`}
+          >
+            {[0, 72, 144, 216, 288].map((r) => (
+              <ellipse
+                key={r}
+                cx="0"
+                cy="-13"
+                rx="9"
+                ry="12"
+                transform={`rotate(${r})`}
+              />
+            ))}
+            <circle r="7" className="fol-heart" />
+          </g>
+        ))}
+      </svg>
+    </span>
   );
 }

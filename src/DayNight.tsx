@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import type { MotionValue } from "motion/react";
 import {
   motion,
   useMotionValueEvent,
@@ -17,19 +18,14 @@ import {
   useTransform,
 } from "motion/react";
 import { Moon, Sun } from "lucide-react";
-import { CelestialSky, CloudBanks, HighlandLandscape, useSkyVars } from "./Sky";
-import { springSoft } from "./motion";
+import { CelestialSky, useSkyVars } from "./Sky";
 import { Divider } from "./Decor";
-import { scrollParkToY } from "./useParkMotion";
 
 const NIGHT_FROM = 0.76;
 
 type Props = {
   title: ReactNode;
-  mapLink: (night: boolean) => ReactNode;
   asset: (p: string) => string;
-  /** Called when a visitor picks daylight or moonlight. */
-  onChoose: (night: boolean) => void;
   /** The site's Pause motion control: hold each chapter's time, no parallax. */
   paused?: boolean;
 };
@@ -50,15 +46,64 @@ const LAMPS = [
   [35, 70],
 ];
 
-export function DayNightJourney({
-  title,
-  mapLink,
+/**
+ * The painted highland valley: the day and night paintings share one frame,
+ * so the night copy simply fades in over the day one as the scene's own
+ * --day-o falls (the Hobbit House photo uses the same value, so both turn
+ * together). Their skies are transparent: the scrubbed sky, sun, moon and
+ * stars show through and set behind the ridges. A twilight wash and a band
+ * of valley mist follow the scene's palette.
+ */
+function PaintedValley({
+  p,
   asset,
-  onChoose,
-  paused = false,
-}: Props) {
+  parallax,
+}: {
+  p: MotionValue<number>;
+  asset: (p: string) => string;
+  parallax: boolean;
+}) {
+  // rises a little as the page scrolls past; the frame overscans below
+  const y = useTransform(p, [0, 1], ["3%", "-4%"]);
+  return (
+    <div
+      className="dn-valley"
+      aria-hidden="true"
+      style={
+        {
+          "--valley-mask": `url(${asset("hero-mountains-day-820.webp")})`,
+        } as React.CSSProperties
+      }
+    >
+      <motion.div
+        className="dn-valley-move"
+        style={parallax ? { y } : undefined}
+      >
+        {(["day", "night"] as const).map((k) => (
+          <img
+            key={k}
+            className={`dn-valley-img dn-valley-${k}`}
+            src={asset(`hero-mountains-${k}.webp`)}
+            srcSet={`${asset(`hero-mountains-${k}-820.webp`)} 820w, ${asset(`hero-mountains-${k}.webp`)} 1493w`}
+            sizes="(max-width: 980px) 240vw, 100vw"
+            alt=""
+            decoding="async"
+          />
+        ))}
+        <span className="dn-valley-twilight" />
+        <span className="dn-valley-mist" />
+      </motion.div>
+    </div>
+  );
+}
+
+export function DayNightJourney({ title, asset, paused = false }: Props) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() || paused;
+  // touch screens keep the valley still: the scrubbed sky is effect enough
+  const [fine] = useState(
+    () => window.matchMedia("(hover: hover) and (pointer: fine)").matches,
+  );
   const [wide, setWide] = useState(
     () => window.matchMedia("(min-width: 981px)").matches,
   );
@@ -126,17 +171,6 @@ export function DayNightJourney({
   const [isNight, setIsNight] = useState(false);
   useMotionValueEvent(t, "change", (v) => setIsNight(v >= NIGHT_FROM));
 
-  /** Scrub the scene to a chapter (and let the rest of the site follow). */
-  function choose(night: boolean) {
-    onChoose(night);
-    const el = document.getElementById(night ? "moonrise" : "daylight");
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const top = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
-    if (!scrollParkToY(top, !reduce))
-      window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-  }
-
   const photo = (night: boolean, className = "") => (
     <div className={`dn-photo ${className}`}>
       <img
@@ -160,8 +194,7 @@ export function DayNightJourney({
       <Divider kind="clouds" />
       <div className="dn-pin">
         <CelestialSky />
-        <CloudBanks p={p} />
-        <HighlandLandscape p={p} parallax={!reduce} />
+        <PaintedValley p={p} asset={asset} parallax={!reduce && fine} />
         {/* Desktop: one photo that lives through the day with the sky */}
         <div className="container dn-pin-inner">
           <div className="dn-stage">
@@ -200,40 +233,6 @@ export function DayNightJourney({
       <div className="container dn-chapters">
         <div className="dn-chapter ch-intro" data-time="0.1">
           {title}
-          <div
-            className="experience-switch"
-            role="group"
-            aria-label="Jump to daylight or moonlight"
-          >
-            <button
-              className={!isNight ? "active" : ""}
-              aria-pressed={!isNight}
-              onClick={() => choose(false)}
-            >
-              <Sun size={22} />
-              <span>
-                By daylight
-                <small>Colour. Curiosity. Discovery.</small>
-              </span>
-            </button>
-            <button
-              className={isNight ? "active" : ""}
-              aria-pressed={isNight}
-              onClick={() => choose(true)}
-            >
-              <Moon size={22} />
-              <span>
-                By moonlight
-                <small>Glow. Wonder. A little romance.</small>
-              </span>
-            </button>
-            <motion.span
-              className="switch-pill"
-              aria-hidden="true"
-              animate={{ x: isNight ? "100%" : "0%" }}
-              transition={springSoft}
-            />
-          </div>
           <p className="dn-hint" aria-hidden="true">
             Keep scrolling to watch the day go by
           </p>
@@ -244,25 +243,19 @@ export function DayNightJourney({
             <Sun size={18} /> Morning to midday
           </span>
           <h3 tabIndex={-1} data-focus-target>
-            A little fresh air. A lot of imagination.
+            Explore by daylight
           </h3>
           <p>
-            Follow winding paths, get happily lost in the maze and meet the
-            giant creations that make this garden a world of its own.
+            Find the Hobbit House, colourful paths and giant garden sculptures.
           </p>
           {!wide && photo(false, "dn-photo-inline")}
-          {mapLink(false)}
         </div>
 
         <div className="dn-chapter ch-dusk" data-time="0.71">
           <span className="dn-time">
             <Sun size={18} /> Golden hour
           </span>
-          <h3>Then the hills turn gold.</h3>
-          <p>
-            As the sun slips behind the highland ridges, the garden takes a
-            breath — and the first lamps begin to wake.
-          </p>
+          <h3>Golden hour in the Highlands</h3>
         </div>
 
         <div className="dn-chapter ch-night" id="moonrise" data-time="0.94">
@@ -270,14 +263,10 @@ export function DayNightJourney({
             <Moon size={18} /> Moonrise
           </span>
           <h3 tabIndex={-1} data-focus-target>
-            When the ordinary turns extraordinary.
+            Explore by moonlight
           </h3>
-          <p>
-            Rainbow arches glow, paths shimmer and familiar shapes take on a
-            little mystery — as imagined in the lighting design concept.
-          </p>
+          <p>See the garden’s illuminated arches, paths and landmarks.</p>
           {!wide && photo(true, "dn-photo-inline")}
-          {mapLink(true)}
         </div>
       </div>
     </motion.section>

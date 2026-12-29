@@ -152,6 +152,8 @@ a {
 
 .moonlight-site {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   overflow-x: clip;
   background: var(--cream);
@@ -165,7 +167,7 @@ a {
 /* Section surfaces: day / night */
 main .page > section {
   position: relative;
-  padding: 130px 0 120px;
+  padding: 100px 0 88px;
   background: var(--sec);
   color: var(--ink);
   transition:
@@ -284,7 +286,7 @@ main .page > section {
 }
 .section-title {
   max-width: 900px;
-  margin-bottom: 56px;
+  margin-bottom: 44px;
 }
 .section-title h2,
 .section-title h1 {
@@ -1072,14 +1074,6 @@ main .page > section {
   width: 38px;
   color: #b89cff;
 }
-.opening-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 16px 24px;
-  margin-top: 90px;
-}
 
 /* ==========================================================================
    2 · Welcome scene + ArtVo Gallery
@@ -1213,17 +1207,15 @@ main .page > section {
 .gallery-feature {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: auto auto;
   gap: 0 30px;
   max-width: 1300px;
-  margin: 110px auto 0;
+  margin: 56px auto 48px;
   padding: 0 36px;
   align-items: start;
 }
 .gallery-hero {
   position: relative;
   grid-column: 1 / 9;
-  grid-row: 1 / 3;
   border-radius: 40px;
   overflow: hidden;
   box-shadow: 0 30px 60px rgba(20, 12, 60, 0.25);
@@ -1601,6 +1593,71 @@ main .page > section {
   opacity: calc(0.3 + var(--lamps, 0) * 0.7);
 }
 
+/* Painted highland valley (day and night paintings, transparent skies).
+   Wide screens: the frame spans the width and is capped so the ridges stay
+   below the copy; the trimmed part is the paintings' own empty sky. */
+.dn-valley {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(min(42.86vw, 62svh), 44svh);
+  pointer-events: none;
+}
+.dn-valley-move {
+  position: absolute;
+  inset: 0 0 -7% 0;
+}
+.dn-valley-img,
+.dn-valley-twilight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dn-valley-img {
+  display: block;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.dn-valley-night {
+  opacity: calc(1 - var(--day-o, 1));
+}
+/* golden hour warms the hills; masked to the ridges, never the sky */
+.dn-valley-twilight {
+  background: linear-gradient(180deg, var(--sky-low), var(--sky-mid));
+  mix-blend-mode: multiply;
+  opacity: calc(var(--golden, 0) * 0.6);
+  -webkit-mask: var(--valley-mask) 50% 100% / cover no-repeat;
+  mask: var(--valley-mask) 50% 100% / cover no-repeat;
+}
+.dn-valley-mist {
+  /* tiles repeat every 17% of the band, so sliding it 34% loops seamlessly
+     (transform only: the mist never repaints) */
+  position: absolute;
+  left: -10%;
+  width: 160%;
+  top: 42%;
+  height: 34%;
+  background:
+    radial-gradient(closest-side, var(--mist, #fff), transparent) 0 50% / 34%
+      100% repeat-x,
+    radial-gradient(closest-side, var(--mist, #fff), transparent) 8% 75% / 17%
+      60% repeat-x;
+  opacity: calc(var(--mist-o, 0.3) * 0.6);
+  animation: dn-mist-drift 70s linear infinite;
+}
+@keyframes dn-mist-drift {
+  to {
+    transform: translate3d(-34%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dn-valley-mist {
+    animation: none;
+  }
+}
+
 /* The Hobbit House lives through the day (desktop) */
 .dn-pin-inner {
   position: relative;
@@ -1699,6 +1756,26 @@ main .page > section {
   color: var(--ink);
   pointer-events: auto;
 }
+/* a soft pool of sky behind the copy where it crosses the painted ridges */
+.dn-chapter::before {
+  content: "";
+  position: absolute;
+  inset: 18% -14% 14% -18%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sky-mid) 70%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.day-night.is-night .dn-chapter::before {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sky-top) 80%, transparent),
+    transparent
+  );
+}
 .dn-chapter :is(h2, h3, p, .dn-time, .eyebrow) {
   text-shadow: 0 1px 16px color-mix(in srgb, var(--sky-mid) 75%, transparent);
 }
@@ -1757,7 +1834,7 @@ main .page > section {
   color: var(--eyebrow);
 }
 .dn-hint {
-  margin-top: 26px;
+  margin-top: 0;
   font-size: 15px !important;
   font-weight: 600;
 }
@@ -1873,14 +1950,22 @@ main .page > section {
   .highland {
     height: 30%;
   }
+  /* Phones: a taller frame keeps the scenery recognisable; the crop keeps
+     the centre of the valley and drops the outer slopes */
+  .dn-valley {
+    height: 54svh;
+  }
+  .dn-chapter::before {
+    display: none;
+  }
   .dn-chapter,
   .ch-intro,
   .ch-dusk,
   .ch-night {
     max-width: none;
     min-height: 0;
-    margin-bottom: 46vh;
-    margin-bottom: 46svh;
+    margin-bottom: 16vh;
+    margin-bottom: 16svh;
     width: min(100%, 600px);
     padding: 24px 22px 26px;
     border-radius: 28px;
@@ -1904,7 +1989,7 @@ main .page > section {
     --accent: var(--glow);
     --line-strong: rgba(255, 246, 230, 0.5);
     --focus: #ffd84d;
-    margin-bottom: 30svh;
+    margin-bottom: 12svh;
     background: rgba(18, 14, 60, 0.86);
   }
   .dn-chapter :is(h2, h3, p, .dn-time, .eyebrow) {
@@ -1941,7 +2026,7 @@ main .page > section {
   padding-top: 140px !important;
 }
 .attractions-section .section-title {
-  margin-bottom: 80px;
+  margin-bottom: 56px;
 }
 .features {
   display: grid;
@@ -3348,13 +3433,6 @@ main:focus {
   color: var(--muted);
   font-size: 16px;
 }
-.plan-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 48px;
-}
 
 @media (max-width: 980px) {
   .plan-grid {
@@ -3462,18 +3540,14 @@ main:focus {
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 10px;
   margin-top: 50px;
   padding-top: 22px;
   border-top: 1px solid rgba(255, 246, 230, 0.18);
   font-size: 14px;
   color: #d9d0f6;
-}
-
-/* ---------- Mobile action bar ---------- */
-.action-bar {
-  display: none;
 }
 
 /* ---------- Dialog ---------- */
@@ -3664,7 +3738,7 @@ main:focus {
 }
 @media (max-width: 980px) {
   main .page > section {
-    padding: 110px 0 100px;
+    padding: 84px 0 76px;
   }
   .portals {
     gap: 16px;
@@ -3783,43 +3857,6 @@ main:focus {
     grid-row: 4;
     margin-top: 0;
   }
-  .action-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 85;
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 10px;
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(255, 246, 230, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid var(--line);
-  }
-  [data-theme="night"] .action-bar {
-    background: rgba(16, 13, 52, 0.92);
-  }
-  .action-bar .button {
-    min-height: 50px;
-    padding: 10px 12px;
-    font-size: 16px;
-    white-space: nowrap;
-    box-shadow: none;
-  }
-  .action-bar .button-ticket {
-    box-shadow: 3px 3px 0 var(--ink-c);
-  }
-  .moonlight-site {
-    padding-bottom: 76px;
-  }
-  .site-footer {
-    padding-bottom: 60px;
-  }
-  .toast {
-    bottom: 96px;
-  }
   .detail-dialog[open] {
     grid-template-columns: 1fr;
   }
@@ -3840,7 +3877,7 @@ main:focus {
     padding-right: 20px;
   }
   main .page > section {
-    padding: 90px 0 84px;
+    padding: 68px 0 60px;
   }
   .button {
     white-space: normal;
@@ -3873,7 +3910,7 @@ main:focus {
     gap: 5px;
   }
   .section-title {
-    margin-bottom: 40px;
+    margin-bottom: 30px;
   }
   .section-title h2,
   .section-title h1 {
@@ -3935,10 +3972,6 @@ main:focus {
   .c2,
   .c3 {
     display: none;
-  }
-  .opening-actions {
-    flex-direction: column;
-    margin-top: 40px;
   }
   .landscape {
     height: 22%;
@@ -4157,42 +4190,9 @@ main:focus {
     border-radius: 26px;
   }
 }
-@media (max-width: 480px) {
-  .action-bar {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px;
-    padding-inline: 12px;
-  }
-  .action-bar .ticket {
-    --tk-fs: 15px;
-  }
-  .action-bar .ticket-main {
-    gap: 7px;
-    padding: 0 12px 0 14px;
-  }
-  .action-bar .button {
-    font-size: 15px;
-    gap: 6px;
-    padding-inline: 8px;
-  }
-  .action-bar .button-soft svg {
-    display: none;
-  }
-}
-@media (max-width: 350px) {
-  .action-bar .button-soft {
-    white-space: normal;
-    font-size: 14px;
-    line-height: 1.1;
-  }
-}
 @media (max-width: 380px) {
   .theme-toggle .toggle-track {
     display: none;
-  }
-  .action-bar .button {
-    font-size: 15px;
-    gap: 6px;
   }
 }
 

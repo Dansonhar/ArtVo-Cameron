@@ -1180,15 +1180,6 @@
   align-items: center;
   gap: 10px;
 }
-.hdr-menu-label {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 18px;
-  color: var(--ink);
-  padding: 4px 12px;
-  border-radius: 999px;
-  transition: background 0.4s;
-}
 .hdr-center {
   justify-self: center;
 }
@@ -1211,16 +1202,6 @@
   width: 168px;
   height: 44px;
   object-position: center;
-}
-.float-header .hdr-menu-label {
-  background: color-mix(in srgb, var(--cream) 86%, transparent);
-  box-shadow: 0 8px 22px rgba(20, 12, 60, 0.12);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-[data-theme="night"] .float-header .hdr-menu-label {
-  background: color-mix(in srgb, var(--navy) 82%, transparent);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
 /* The logo floats on the page with no plate behind it. A soft halo in the
    theme's paper colour keeps it legible over photos and darker scenes. */
@@ -1280,28 +1261,9 @@
     filter 0.35s ease,
     color 0.35s ease;
 }
-.float-header .motion-control {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  background: color-mix(in srgb, var(--cream) 70%, transparent);
-  color: var(--ink);
-  font-size: 14px;
-  cursor: pointer;
-}
-[data-theme="night"] .float-header .motion-control {
-  background: color-mix(in srgb, var(--navy) 70%, transparent);
-}
-.float-header.menu-open .hdr-menu-label,
 .float-header.menu-open .brand {
   background: none;
   box-shadow: none;
-  color: var(--cream);
-}
-.float-header.menu-open .hdr-menu-label {
   color: var(--cream);
 }
 .float-header.menu-open .brand img {
@@ -1324,11 +1286,21 @@ main .page > section:first-child {
   }
 }
 @media (max-width: 900px) {
-  .hdr-menu-label {
-    display: none;
+  .site-header.float-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .float-header .nav-ticket {
+    /* docked at the bottom centre instead (.ticket-dock) */
     display: none;
+    --tk-h: 44px;
+    --tk-fs: 14px;
+  }
+  .float-header .nav-ticket .ticket-main {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .float-header .nav-ticket .ticket-stub {
+    width: 23px;
   }
 }
 @media (max-width: 700px) {
@@ -1341,11 +1313,11 @@ main .page > section:first-child {
     height: 50px;
   }
   .float-header .brand {
-    padding: 4px 10px 3px;
+    padding: 4px 3px 3px;
   }
   .float-header .brand img {
-    width: 118px;
-    height: 34px;
+    width: clamp(60px, 21vw, 118px);
+    height: auto;
   }
   .float-header .brand small {
     display: none;
@@ -1368,258 +1340,201 @@ main .page > section:first-child {
 .site-menu {
   position: fixed;
   inset: 0;
-  z-index: 88; /* above the mobile action bar, below the header */
-  display: grid;
-  grid-template-rows: 1fr auto;
-  padding: 104px clamp(20px, 5vw, 80px) 28px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--menu-tint, #1c1752);
-  color: var(--cream);
-  transition: background-color 0.6s var(--ease-in-out);
+  z-index: 88; /* below the header controls */
+  --menu-surface: #143b31;
+  --menu-light: #205345;
   --focus: #ffd84d;
+  background:
+    radial-gradient(ellipse at 48% 5%, var(--menu-light), transparent 72%),
+    var(--menu-surface);
+  color: var(--cream);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(118px, 22svh, 240px) clamp(24px, 7vw, 110px) 40px;
 }
-.menu-sky {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
+
+[data-theme="night"] .site-menu {
+  --menu-surface: #18143d;
+  --menu-light: #352453;
 }
-.menu-sky::before {
+
+.site-menu::before {
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
-    radial-gradient(
-      60% 50% at 85% 10%,
-      rgba(255, 211, 107, 0.22),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 60% at 0% 100%,
-      rgba(255, 134, 195, 0.18),
-      transparent 70%
-    );
+    radial-gradient(circle, #fff6e6 0.5px, transparent 0.8px) 0 0 / 5px 7px,
+    radial-gradient(circle, #07061a 0.6px, transparent 0.9px) 1px 2px / 7px 5px;
+  opacity: 0.12;
 }
-.menu-path {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.menu-path path {
-  fill: none;
-  stroke: rgba(255, 211, 107, 0.55);
-  stroke-width: 2;
-  stroke-dasharray: 2 10;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.menu-star {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  background: var(--glow);
-  clip-path: polygon(
-    50% 0,
-    61% 39%,
-    100% 50%,
-    61% 61%,
-    50% 100%,
-    39% 61%,
-    0 50%,
-    39% 39%
-  );
-  animation: twinkle-star 3.2s ease-in-out infinite;
-}
-.menu-cloud {
-  position: absolute;
-  opacity: 0.16;
-  width: min(46vw, 620px);
-}
-.mc-1 {
-  right: -8%;
-  bottom: 4%;
-  animation: cloud-drift 18s ease-in-out infinite alternate;
-}
-.mc-2 {
-  left: -10%;
-  top: 8%;
-  width: min(34vw, 440px);
-  animation: cloud-drift 22s ease-in-out infinite alternate-reverse;
-}
-.menu-layout {
+
+.menu-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 4vw, 70px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(26px, 4vw, 72px);
+  max-width: 1350px;
+  margin-inline: auto;
 }
+
+.menu-group {
+  container-type: inline-size;
+}
+
+.menu-sign {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  width: fit-content;
+  min-height: 98px;
+  margin: 0 auto 22px;
+  padding: 14px clamp(12px, 7cqi, 23px);
+  color: #24164a;
+  font: 700 clamp(20px, 13cqi, 45px) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.menu-sign svg {
+  width: 0.78em;
+  height: 0.78em;
+  flex: none;
+}
+
+.menu-sign-shape {
+  position: absolute;
+  z-index: -1;
+  inset: 8px 0;
+  border-radius: 45% 35% 34% 25% / 52% 32% 44% 41%;
+  background: #dbf5bf;
+  box-shadow: inset 0 -4px 0 #24164a26;
+  transform: rotate(-5deg);
+}
+
+.menu-group-garden .menu-sign-shape {
+  background: #ddccff;
+  transform: rotate(3deg);
+  border-radius: 42% 42% 18px 18px / 59% 58% 21px 20px;
+}
+
+.menu-group-visit .menu-sign {
+  padding-inline: 30px;
+}
+
+.menu-group-visit .menu-sign-shape {
+  background: #ffd36b;
+  transform: rotate(-4deg);
+  border-radius: 14px;
+  mask:
+    radial-gradient(9px at left center, transparent 94%, #000),
+    radial-gradient(9px at right center, transparent 94%, #000);
+  mask-composite: intersect;
+}
+
+.menu-group-more .menu-sign-shape {
+  background: #ffb5d8;
+  transform: rotate(5deg);
+  border-radius: 20% 36% 44% 31% / 37% 52% 35% 56%;
+}
+
 .menu-links {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
 .menu-links a {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  padding: 2px 0;
+  gap: 0.6em;
+  min-height: 44px;
+  padding: 9px 5px;
   color: inherit;
   text-decoration: none;
-  outline-offset: 4px;
-}
-.menu-num {
-  width: 2.2em;
-  flex-shrink: 0;
-  font: 700 14px / 1 var(--body);
-  letter-spacing: 0.1em;
-  color: var(--glow);
-  opacity: 0.75;
+  border-radius: 8px;
+  font: 700 clamp(17px, 1.6vw, 25px) / 1.25 var(--display);
   transition:
-    opacity 0.3s,
-    transform 0.35s var(--spring);
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
-.menu-mask {
-  display: block;
-  overflow: hidden;
-  padding: 0.04em 0.1em 0.1em 0;
-}
-.menu-word {
-  display: inline-block;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(34px, 4.6vw, 68px);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  transition:
-    color 0.3s,
-    transform 0.45s var(--spring);
-  transform-origin: 0 80%;
-}
-.menu-links a.is-hover .menu-word {
+
+.menu-spark {
+  flex: none;
+  font-size: 0.74em;
   color: var(--glow);
-  transform: translateX(12px) rotate(-1.5deg);
+  transition: transform 0.3s var(--spring);
 }
-.menu-links a.is-hover .menu-num {
-  opacity: 1;
-  transform: translateX(6px) rotate(-12deg);
-}
-.menu-links a[aria-current="page"] .menu-word {
-  text-decoration: underline wavy rgba(255, 211, 107, 0.7);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 10px;
-}
+
+.menu-links a:hover,
 .menu-links a:focus-visible {
-  outline: 3px solid var(--focus);
-  border-radius: 10px;
+  background: #fff6e60f;
+  color: var(--glow);
 }
-.menu-preview {
-  position: relative;
-  aspect-ratio: 1;
-  max-width: 520px;
-  width: 100%;
-  justify-self: center;
+
+.menu-links a:hover .menu-spark,
+.menu-links a:focus-visible .menu-spark {
+  transform: rotate(25deg) scale(1.2);
 }
-.menu-frame {
-  position: absolute;
-  inset: 4% 8% 10% 4%;
-  margin: 0;
-  padding: 12px 12px 46px;
-  background: var(--paper);
-  border-radius: 6px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+
+.menu-links a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
-.menu-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 3px;
-  background: #efe6ff;
+
+.menu-links a[aria-current="page"] {
+  color: var(--glow);
 }
-.menu-frame figcaption {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 8px;
-  font-family: var(--hand);
-  font-size: 24px;
-  line-height: 1.2;
-  color: var(--ink-c);
-  text-align: center;
-}
-.menu-astrobani {
-  position: absolute;
-  right: -4%;
-  bottom: -6%;
-  width: 38%;
-  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.35));
-}
-.menu-footer {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 28px;
-  padding-top: 22px;
-  margin-top: 26px;
-  border-top: 1px solid rgba(255, 246, 230, 0.2);
-  font-size: 16px;
-  color: #efe8ff;
-}
-.menu-footer a,
-.menu-footer button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-@keyframes twinkle-star {
-  50% {
-    opacity: 0.25;
-    transform: scale(0.6) rotate(45deg);
-  }
-}
-@keyframes cloud-drift {
-  to {
-    transform: translateX(-6%);
-  }
-}
-@media (max-width: 860px) {
-  .menu-layout {
-    grid-template-columns: 1fr;
-    align-content: start;
-  }
-  .menu-preview {
-    position: fixed;
-    right: -6vw;
-    bottom: 80px;
-    width: 46vw;
-    max-width: 240px;
-    opacity: 0.95;
-    pointer-events: none;
-  }
-  .menu-frame {
+
+@media (min-width: 1181px) {
+  .menu-business {
     display: none;
   }
-  .menu-astrobani {
-    position: static;
-    width: 100%;
+}
+
+@media (max-width: 950px) {
+  .site-menu {
+    padding-top: clamp(110px, 17svh, 156px);
   }
-  .menu-word {
-    font-size: clamp(30px, 8.4vw, 46px);
+
+  .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 600px;
+    row-gap: 30px;
   }
 }
-@media (max-height: 640px) and (min-width: 861px) {
-  .menu-word {
-    font-size: 40px;
+
+@media (max-width: 520px) {
+  .site-menu {
+    padding: 102px 18px 28px;
+  }
+
+  .menu-grid {
+    column-gap: 16px;
+  }
+
+  .menu-sign {
+    min-height: 63px;
+    margin-bottom: 9px;
+    padding: 8px 11px;
+    font-size: clamp(17px, 12.8cqi, 27px);
+  }
+
+  .menu-group-visit .menu-sign {
+    padding-inline: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-spark {
+    transition: none;
+  }
+
+  .menu-links a:hover .menu-spark,
+  .menu-links a:focus-visible .menu-spark {
+    transform: none;
   }
 }
 
@@ -1992,8 +1907,20 @@ main .page > section:first-child {
 }
 
 /* 02 · Garden by Day: an organic, leaf-cut window */
-.portal-day .portal-shape {
-  filter: drop-shadow(0 26px 40px rgba(20, 60, 20, 0.3));
+.portal-day .portal-shape::before {
+  /* soft shadow under the leaf window (a drop-shadow filter here would be
+     recomputed every frame while the leaves and sun animate inside) */
+  content: "";
+  position: absolute;
+  inset: 14% -6% -9% -6%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgba(20, 60, 20, 0.34),
+    rgba(20, 60, 20, 0.12) 60%,
+    transparent
+  );
+  pointer-events: none;
 }
 .portal-day .portal-image {
   aspect-ratio: 4 / 4.7;
@@ -2008,23 +1935,31 @@ main .page > section:first-child {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(
-    40% 55% at var(--sweep-x, 20%) 20%,
-    rgba(255, 236, 160, 0.55),
-    transparent 70%
-  );
-  mix-blend-mode: screen;
+  overflow: hidden;
   -webkit-mask: inherit;
+}
+.sun-sweep::before {
+  /* the warm light glides across on the compositor: no repaints */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -35%;
+  width: 80%;
+  height: 110%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 240, 175, 0.5),
+    rgba(255, 236, 160, 0.18) 55%,
+    transparent
+  );
   animation: sun-travel 9s ease-in-out infinite alternate;
 }
-@property --sweep-x {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 20%;
-}
 @keyframes sun-travel {
+  from {
+    transform: translate3d(-20%, 0, 0);
+  }
   to {
-    --sweep-x: 85%;
+    transform: translate3d(65%, 0, 0);
   }
 }
 .leaf {
@@ -2173,16 +2108,38 @@ main .page > section:first-child {
   box-shadow:
     0 0 30px rgba(165, 139, 255, 0.45),
     0 28px 60px rgba(16, 10, 60, 0.45);
-  animation: rim-turn 8s linear infinite;
 }
-@property --rim {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
+.rim-clip {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rim-disc {
+  /* turned by the compositor: no repaint of the arch */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 160%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    #ff86c3,
+    #ffcc33,
+    #8be0a4,
+    #7fc8ff,
+    #a58bff,
+    #ff86c3
+  );
+  animation: rim-turn 8s linear infinite;
+  pointer-events: none;
 }
 @keyframes rim-turn {
   to {
-    --rim: 360deg;
+    rotate: 360deg;
   }
 }
 .portal-night .portal-image {
@@ -2194,21 +2151,22 @@ main .page > section:first-child {
   content: "";
   position: absolute;
   inset: 0;
+  right: auto;
+  width: 260%;
   background: linear-gradient(
     115deg,
     transparent 35%,
     rgba(200, 190, 255, 0.22) 50%,
     transparent 65%
   );
-  background-size: 260% 100%;
   animation: moon-glint 7s ease-in-out infinite;
 }
 @keyframes moon-glint {
   from {
-    background-position: 120% 0;
+    transform: translate3d(-73.8%, 0, 0);
   }
   to {
-    background-position: -120% 0;
+    transform: translate3d(73.8%, 0, 0);
   }
 }
 .portal-night .portal-chip {
@@ -2327,13 +2285,7 @@ main .page > section:first-child {
   top: 4px;
 }
 
-/* ---------- Actions and foreground ---------- */
-.opening .opening-actions {
-  position: relative;
-  z-index: 6;
-  gap: 18px 34px;
-  margin-top: 72px;
-}
+/* ---------- Foreground ---------- */
 .hero-foreground {
   position: absolute;
   left: 0;
@@ -2342,13 +2294,24 @@ main .page > section:first-child {
   z-index: 5;
   height: clamp(180px, 22vw, 340px);
   pointer-events: none;
+  container-type: size;
 }
 .hero-foliage {
+  /* sized like the painting it holds (520 × 340), capped at 48vw */
   position: absolute;
   bottom: 0;
   height: 100%;
-  width: auto;
-  max-width: 48vw;
+  width: min(48vw, 152.94cqh);
+  container-type: size;
+}
+.hero-foliage > svg,
+.hero-foliage > .sway,
+.hero-foliage .sway > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .foliage-left {
   left: -2%;
@@ -2391,8 +2354,11 @@ main .page > section:first-child {
   fill: var(--gold);
 }
 .sway {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  /* turn about the leaf's base: viewBox point (--ox, --oy) inside a
+     xMinYMax "meet" box, scale = min(width / 520, height / 340) */
+  --fs: min(100cqw, 152.94cqh);
+  transform-origin: calc(var(--fs) * var(--ox) / 520)
+    calc(100% - var(--fs) * (340 - var(--oy)) / 520);
   animation: fol-sway 6s ease-in-out infinite alternate;
 }
 .sw-2 {
@@ -2432,7 +2398,8 @@ main .page > section:first-child {
 }
 [data-theme="night"] .fol-heart {
   fill: #ffe39a;
-  filter: drop-shadow(0 0 6px #ffd36b);
+  stroke: rgba(255, 211, 107, 0.35);
+  stroke-width: 7px;
 }
 /* the near hills meet the next scene */
 .opening .landscape {
@@ -2487,10 +2454,6 @@ main .page > section:first-child {
     left: calc(20px + min(74vw, 340px) * 0.62);
     width: 100px;
   }
-  .opening .opening-actions {
-    flex-direction: column;
-    margin-top: 28px;
-  }
   .hero-foreground {
     height: 150px;
   }
@@ -2507,7 +2470,9 @@ main .page > section:first-child {
 }
 .passage {
   position: relative;
-  height: 230svh;
+  /* 130svh of cloud reveal + 150svh of welcome → map handover
+     (REVEAL_SHARE in CloudPassage.tsx) */
+  height: 380svh;
   margin-top: -2px;
 }
 .passage-anchor {
@@ -2642,6 +2607,29 @@ main .page > section:first-child {
   z-index: 1;
   width: 100%;
 }
+/* the garden map, rising into the pinned scene after the welcome */
+.passage-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  /* labels stand above their pins: leave room under the header */
+  padding: 150px 20px 30px;
+  pointer-events: none;
+}
+.passage-scene .scene {
+  width: min(1060px, 100%, calc((100svh - 190px) * 1.413));
+  margin: 0;
+  padding: 0;
+}
+.passage-scene .scene-labels {
+  inset: 0;
+}
+/* still version: the map simply follows the welcome copy */
+.passage.is-still .passage-content .scene {
+  margin-top: 48px;
+}
 .passage .welcome-copy h2 {
   margin-top: 14px;
   font-size: clamp(44px, 6vw, 96px);
@@ -2701,8 +2689,17 @@ main .page > section:first-child {
 }
 @media (max-width: 700px) {
   .passage {
-    height: 190svh;
+    /* 90svh of cloud reveal + 130svh of handover */
+    height: 320svh;
     --cloud-k: 2.5;
+  }
+  .passage-scene {
+    padding: 80px 4px 200px;
+  }
+  .passage-scene .scene {
+    width: 100%;
+    margin: 0;
+    padding: 0;
   }
   .passage-anchor {
     top: calc(70svh + 110px);
@@ -3072,16 +3069,14 @@ main .page > section:first-child {
   .memory-list {
     display: flex;
     gap: 22px;
-    margin: 0 0 0;
-    padding: 56px 24px 40px;
+    margin: 0;
+    padding: 42px 18px 24px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    background: linear-gradient(#e7a90e, #e7a90e) 0 38px / 100% 2px no-repeat
+    scrollbar-width: thin;
+    touch-action: pan-x pan-y;
+    background: linear-gradient(#e7a90e, #e7a90e) 0 35px / 100% 2px no-repeat
       local;
-  }
-  .memory-list::-webkit-scrollbar {
-    display: none;
   }
   .memory {
     position: relative;
@@ -3109,7 +3104,7 @@ main .page > section:first-child {
    Scene 05 · Landmarks
    ========================================================================== */
 .highlights {
-  padding-bottom: 110px !important;
+  padding-bottom: 88px !important;
 }
 .lm-intro {
   display: flex;
@@ -3947,18 +3942,121 @@ main .page > section:first-child {
 }
 
 /* ==========================================================================
-   Scene 08 · The final goodbye
+   Compact site footer
    ========================================================================== */
 .site-footer {
-  padding-top: 0 !important;
+  flex-grow: 1;
+  padding: clamp(34px, 5vw, 62px) 0 24px !important;
   background: #0f0c2e !important;
 }
-.footer-scene {
+.site-footer .footer-compact {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 26px;
+}
+.footer-compact nav,
+.footer-compact address {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.footer-compact address {
+  font-style: normal;
+  justify-self: end;
+}
+.site-footer .footer-bottom {
+  margin-top: 28px;
+}
+main .page > .home-visit {
+  padding-block: clamp(55px, 6vw, 88px) clamp(36px, 5vw, 66px);
+}
+
+.home-visit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  max-width: 1170px;
+}
+
+.home-visit .section-title {
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.home-visit .section-title h2 {
+  font-size: clamp(42px, 5vw, 76px);
+}
+
+.home-visit-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 20px;
+  color: var(--muted);
+}
+
+.home-visit-location svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.home-visit-photo {
   position: relative;
-  min-height: clamp(560px, 62vw, 820px);
+  overflow: hidden;
+  margin: 0;
+  padding: 6px;
+  border-radius: clamp(17px, 2.5vw, 28px);
+  background: var(--cream);
+  box-shadow: 0 14px 32px #24164a24;
+}
+
+.home-visit-photo .dn-image {
+  aspect-ratio: 16 / 8.75;
+  border-radius: inherit;
+}
+
+.home-visit-photo .chip {
+  /* the base chip is pinned to the top; release it so it does not stretch
+     from top to bottom into a large blurred disc */
+  top: auto;
+  bottom: 14px;
+  left: 14px;
+}
+
+@media (max-width: 620px) {
+  .home-visit-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .home-visit-photo .dn-image {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-footer .footer-compact {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .footer-compact nav {
+    flex-flow: row wrap;
+    gap: 8px 18px;
+  }
+  .footer-compact address {
+    justify-self: start;
+  }
+}
+.footer-scene {
+  /* Astrobani's size; the headline keeps clear of the top of the bunny */
+  --fs-astro-w: clamp(110px, 12vw, 190px);
+  position: relative;
+  min-height: clamp(480px, 52vw, 700px);
   display: grid;
   place-items: center;
-  padding: 120px 24px 220px;
+  padding: 96px 24px calc(60px + var(--fs-astro-w) * 1.5 + 24px);
   overflow: hidden;
   text-align: center;
   background: linear-gradient(
@@ -4088,7 +4186,7 @@ main .page > section:first-child {
   left: clamp(10px, 8vw, 140px);
   bottom: 60px;
   z-index: 3;
-  width: clamp(110px, 12vw, 190px);
+  width: var(--fs-astro-w);
   height: auto;
   transform-origin: 50% 100%;
   filter: drop-shadow(0 0 22px rgba(255, 220, 140, 0.35));
@@ -4198,10 +4296,41 @@ main .page > section:first-child {
     height: 60px;
   }
 }
+/* ---------- Docked tickets (phones and tablets) ---------- */
+.ticket-dock {
+  display: none;
+}
+@media (max-width: 900px) {
+  .ticket-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 80; /* below the menu (88), above the page */
+    display: block;
+    translate: -50% 0;
+    filter: drop-shadow(0 10px 18px rgba(16, 10, 60, 0.35));
+    transition:
+      opacity 0.25s ease,
+      translate 0.3s var(--ease-out, ease);
+  }
+  .ticket-dock.is-hidden {
+    opacity: 0;
+    translate: -50% 24px;
+    pointer-events: none;
+  }
+  .ticket-dock .dock-ticket {
+    --tk-h: 54px;
+    --tk-fs: 17px;
+  }
+  /* the last of each page clears the docked ticket */
+  .site-footer .footer-bottom {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
 @media (max-width: 980px) {
-  /* sit above the fixed ticket / business bar */
+  /* Astrobani sits beside the docked ticket, clear of it */
   .guide {
-    bottom: 92px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -4351,11 +4480,20 @@ main .page > section:first-child {
 }
 
 /* ---------- Map page upgrades ---------- */
-.map-canvas.is-pinching {
+.map-canvas.is-gesturing {
   transition: none;
 }
-.map-art {
-  touch-action: pan-x pan-y;
+.map-viewport {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.map-viewport.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+.map-viewport.is-zoomed:active {
+  cursor: grabbing;
 }
 .map-route-path {
   position: absolute;
@@ -4406,9 +4544,6 @@ main .page > section:first-child {
   gap: 12px 18px;
   margin-top: 6px;
 }
-.sheet-handle {
-  display: none;
-}
 @media (max-width: 700px) {
   .map-tools {
     top: 10px;
@@ -4435,20 +4570,10 @@ main .page > section:first-child {
 @media (max-width: 980px) {
   .map-sidebar {
     position: relative;
-    z-index: 2;
-    margin-top: -34px;
     padding: 14px 14px 18px;
     border-radius: 30px 30px 24px 24px;
     background: var(--sec, var(--cream));
     box-shadow: 0 -14px 30px rgba(36, 22, 74, 0.18);
-  }
-  .sheet-handle {
-    display: block;
-    justify-self: center;
-    width: 46px;
-    height: 5px;
-    border-radius: 5px;
-    background: var(--line-strong);
   }
 }
 
@@ -5045,4 +5170,548 @@ main .page > section:first-child {
     #000 calc(var(--h) * 0.3)
   );
   transition: background-color var(--theme-dur) var(--ease-in-out);
+}
+
+/* Scenes hold their looping decoration while off screen (set in App) */
+.is-offscreen *,
+.is-offscreen *::before,
+.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
+/* Hero twinkle layers: shown with the night stars, faded as whole layers */
+.celestial-twinkle,
+.celestial-twinkle svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.celestial-twinkle {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.celestial-environment[data-phase="night"] .celestial-twinkle {
+  opacity: 0.9;
+  animation: star-twinkle 2.8s ease-in-out infinite alternate;
+}
+.celestial-environment[data-phase="night"] .tw-1 {
+  animation-delay: -1.4s;
+}
+@keyframes star-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celestial-twinkle {
+    animation: none !important;
+  }
+}
+
+/* Discover · highland scenery behind the gallery and attraction directory */
+main .page > .discover-landscape {
+  isolation: isolate;
+  overflow: clip;
+  --discover-light: #76c392;
+  background-image:
+    radial-gradient(
+      ellipse at 92% 46%,
+      color-mix(in srgb, var(--discover-light) 17%, transparent),
+      transparent 43%
+    ),
+    linear-gradient(160deg, #102b24 0, transparent 66rem, #112e26 100%);
+}
+
+[data-theme="night"] main .page > .discover-landscape {
+  --discover-light: #a388ff;
+  background-image:
+    radial-gradient(
+      ellipse at 92% 46%,
+      color-mix(in srgb, var(--discover-light) 18%, transparent),
+      transparent 43%
+    ),
+    linear-gradient(160deg, #100d2b 0, transparent 66rem, #100d2b 100%);
+}
+
+.discover-landscape {
+  --discover-highlight: #ffe29b;
+}
+
+.discover-landscape[data-discover-category="Family favourites"] {
+  --discover-highlight: #ffaece;
+}
+
+.discover-landscape[data-discover-category="After dark"] {
+  --discover-highlight: #bfb0ff;
+}
+
+.discover-landscape[data-discover-category="Art & wonder"] {
+  --discover-highlight: #a6edec;
+}
+
+.discover-scenery {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(84%, 1600px);
+  height: clamp(520px, 52vw, 890px);
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 44%),
+    linear-gradient(to bottom, transparent, #000 17%, #000 60%, transparent);
+  mask-composite: intersect;
+}
+
+.discover-ridges {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--theme-dur) ease;
+}
+
+.discover-ridges img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 70%;
+}
+
+.discover-ridges-day {
+  opacity: 0.8;
+}
+
+.discover-ridges-night,
+[data-theme="night"] .discover-ridges-day {
+  opacity: 0;
+}
+
+[data-theme="night"] .discover-ridges-night {
+  opacity: 0.85;
+}
+
+.discover-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 335px at var(--discover-x, 80%) var(--discover-y, 310px),
+    color-mix(in srgb, var(--discover-highlight) 13%, transparent),
+    transparent
+  );
+}
+
+.discover-content {
+  position: relative;
+}
+
+.discover-landscape .collection {
+  position: relative;
+  isolation: isolate;
+}
+
+.discover-landscape .collection::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -22px calc(-1 * clamp(16px, 4vw, 70px)) -52px;
+  background:
+    radial-gradient(
+      circle at 85% 5%,
+      color-mix(in srgb, var(--discover-highlight) 13%, transparent),
+      transparent 38%
+    ),
+    radial-gradient(circle at center, #fff6e621 1px, transparent 1.5px) 0 0 /
+      25px 25px;
+  mask-image: radial-gradient(ellipse at 52% 45%, #000 28%, transparent 78%);
+}
+
+.discover-landscape .collection-head {
+  border-top: 1px solid
+    color-mix(in srgb, var(--discover-highlight) 45%, transparent);
+  padding-top: 24px;
+  transition: border-color 0.35s ease;
+}
+
+@media (max-width: 700px) {
+  .discover-scenery {
+    width: 100%;
+    height: 600px;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 5%,
+      #000 38%,
+      transparent 94%
+    );
+  }
+
+  .discover-ridges-day,
+  [data-theme="night"] .discover-ridges-night {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover-ridges,
+  .discover-landscape .collection-head {
+    transition: none;
+  }
+}
+
+/* portal leaves and blooms are spans holding their drawing */
+.leaf > svg,
+.bloom > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Discover postcards hang from a curved thread across each grid row. */
+.discover-landscape .attractions-grid {
+  --postcard-gap: clamp(16px, 2vw, 28px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px var(--postcard-gap);
+  padding-block-start: 12px;
+}
+
+.discover-landscape .hanging-attraction {
+  --postcard-angle: -2.4deg;
+  --postcard-drop: 23px;
+  margin-top: var(--postcard-drop);
+}
+
+.discover-landscape .hanging-attraction:nth-child(even) {
+  --postcard-angle: 2.4deg;
+}
+
+.discover-landscape .hanging-attraction:nth-child(4n + 2),
+.discover-landscape .hanging-attraction:nth-child(4n + 3) {
+  --postcard-drop: 37px;
+}
+
+.postcard-thread {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--postcard-drop));
+  inset-inline-start: -8px;
+  width: calc(400% + 3 * var(--postcard-gap) + 16px);
+  height: 48px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #120b39a0);
+}
+
+.postcard-thread path {
+  fill: none;
+  stroke: #cc9d52;
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.postcard-thread path + path {
+  stroke: #ffe2a5;
+  stroke-width: 2;
+  stroke-dasharray: 1 4;
+}
+
+[data-theme="night"] .postcard-thread {
+  filter: drop-shadow(0 0 5px #e9b8796b);
+}
+
+.hanging-attraction:nth-child(4n + 3) .postcard-thread {
+  display: none;
+}
+
+.attraction-postcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(7px, 0.85vw, 12px);
+  border-radius: 4px;
+  background: #fff6e6;
+  box-shadow: 0 8px 17px #0b132450;
+  rotate: var(--postcard-angle);
+  transform-origin: 50% 0;
+  transition:
+    rotate 0.45s var(--spring),
+    box-shadow 0.45s ease;
+}
+
+.hanging-attraction:focus-within {
+  z-index: 2;
+}
+
+.attraction-postcard:focus-within {
+  rotate: 0deg;
+  box-shadow: 0 14px 26px #0b13247a;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hanging-attraction:hover {
+    z-index: 2;
+  }
+
+  .attraction-postcard:hover {
+    rotate: 0deg;
+    box-shadow: 0 14px 26px #0b13247a;
+  }
+}
+
+.postcard-peg {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -21px;
+  inset-inline-start: 50%;
+  width: 15px;
+  height: 36px;
+  translate: -50% 0;
+  border-radius: 3px;
+  border: 1px solid #96602e;
+  background: linear-gradient(
+    90deg,
+    #a66c37 0 19%,
+    #eac080 22% 75%,
+    #b77c46 78%
+  );
+  box-shadow: 2px 3px 4px #2b1b2552;
+  pointer-events: none;
+}
+
+.postcard-peg::after {
+  content: "";
+  position: absolute;
+  inset: 10px 2px auto 1px;
+  height: 10px;
+  border: 2px solid #67617b;
+  border-block-start: 0;
+  border-radius: 0 0 4px 4px;
+}
+
+.hanging-attraction .attraction-image-button {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+
+.hanging-attraction .attraction-image-button:hover {
+  transform: none;
+}
+
+.hanging-attraction .map-number {
+  inset-inline: 8px auto;
+  translate: none;
+}
+
+.hanging-attraction .attraction-postcard .save-attraction {
+  right: clamp(8px, 1vw, 14px);
+  top: clamp(8px, 1vw, 14px);
+  z-index: 1;
+}
+
+.attraction-postcard .attraction-copy {
+  padding: 14px 2px 5px;
+  text-align: center;
+  margin-block: auto;
+}
+
+.attraction-postcard .attraction-copy h4 button {
+  color: var(--ink-c);
+  font-size: clamp(17px, 2vw, 25px);
+  justify-content: center;
+  text-align: center;
+}
+
+.attraction-postcard h4 svg {
+  flex-shrink: 0;
+  width: 0.75em;
+  height: 0.75em;
+}
+
+.hanging-attraction .attraction-notes {
+  padding-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .discover-landscape .attractions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .discover-landscape .hanging-attraction:nth-child(n) {
+    --postcard-drop: 31px;
+  }
+
+  .hanging-attraction:nth-child(n) .postcard-thread {
+    display: block;
+    width: calc(200% + var(--postcard-gap) + 16px);
+  }
+}
+
+@media (max-width: 700px) {
+  .discover-landscape .attractions-grid {
+    row-gap: 16px;
+  }
+
+  .hanging-attraction .attraction-notes {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attraction-postcard {
+    transition: none;
+  }
+
+  .attraction-postcard:is(:hover, :focus-within) {
+    rotate: var(--postcard-angle);
+  }
+}
+
+/* Keep touch controls within reach and preserve the page's native scroll. */
+@media (max-width: 700px) {
+  .discover-landscape .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .discover-landscape .filters button {
+    padding-inline: 7px;
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  .map-art:not(:fullscreen) .map-tools {
+    position: static;
+    display: flex;
+    justify-content: center;
+    padding: 8px 4px;
+  }
+
+  .map-tools .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .map-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: none;
+    overflow: visible;
+  }
+
+  .map-list button {
+    min-height: 44px;
+    padding-inline: 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-dialog,
+  .memory-viewer {
+    max-height: calc(100dvh - 24px);
+    overscroll-behavior: contain;
+  }
+
+  .dialog-close,
+  .viewer-close {
+    position: sticky;
+    grid-column: 1 / -1;
+    justify-self: end;
+    align-self: start;
+    top: 8px;
+    margin: 8px 8px -52px 0;
+    width: 44px;
+    height: 44px;
+    background: var(--paper);
+    color: var(--ink-c);
+  }
+
+  .business-form-wrap :is(input, select, textarea),
+  .detail-dialog :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .sky-switch {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Floating WhatsApp (right side, above Astrobani) ---------- */
+.whatsapp-float {
+  --wa: 56px;
+  position: fixed;
+  right: calc(clamp(14px, 2vw, 28px) + (74px - var(--wa)) / 2);
+  bottom: calc(clamp(14px, 2.4vw, 30px) + 74px + 16px);
+  z-index: 66; /* under Astrobani's speech bubble (70) and the menu (88) */
+  display: grid;
+  place-items: center;
+  width: var(--wa);
+  height: var(--wa);
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow:
+    0 8px 20px rgba(16, 10, 60, 0.28),
+    0 0 0 3px rgba(255, 255, 255, 0.9);
+  transition:
+    transform 0.25s var(--ease-out, ease),
+    opacity 0.25s ease,
+    bottom 0.5s var(--ease-out, ease),
+    right 0.5s var(--ease-out, ease);
+}
+.whatsapp-float svg {
+  width: 58%;
+  height: 58%;
+  fill: currentColor;
+}
+.whatsapp-float:hover {
+  transform: scale(1.08);
+}
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--focus, #ffd84d);
+  outline-offset: 4px;
+}
+.whatsapp-float.is-hidden {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+@media (max-width: 980px) {
+  .whatsapp-float {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + 74px + 14px);
+  }
+}
+@media (max-width: 700px) {
+  .whatsapp-float {
+    --wa: 50px;
+    right: calc(12px + (60px - var(--wa)) / 2);
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + 60px + 12px);
+  }
+}
+/* when Astrobani is away, WhatsApp settles into the corner */
+body:has(.guide.is-away) .whatsapp-float,
+body:not(:has(.guide)) .whatsapp-float {
+  right: clamp(14px, 2vw, 28px);
+  bottom: clamp(14px, 2.4vw, 30px);
+}
+@media (max-width: 980px) {
+  body:has(.guide.is-away) .whatsapp-float,
+  body:not(:has(.guide)) .whatsapp-float {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 700px) {
+  body:has(.guide.is-away) .whatsapp-float,
+  body:not(:has(.guide)) .whatsapp-float {
+    right: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float {
+    transition: none !important;
+  }
 }

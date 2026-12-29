@@ -2,18 +2,30 @@
  * Scene 02 · Entering the garden. A short sticky passage through rendered
  * cumulus: clouds roll in from both edges (near ones faster), close over
  * the screen while the sky changes colour behind them, then part to reveal
- * the welcome. Fully scroll-driven, so it reverses; with reduced or paused
- * motion it is a calm, static scene with the content already visible.
+ * the welcome. The welcome then fades and lifts away and the illustrated
+ * garden map rises into its place, its labels lighting up in turn, all in
+ * the same pinned scene. Fully scroll-driven, so it reverses; with reduced
+ * or paused motion it is a calm, static scene with everything visible.
  */
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   motion,
+  useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
 import type { MotionValue } from "motion/react";
+
+/** What the garden map should show while it is part of the pinned scene. */
+export type SceneState = { shown: boolean; spot: number };
+
+/* Share of the passage's scroll spent on the cloud reveal; the rest belongs
+   to the welcome → map handover. Keep in step with .passage heights in CSS:
+   the reveal keeps its original distance (130svh, 90svh on phones). */
+const REVEAL_SHARE = { wide: 130 / 280, narrow: 90 / 220 };
 
 type Cloud = {
   img: string;
@@ -123,18 +135,61 @@ export function CloudPassage({
   paused,
   children,
   guide,
+  scene,
 }: {
   asset: (file: string) => string;
   paused: boolean;
   children: ReactNode;
   guide: ReactNode;
+  /** The garden map; given null in the still version, where it simply
+   * follows the welcome. */
+  scene: (state: SceneState | null) => ReactNode;
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: p } = useScroll({
+  const { scrollYProgress: whole } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
+
+  // Split the scroll into the cloud reveal (p) and the map handover (h).
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 700px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const share = narrow ? REVEAL_SHARE.narrow : REVEAL_SHARE.wide;
+  const shareRef = useRef(share);
+  shareRef.current = share;
+  const p = useMotionValue(0);
+  const h = useMotionValue(0);
+  const [sceneState, setSceneState] = useState<SceneState>({
+    shown: false,
+    spot: -1,
+  });
+  const split = (v: number) => {
+    const s = shareRef.current;
+    p.set(Math.min(1, v / s));
+    const hv = Math.max(0, (v - s) / (1 - s));
+    h.set(hv);
+    const shown = hv > 0.38;
+    const spot = hv < 0.5 ? -1 : Math.min(3, Math.floor((hv - 0.5) / 0.11));
+    setSceneState((prev) =>
+      prev.shown === shown && prev.spot === spot ? prev : { shown, spot },
+    );
+  };
+  useMotionValueEvent(whole, "change", split);
+  useEffect(() => split(whole.get()), [share]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // handover: the welcome lifts away, the map rises into its place
+  const copyO = useTransform(h, [0.04, 0.28], [1, 0]);
+  const copyY = useTransform(h, [0.04, 0.28], ["0vh", "-9vh"]);
+  const sceneO = useTransform(h, [0.18, 0.42], [0, 1]);
+  const sceneY = useTransform(h, [0.18, 0.46], ["12vh", "0vh"]);
+  const sceneS = useTransform(h, [0.18, 0.5], [0.9, 1]);
   const veil = useTransform(p, [0.28, 0.44, 0.54], [0, 1, 0]);
   const tint = useTransform(p, [0.2, 0.5], [0, 1]);
   const contentO = useTransform(p, [0.46, 0.6], [0, 1]);
@@ -169,7 +224,10 @@ export function CloudPassage({
             src={asset("clouds/cloud-b.webp")}
             alt=""
           />
-          <div className="passage-content">{children}</div>
+          <div className="passage-content">
+            {children}
+            {scene(null)}
+          </div>
           <div className="passage-guide">{guide}</div>
         </div>
       </div>
@@ -200,7 +258,15 @@ export function CloudPassage({
           className="passage-content"
           style={{ opacity: contentO, y: contentY, scale: contentS }}
         >
-          {children}
+          <motion.div style={{ opacity: copyO, y: copyY }}>
+            {children}
+          </motion.div>
+        </motion.div>
+        <motion.div
+          className="passage-scene"
+          style={{ opacity: sceneO, y: sceneY, scale: sceneS }}
+        >
+          {scene(sceneState)}
         </motion.div>
         <motion.div
           className="passage-guide"

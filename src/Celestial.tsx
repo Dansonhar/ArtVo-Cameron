@@ -3,6 +3,15 @@ import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 gsap.registerPlugin(MotionPathPlugin);
 
+const STARS = Array.from({ length: 32 }, (_, i) => ({
+  cx: 30 + ((i * 137) % 940),
+  cy: 16 + ((i * 47) % 210),
+  r: i % 4 === 0 ? 1.8 : 0.8,
+}));
+const star = (st: (typeof STARS)[number], i: number) => (
+  <circle key={i} {...st} fill="#fff3cc" />
+);
+
 // Decorative scene: East is always left, West always right. Hidden bodies are
 // reset behind the horizon; visible bodies only ever move east-to-west.
 export function Celestial({
@@ -193,15 +202,7 @@ export function Celestial({
         </defs>
         <path fill="url(#garden-sky)" d="M0 0H1000V400H0Z" />
         <g className="celestial-stars">
-          {Array.from({ length: 32 }, (_, i) => (
-            <circle
-              key={i}
-              cx={30 + ((i * 137) % 940)}
-              cy={16 + ((i * 47) % 210)}
-              r={i % 4 === 0 ? 1.8 : 0.8}
-              fill="#fff3cc"
-            />
-          ))}
+          {STARS.filter((_, i) => (i + 1) % 5 !== 0).map(star)}
         </g>
         <g className="celestial-sun">
           <circle r="65" fill="url(#sun-glow)" />
@@ -234,6 +235,18 @@ export function Celestial({
           ))}
         </g>
       </svg>
+      {/* Twinkling stars live on their own layers: fading a whole layer is
+          done by the GPU, while changing circles inside the sky would
+          repaint the full-width sky every frame. */}
+      {[0, 1].map((k) => (
+        <span key={k} className={`celestial-twinkle tw-${k}`}>
+          <svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice">
+            {STARS.filter(
+              (_, i) => (i + 1) % 5 === 0 && (i + 1) % 10 === (k ? 0 : 5),
+            ).map(star)}
+          </svg>
+        </span>
+      ))}
       <span className="horizon-east">EAST</span>
       <span className="horizon-west">WEST</span>
     </div>

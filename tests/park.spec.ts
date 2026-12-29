@@ -14,7 +14,7 @@ test("home loads with local artwork and no broken resources or page errors", asy
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Three Ways to Find Your Wonder.",
   );
-  await expect(page.locator(".highlights .cf-card")).toHaveCount(21);
+  await expect(page.locator(".highlights .lm-panel")).toHaveCount(3);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -199,7 +199,7 @@ test("FAQ disclosures expand and navigation works at the current viewport", asyn
   await expect(page.locator("#visit-title")).toBeFocused();
   await page.getByText("When can we visit?", { exact: true }).click();
   await expect(page.locator("details[open]")).toContainText(
-    "proposed launch timeline",
+    "current opening dates and hours",
   );
 });
 
@@ -274,14 +274,11 @@ test("day and night transform the whole site and persist on reload", async ({
     "data-theme",
     "night",
   );
-  await page.getByRole("button", { name: "By daylight", exact: false }).click();
+  await page.getByRole("button", { name: "Switch to day experience" }).click();
   await expect(page.locator(".moonlight-site")).toHaveAttribute(
     "data-theme",
     "day",
   );
-  // the switch also scrubs the scene to its daylight chapter
-  await expect(page.locator("#daylight")).toContainText("A little fresh air.");
-  await expect(page.locator("#daylight h3")).toBeInViewport();
   await page.reload();
   await expect(page.locator(".moonlight-site")).toHaveAttribute(
     "data-theme",
@@ -457,20 +454,19 @@ test("opening boxes lead to the gallery and switch day or night", async ({
   await expect(page.locator("#gallery-title")).toBeInViewport();
 });
 
-test("buy tickets opens an honest coming-soon panel with a working enquiry", async ({
+test("tickets opens an admission panel with a working enquiry", async ({
   page,
 }) => {
   await page.goto("/");
   await page
-    .locator(".opening")
-    .getByRole("button", { name: "Buy Tickets" })
+    .getByRole("button", { name: "Tickets", exact: true })
+    .filter({ visible: true })
+    .first()
     .click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading")).toHaveText(
-    "Ticket sales are coming soon.",
-  );
+  await expect(dialog.getByRole("heading")).toHaveText("Tickets & Admission");
   await expect(dialog).toContainText(
-    "Enquire for the latest admission information.",
+    "Contact our visitor team for ticket information",
   );
   await expect(dialog).not.toContainText("RM");
   await dialog.getByRole("button", { name: "Enquire about admission" }).click();
@@ -488,7 +484,10 @@ test("business enquiries preselect the type, validate honestly and prepare a dra
   const form = page.locator(".business-form");
   await expect(form).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Discuss a Collaboration", exact: true })
+    .getByRole("button", {
+      name: "Enquire about Pop-ups & Brand Collaborations",
+      exact: true,
+    })
     .click();
   await expect(form.getByLabel("Opportunity type")).toHaveValue(
     "Pop-ups & Brand Collaborations",
@@ -534,39 +533,39 @@ test("business enquiries preselect the type, validate honestly and prepare a dra
   );
 });
 
-test("ticket and business actions stay reachable on every layout", async ({
+test("tickets stay in reach on every page and business is one step away", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
+  const header = page.locator(".site-header");
+  // phones: one ticket docked at the bottom centre; wide screens: the header
+  const ticket =
+    testInfo.project.name === "mobile" ? page.locator(".ticket-dock") : header;
+  await expect(
+    ticket.getByRole("button", { name: "Tickets", exact: true }),
+  ).toBeVisible();
   if (testInfo.project.name === "mobile") {
-    const bar = page.getByRole("region", { name: "Quick actions" });
-    await expect(
-      bar.getByRole("button", { name: "Buy Tickets" }),
-    ).toBeVisible();
-    await bar.getByRole("button", { name: "Business Enquiries" }).click();
-    await expect(page).toHaveURL(/#\/business\/business-form$/);
-    await expect(page.locator(".business-form")).toBeVisible();
-  } else {
-    await expect(
-      page.locator(".site-header").getByRole("button", { name: "Buy Tickets" }),
-    ).toBeVisible();
+    await header.getByRole("button", { name: "Open navigation" }).click();
     await page
-      .locator(".site-header")
+      .getByRole("dialog", { name: "Site menu" })
       .getByRole("link", { name: "Business Opportunities" })
       .click();
-    await expect(page).toHaveURL(/#\/business$/);
-    await expect(page.locator("#business-title")).toBeFocused();
+  } else {
+    await header.getByRole("link", { name: "Business Opportunities" }).click();
   }
+  await expect(page).toHaveURL(/#\/business$/);
+  await expect(page.locator("#business-title")).toBeFocused();
+  // …and the ticket followed to the new page
+  await expect(
+    ticket.getByRole("button", { name: "Tickets", exact: true }),
+  ).toBeVisible();
 });
 
 test("opening entrance finishes quickly and leaves every portal usable", async ({
   page,
 }) => {
   await page.goto("/");
-  const ticket = page
-    .locator(".opening")
-    .getByRole("button", { name: "Buy Tickets" });
-  await expect(ticket).toBeVisible();
+  await expect(page.locator(".opening h1")).toBeVisible();
   await page.waitForTimeout(1700);
   for (const portal of await page.locator(".portals .portal").all()) {
     await expect(portal).toBeVisible();
@@ -610,7 +609,11 @@ test("pages have their own addresses, titles, back button and old links", async 
   await expect(page).toHaveTitle(/Discover/);
   await expect(page.locator("h1")).toHaveText("Discover the Garden.");
   await expect(page.locator("h1")).toBeFocused();
-  await page.getByRole("link", { name: /Next: Meet Astrobani/ }).click();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page
+    .getByRole("dialog", { name: "Site menu" })
+    .getByRole("link", { name: "Meet Astrobani" })
+    .click();
   await expect(page).toHaveURL(/#\/astrobani$/);
   await page.goBack();
   await expect(page).toHaveURL(/#\/discover$/);
@@ -657,7 +660,6 @@ test("scrolling carries the sun east to west, brings the moon, and reverses", as
   }));
   const vh = await page.evaluate(() => window.innerHeight);
   const at = (f: number) => top - vh + f * height;
-  const moonlight = page.getByRole("button", { name: /By moonlight/ });
 
   await scrollTo(page, at(0.3));
   const morningX = await skyVar(page, "--sun-x");
@@ -667,18 +669,18 @@ test("scrolling carries the sun east to west, brings the moon, and reverses", as
   const noonY = await skyVar(page, "--sun-y");
   expect(noonX).toBeGreaterThan(morningX); // travelling west (right)
   expect(noonY).toBeLessThan(morningY); // and climbing
-  await expect(moonlight).toHaveAttribute("aria-pressed", "false");
+  await expect(section).not.toHaveClass(/is-night/);
 
   await scrollTo(page, at(0.97));
   expect(await skyVar(page, "--stars")).toBeGreaterThan(0.6);
   expect(await skyVar(page, "--moon-o")).toBeGreaterThan(0.9);
   expect(await skyVar(page, "--moon-x")).toBeLessThan(50); // risen in the east
-  await expect(moonlight).toHaveAttribute("aria-pressed", "true");
+  await expect(section).toHaveClass(/is-night/);
 
   // scrolling back up runs time backwards
   await scrollTo(page, at(0.5));
   expect(Math.abs((await skyVar(page, "--sun-x")) - noonX)).toBeLessThan(3);
-  await expect(moonlight).toHaveAttribute("aria-pressed", "false");
+  await expect(section).not.toHaveClass(/is-night/);
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -732,62 +734,6 @@ test("Garden by Night lands on moonrise with the moon up", async ({ page }) => {
   await expect(page.locator("#moonrise h3")).toBeInViewport();
 });
 
-test("coverflow highlights turn by arrows, keys, taps and drags", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
-  const section = page.locator("#highlights");
-  const caption = section.locator(".highlight-caption h3");
-  const front = section.locator(".cf-card.is-active");
-  await section.scrollIntoViewIfNeeded();
-  await expect(caption).toHaveText("Golden Moon");
-
-  await section.getByRole("button", { name: "Next slide" }).click();
-  await expect(caption).toHaveText("Lumina Maze");
-  await section.getByRole("button", { name: "Previous slide" }).click();
-  await section.getByRole("button", { name: "Previous slide" }).click();
-  await expect(caption).not.toHaveText(/Golden Moon|Lumina Maze/); // looped
-
-  // Keyboard: arrows turn, Enter opens the front card's story.
-  await section.locator(".cf-frame").focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(caption).toHaveText("Golden Moon");
-  await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading")).toHaveText("Golden Moon");
-  await page.keyboard.press("Escape");
-  await expect(dialog).not.toBeVisible();
-
-  // Tapping a side card brings it to the front; tapping again opens it.
-  await expect(front).toHaveAttribute("aria-label", /Golden Moon/);
-  const box = (await front.boundingBox())!;
-  await page.mouse.click(box.x + box.width * 1.25, box.y + box.height / 2);
-  await expect(caption).toHaveText("Lumina Maze");
-  await page.waitForTimeout(600);
-  await front.click();
-  await expect(dialog.getByRole("heading")).toHaveText("Lumina Maze");
-  await page.keyboard.press("Escape");
-
-  // A drag to the left moves forward without opening anything.
-  const b = (await front.boundingBox())!;
-  const y = b.y + b.height / 2;
-  await page.mouse.move(b.x + b.width / 2, y);
-  await page.mouse.down();
-  for (let i = 1; i <= 8; i++)
-    await page.mouse.move(b.x + b.width / 2 - i * (b.width / 7), y);
-  await page.mouse.up();
-  await expect(caption).not.toHaveText("Lumina Maze");
-  await expect(dialog).not.toBeVisible();
-
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > window.innerWidth,
-  );
-  expect(overflow).toBe(false);
-  expect(errors).toEqual([]);
-});
-
 test("the site menu traps focus, closes on Escape and hands focus back", async ({
   page,
 }) => {
@@ -797,7 +743,9 @@ test("the site menu traps focus, closes on Escape and hands focus back", async (
   const menu = page.getByRole("dialog", { name: "Site menu" });
   await expect(menu).toBeVisible();
   const links = menu.getByRole("navigation").getByRole("link");
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(
+    (await page.locator(".site-header .hdr-business").isVisible()) ? 7 : 8,
+  );
   await expect(links.first()).toBeFocused();
   for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
   const inside = await page.evaluate(
@@ -813,19 +761,10 @@ test("the site menu traps focus, closes on Escape and hands focus back", async (
   ).toBeFocused();
 });
 
-test("continue exploring parts the clouds and lands on the welcome", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Continue Exploring" }).click();
-  await expect(page.locator("#welcome-title")).toBeFocused();
-  await expect(page.locator("#welcome-title")).toBeInViewport();
-});
-
 test("photo memories open in a viewer that steps with keys and closes", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/behind-the-magic");
   const first = page.locator(".memories-section .polaroid").first();
   // the polaroids swing on their strings, so never settle as "stable"
   await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -844,12 +783,12 @@ test("photo memories open in a viewer that steps with keys and closes", async ({
   await expect(first).toBeFocused();
 });
 
-test("featured landmarks save to the journey and Astrobani notices", async ({
+test("three featured landmarks save to the journey and lead to Discover", async ({
   page,
 }) => {
   await page.goto("/");
   const panels = page.locator(".lm-panel");
-  await expect(panels).toHaveCount(5);
+  await expect(panels).toHaveCount(3);
   const save = page.getByRole("button", {
     name: "Save Golden Moon to your journey",
   });
@@ -858,36 +797,12 @@ test("featured landmarks save to the journey and Astrobani notices", async ({
   await expect(
     page.getByRole("button", { name: "Remove Golden Moon from your journey" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".guide-bubble")).toContainText("Saved");
-  await page.getByRole("link", { name: "Skip to all 21 discoveries" }).click();
-  await expect(page.locator(".all-head h3")).toBeFocused();
+  await expect(page.getByRole("status")).toContainText("Saved");
+  await page.getByRole("link", { name: "Explore All 21 Discoveries" }).click();
+  await expect(page.locator("#attractions-title")).toBeFocused();
 });
 
-test("Astrobani's quick actions open, close on Escape and lead to the map", async ({
-  page,
-}) => {
-  await page.goto("/#/discover");
-  const guide = page.getByRole("button", {
-    name: "Ask Astrobani: quick actions",
-  });
-  await guide.click();
-  const actions = page.getByRole("group", {
-    name: "Quick actions from Astrobani",
-  });
-  await expect(actions.getByRole("button")).toHaveCount(5);
-  await expect(
-    actions.getByRole("button", { name: "Explore attractions" }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(actions).toHaveCount(0);
-  await expect(guide).toBeFocused();
-  await guide.click();
-  await actions.getByRole("button", { name: "Open the garden map" }).click();
-  await expect(page).toHaveURL(/#\/map$/);
-  await expect(page.locator("#map-title")).toBeFocused();
-});
-
-test("the map panel saves and opens the story; the footer returns to the top", async ({
+test("the map panel saves an attraction and opens its story", async ({
   page,
 }) => {
   await page.goto("/#/map");
@@ -906,11 +821,5 @@ test("the map panel saves and opens the story; the footer returns to the top", a
     dialog.getByRole("button", { name: "Saved to your journey" }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("heading", { name: /Come curious/ }),
-  ).toBeAttached();
-  await page.getByRole("button", { name: "Back to the top" }).click();
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 })
-    .toBeLessThan(10);
+  await expect(dialog).not.toBeVisible();
 });

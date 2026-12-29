@@ -120,7 +120,7 @@ export const attractions: Attraction[] = [
     category: "Art & wonder",
     description: "Step into the picture. Bring your imagination.",
     detail:
-      "The gallery introduces the interactive 3D-art side of ArtVo Cameron. Supplied materials imagine visitors becoming part of the artwork; final exhibits and admission arrangements await confirmation.",
+      "The gallery introduces the interactive 3D-art side of ArtVo Cameron. The scenes are designed for visitors to step into the artwork and take photos.",
     image: "museum",
     night: "museum-night.webp",
     x: 21.1,
@@ -264,7 +264,7 @@ export const attractions: Attraction[] = [
     category: "Family favourites",
     description: "Little explorers, ready for a rocket-sized daydream?",
     detail:
-      "A blue rocket-themed climbing and slide structure is shown in the map, site photographs and playground renders. Age, height, access and supervision requirements are not yet confirmed.",
+      "A blue rocket-themed climbing and slide structure is shown in the map, site photographs and playground renders.",
     image: "playground",
     night: "playground-night.webp",
     x: 69.8,
@@ -280,7 +280,7 @@ export const attractions: Attraction[] = [
     category: "Art & wonder",
     description: "A crescent backdrop for your main-character moment.",
     detail:
-      "The circular garden stage has a crescent-shaped backdrop and terraced seating. The lighting proposal shows a possible evening atmosphere, not an announced performance schedule.",
+      "The circular garden stage has a crescent-shaped backdrop and terraced seating.",
     image: "stage",
     night: "stage-night.webp",
     x: 53.8,
@@ -394,26 +394,26 @@ export const faqs = [
   {
     question: "When can we visit?",
     answer:
-      "The supplied communications proposal targets April 2027, but this is a proposed launch timeline, not a confirmed opening announcement. Please enquire before making travel plans.",
+      "Contact our visitor team for current opening dates and hours before travelling.",
   },
   {
     question: "How much are tickets?",
     answer:
-      "Official admission prices, packages and booking availability have not been confirmed. Prepare an enquiry below for the Armani Cameron township team. No tickets are sold through this concept website.",
+      "Contact our visitor team for admission prices, packages and booking enquiries.",
   },
   {
     question: "Can we explore by day and by night?",
     answer:
-      "The materials describe daytime art and garden discovery, followed by illuminated experiences after dark. Separate admission, operating hours and show arrangements still need confirmation.",
+      "The garden has two experiences: daytime art and illuminated landmarks after dark. Ask our visitor team about session hours and admission.",
   },
   {
     question: "Where is Moonlight Garden?",
     answer:
-      "The project is in Habu, near Ringlet, within Armani Cameron Township, Cameron Highlands, Pahang, Malaysia. Visitor entrance, parking and arrival instructions are to be confirmed.",
+      "Find Moonlight Garden in Habu, Ringlet, within Armani Cameron Township, Cameron Highlands, Pahang.",
   },
   {
     question: "What about accessibility and weather?",
     answer:
-      "Step-free routes, toilets, accessible parking, weather policies and participation requirements have not been confirmed. Include your group’s needs in an enquiry so the team can advise you.",
+      "Tell our visitor team about any access needs, or contact them for advice about weather before your visit.",
   },
 ];

@@ -145,16 +145,6 @@ html.lenis {
 .button:is(:hover, :focus-visible) .rolling-label > span + span {
   transform: translateY(0);
 }
-.motion-control {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  color: var(--ink);
-  font-size: 13px;
-}
 .map-story-progress {
   height: 3px;
   background: var(--line);
@@ -197,6 +187,23 @@ html.lenis {
     position: sticky;
     top: 120px;
   }
+  /* the details panel stays pinned beside the map, clear of the fixed
+     header; when space is short the attraction list scrolls inside it */
+  .map-sidebar {
+    position: sticky;
+    top: 120px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 140px);
+  }
+  .map-sidebar .map-detail {
+    flex: none;
+  }
+  .map-sidebar .map-list {
+    flex: 1 1 auto;
+    min-height: 140px;
+    max-height: none;
+  }
 }
 @media (max-width: 700px) {
   .opening .celestial-environment {
@@ -205,10 +212,6 @@ html.lenis {
   .horizon-east,
   .horizon-west {
     display: none;
-  }
-  .motion-control {
-    width: 28px;
-    height: 28px;
   }
   .header-actions {
     gap: 8px;

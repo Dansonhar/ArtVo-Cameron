@@ -19,10 +19,6 @@ test("celestial movement is continuous and repeated requests settle on the lates
   await expect(sky).toHaveAttribute("data-phase", "night", { timeout: 8000 });
   await expect(moon).toHaveCSS("opacity", "1");
   await expect(page.locator(".celestial-sun")).toHaveCSS("opacity", "0");
-  await page.getByRole("button", { name: "Pause motion" }).click();
-  await page.getByRole("button", { name: "Switch to day experience" }).click();
-  await expect(sky).toHaveAttribute("data-phase", "day");
-  await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
 test("reduced motion keeps portals and all routed commercial flows available", async ({
