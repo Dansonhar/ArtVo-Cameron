@@ -10,6 +10,7 @@
  * averages their brightness.
  */
 import { useEffect } from "react";
+import { onToneRelease } from "./film/tone";
 
 type Rgba = [number, number, number, number];
 
@@ -237,6 +238,8 @@ export function useHeaderTone(deps: unknown[]) {
     if (!header || !brand) return;
     let raf = 0;
     const sample = () => {
+      // a scroll scene has declared the tone (film/tone.ts): leave it be
+      if (header.hasAttribute("data-tone-lock")) return;
       const r = brand.getBoundingClientRect();
       const y = r.top + r.height / 2;
       const values: number[] = [];
@@ -279,7 +282,10 @@ export function useHeaderTone(deps: unknown[]) {
     const late = [600, 1600, 3200].map((t) => window.setTimeout(schedule, t));
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", schedule);
+    // look again as soon as the last scene lets go of the tone
+    const unlock = onToneRelease(schedule);
     return () => {
+      unlock();
       cancelAnimationFrame(raf);
       clearTimeout(rest);
       late.forEach(clearTimeout);

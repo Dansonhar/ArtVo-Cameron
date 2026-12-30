@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Film lab (development only)</title>
+    <!--
+      A development harness for the scroll engine in src/film. It is served
+      by the dev server only (npm run dev, then /film-lab.html): index.html
+      stays the single build entry, so none of this ships.
+
+      Options, in the address:
+        ?lenis      scroll through Lenis, as the site does on fine pointers
+        ?lenis=detached   the same, but the clock is not told: shows the
+                          frame of lag that attachLenis removes
+        ?blend=0    no cross-fade between frames
+        ?window=2   decoded frames kept either side of the current one
+        ?key=4      keyframe spacing
+        ?film=-moonFilm   kill switches (see src/film/flags.ts)
+    -->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        overflow-x: clip;
+        background: #100d34;
+        color: #fff6e6;
+        font:
+          17px/1.5 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 8px;
+      }
+      a {
+        color: #ffd36b;
+      }
+      .lab-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        height: 64px;
+        color: #24164a;
+        font-weight: 700;
+        pointer-events: none;
+        transition: color 0.35s ease;
+      }
+      .lab-header[data-tone="dark"] {
+        color: #fff6e6;
+      }
+      .lab-header::after {
+        content: "header tone: " attr(data-tone) " (sampled)";
+      }
+      .lab-header[data-tone-lock]::after {
+        content: "header tone: " attr(data-tone) " (locked by a scene)";
+      }
+      .lab-pad {
+        display: grid;
+        place-content: center;
+        min-height: 100svh;
+        padding: 96px 24px;
+        background: #fff6e6;
+        color: #24164a;
+        text-align: center;
+      }
+      .lab-track {
+        height: 100svh;
+      }
+      .lab-beat {
+        --beat-top: 30svh;
+        width: min(440px, 100% - 40px);
+        margin-left: clamp(20px, 6vw, 96px);
+        padding: 18px 22px;
+        border-radius: 18px;
+        background: rgba(16, 13, 52, 0.78);
+      }
+      .lab-sky,
+      .lab-fill {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .lab-sky-day {
+        background: linear-gradient(
+          180deg,
+          #7fc4ff 0%,
+          #cfe9ff 55%,
+          #fff1d6 100%
+        );
+      }
+      .lab-sky-night {
+        background: linear-gradient(
+          180deg,
+          #0b0a2a 0%,
+          #241a5c 60%,
+          #5a3477 100%
+        );
+        opacity: 0;
+      }
+      /* the painting's box: full width on wide screens, drawn larger (and
+         cropped to its middle) on narrow ones, as the site does */
+      .lab-painting {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 100%;
+        aspect-ratio: 1493 / 640;
+        translate: -50% 0;
+      }
+      @media (max-width: 980px) {
+        .lab-painting {
+          width: 240%;
+        }
+      }
+      .lab-painting > * {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .lab-fill {
+        object-fit: cover;
+      }
+      canvas {
+        opacity: 0;
+      }
+      .lab-readout {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        z-index: 20;
+        contain: strict;
+        width: min(560px, calc(100vw - 24px));
+        height: 150px;
+        margin: 0;
+        padding: 10px 12px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.8);
+        color: #b9f5c8;
+        font:
+          16px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+        white-space: pre;
+        pointer-events: none;
+      }
+      /* static mode: the picture, sized, after its words */
+      .film.is-static .lab-track {
+        height: auto;
+        padding: 20px 0;
+      }
+      .film.is-static > .film-stage {
+        aspect-ratio: 16 / 10;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lab-track {
+          height: auto;
+          padding: 20px 0;
+        }
+        .film > .film-stage {
+          aspect-ratio: 16 / 10;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="lab"></div>
+    <script type="module" src="/src/film/lab.tsx"></script>
+  </body>
+</html>

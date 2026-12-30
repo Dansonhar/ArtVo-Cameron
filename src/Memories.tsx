@@ -2,8 +2,10 @@
  * Scene 03 · Little Moments, Magical Memories. Photographs hang from a
  * golden constellation line that draws itself end to end as each row comes
  * into view. On phones the photographs use a native swipe strip.
- * Each photograph swings gently from its star clip, lifts when hovered and opens in a
- * viewer with previous / next, swipe and keyboard support.
+ * Each photograph swings gently from its star clip while it is on screen,
+ * lifts when hovered and opens in a viewer with previous / next, swipe and
+ * keyboard support. A handful of photographs hang on one thread; more than
+ * that and a second row is strung below.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as RPointerEvent } from "react";
@@ -13,6 +15,8 @@ import { EASE_OUT } from "./motion";
 
 export type Memory = {
   src: string;
+  /** A smaller copy for the polaroid; the viewer shows `src`. */
+  thumb?: string;
   title: string;
   kind: string;
   text: string;
@@ -23,6 +27,11 @@ const PATHS = [
   "M10 118C190 30 340 236 600 150S1000 52 1190 168",
   "M10 482C240 574 420 384 640 476S1010 566 1190 438",
 ];
+/** The drawing's height with both threads, and with only the first. */
+const TWO_ROWS = 760;
+const ONE_ROW = 440;
+/** How many photographs the first thread holds. */
+const ROW = 5;
 // [path, position along it] for each photograph on wide screens
 const SPOTS: [number, number][] = [
   [0, 0.1],
@@ -50,19 +59,27 @@ export function Memories({
   const [anchors, setAnchors] = useState<{ x: number; y: number }[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const swipe = useRef<number | null>(null);
+  // one thread is enough for a few photographs: spread them along it and
+  // leave no empty second row
+  const count = items.length;
+  const oneRow = count <= ROW;
+  const viewH = oneRow ? ONE_ROW : TWO_ROWS;
 
   // Place each photograph on its point of the curve, in container pixels.
   useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    const spots: [number, number][] = oneRow
+      ? Array.from({ length: count }, (_, i) => [0, (i + 0.5) / count])
+      : SPOTS;
     const place = () => {
       const { width, height } = el.getBoundingClientRect();
       setAnchors(
-        SPOTS.map(([pi, f]) => {
+        spots.map(([pi, f]) => {
           const path = paths.current[pi];
           if (!path) return { x: 0, y: 0 };
           const pt = path.getPointAtLength(path.getTotalLength() * f);
-          return { x: (pt.x / 1200) * width, y: (pt.y / 760) * height };
+          return { x: (pt.x / 1200) * width, y: (pt.y / viewH) * height };
         }),
       );
     };
@@ -70,7 +87,20 @@ export function Memories({
     const ro = new ResizeObserver(place);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [count, oneRow, viewH]);
+
+  // A photograph swings only while it is on screen: the stylesheet holds
+  // every other one still (film/pages.css)
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries)
+        e.target.classList.toggle("is-seen", e.isIntersecting);
+    });
+    el.querySelectorAll(".memory").forEach((m) => io.observe(m));
+    return () => io.disconnect();
+  }, [count]);
 
   useEffect(() => {
     const d = viewer.current;
@@ -95,14 +125,14 @@ export function Memories({
 
   return (
     <>
-      <div className="memories" ref={wrap}>
+      <div className={`memories ${oneRow ? "pgf-one-row" : ""}`} ref={wrap}>
         <svg
           className="memory-line"
-          viewBox="0 0 1200 760"
+          viewBox={`0 0 1200 ${viewH}`}
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {PATHS.map((d, i) => (
+          {(oneRow ? PATHS.slice(0, 1) : PATHS).map((d, i) => (
             <g key={i}>
               <path className="line-ghost" d={d} />
               <motion.path
@@ -172,7 +202,7 @@ export function Memories({
                     )}
                   </span>
                   <span className="photo">
-                    <img src={m.src} alt="" loading="lazy" />
+                    <img src={m.thumb ?? m.src} alt="" loading="lazy" />
                   </span>
                   <span className="hand">{m.title}</span>
                   <span className="memory-kind">{m.kind}</span>

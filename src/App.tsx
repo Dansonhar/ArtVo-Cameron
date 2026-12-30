@@ -1,12 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { FormEvent, MouseEvent as RMouseEvent, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, MouseEvent as RMouseEvent } from "react";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from "motion/react";
 import {
   ArrowDown,
@@ -31,12 +29,10 @@ import {
   Smile,
   Sparkles,
   Store,
-  Sun,
   Ticket,
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { Celestial } from "./Celestial";
 import { useParkMotion, scrollParkTo } from "./useParkMotion";
 import { attractions, categories, trails, faqs } from "./data";
 import type { Attraction, Category } from "./data";
@@ -47,7 +43,7 @@ import {
   LEASING_EMAIL,
   MAPS_URL,
 } from "./config";
-import { Divider, HeroFoliage } from "./Decor";
+import { Divider } from "./Decor";
 import {
   EASE_OUT,
   T,
@@ -60,11 +56,17 @@ import {
   settle,
   springSoft,
 } from "./motion";
-import { DayNightJourney } from "./DayNight";
-import { Portal } from "./Portal";
 import { Memories } from "./Memories";
-import { Landmarks } from "./Landmarks";
 import { useHeaderTone } from "./useHeaderTone";
+import { usePageFilm } from "./film/pages";
+import {
+  DayNightPhoto,
+  GALAXY_NIGHT,
+  GALLERY_DAY,
+  GALLERY_NIGHT,
+  GARDEN_DAY,
+} from "./pages/Photo";
+import { StoryPath } from "./pages/StoryPath";
 import type { Memory } from "./Memories";
 import {
   DiscoverLink,
@@ -77,16 +79,13 @@ import {
 } from "./Buttons";
 import { SiteMenu } from "./SiteMenu";
 import type { MenuGroup } from "./SiteMenu";
+import { Home } from "./home/Home";
+import { RouteWipe } from "./RouteWipe";
+import type { RouteWipeHandle } from "./RouteWipe";
+import { Art, Brand, Reveal, SectionTitle, asset, base, find } from "./ui";
+import type { NavLink } from "./ui";
 
-const base = import.meta.env.BASE_URL;
-const asset = (p: string) =>
-  new URL(`${base}images/moonlight/${p}`, document.baseURI).href;
-const find = (id: string) => attractions.find((a) => a.id === id)!;
-const dayArt = (a: Attraction) => asset(`${a.image}-illustration.webp`);
-const nightArt = (a: Attraction) =>
-  asset(a.night || `${a.image}-illustration.webp`);
-
-export const opportunityTypes = [
+const opportunityTypes = [
   "Shop & Retail Leasing",
   "Food & Beverage Spaces",
   "Pop-ups & Brand Collaborations",
@@ -204,240 +203,6 @@ function readSaved(): string[] {
   }
 }
 
-/* ======================================================================
-   Small building blocks
-   ====================================================================== */
-
-function Brand({ onClick }: { onClick?: (e: RMouseEvent) => void }) {
-  return (
-    <a
-      href="#/"
-      className="brand"
-      aria-label="Moonlight Garden home"
-      onClick={onClick}
-    >
-      <img
-        src={asset("moonlight-logo.png")}
-        alt="Moon Light Garden"
-        width="700"
-        height="316"
-      />
-      <small>BY ARTVO · CAMERON HIGHLANDS</small>
-    </a>
-  );
-}
-
-/** Theme-aware artwork: day and night layers crossfade with the theme. */
-function Art({
-  item,
-  className = "",
-}: {
-  item: Attraction;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`artwork ${className}`}
-      role="img"
-      aria-label={`${item.name} — supplied concept artwork`}
-    >
-      <span
-        className="art-layer art-day"
-        style={{ backgroundImage: `url("${dayArt(item)}")` }}
-      />
-      <span
-        className="art-layer art-night"
-        style={{ backgroundImage: `url("${nightArt(item)}")` }}
-      />
-    </div>
-  );
-}
-
-/** Two stacked photos that crossfade between day and night. */
-function DayNightImage({
-  day,
-  night,
-  dayAlt,
-  nightAlt,
-  className = "",
-}: {
-  day: string;
-  night: string;
-  dayAlt: string;
-  nightAlt: string;
-  className?: string;
-}) {
-  return (
-    <div className={`dn-image ${className}`}>
-      <img className="dn-day" src={asset(day)} alt={dayAlt} loading="lazy" />
-      <img
-        className="dn-night"
-        src={asset(night)}
-        alt={nightAlt}
-        loading="lazy"
-      />
-    </div>
-  );
-}
-
-function Reveal({
-  children,
-  className = "",
-  delay = 0,
-  as = "div",
-  id,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  as?: "div" | "li" | "header";
-  id?: string;
-}) {
-  const M = motion[as];
-  return (
-    <M
-      id={id}
-      className={className}
-      variants={{
-        hidden: rise.hidden,
-        show: {
-          ...(rise.show as object),
-          transition: { duration: T.section, ease: EASE_OUT, delay },
-        },
-      }}
-      {...onView}
-    >
-      {children}
-    </M>
-  );
-}
-
-function SectionTitle({
-  id,
-  eyebrow,
-  children,
-  lede,
-  className = "",
-  level = 2,
-}: {
-  id: string;
-  eyebrow?: ReactNode;
-  children: ReactNode;
-  lede?: ReactNode;
-  className?: string;
-  /** 1 when the title heads its own page. */
-  level?: 1 | 2;
-}) {
-  const H = level === 1 ? motion.h1 : motion.h2;
-  return (
-    <motion.div
-      className={`section-title ${className}`}
-      variants={group(0, T.stagger)}
-      {...onView}
-    >
-      {eyebrow && (
-        <motion.span className="eyebrow" variants={rise}>
-          {eyebrow}
-        </motion.span>
-      )}
-      <H
-        id={id}
-        tabIndex={-1}
-        data-focus-target
-        data-page-title={level === 1 ? "" : undefined}
-        variants={rise}
-      >
-        {children}
-      </H>
-      {lede && (
-        <motion.p className="lede" variants={rise}>
-          {lede}
-        </motion.p>
-      )}
-    </motion.div>
-  );
-}
-
-/* ----- Astrobani's winding path that draws as visitors scroll ----- */
-
-function StoryPath() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 80%", "end 55%"],
-  });
-  const length = useTransform(scrollYProgress, [0, 1], [0.02, 1]);
-  const d =
-    "M500 0C500 120 180 140 180 300S820 470 820 640 220 820 220 990 520 1140 520 1250";
-  return (
-    <div className="story-path" ref={ref} aria-hidden="true">
-      <svg viewBox="0 0 1000 1250" preserveAspectRatio="none">
-        <path className="path-ghost" d={d} />
-        <motion.path
-          className="path-drawn"
-          d={d}
-          style={{ pathLength: reduce ? 1 : length }}
-        />
-      </svg>
-    </div>
-  );
-}
-
-/* ----- Astrobani peeks over the portals and waves when greeted ----- */
-
-function Mascot() {
-  const [hello, setHello] = useState(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const greet = () => {
-    setHello((n) => n + 1);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setHello(0), 2200);
-  };
-  return (
-    <motion.button
-      type="button"
-      className="opening-mascot"
-      aria-label="Say hello to Astrobani"
-      onClick={greet}
-      initial={{ opacity: 0, y: 90, rotate: 14 }}
-      animate={{ opacity: 1, y: 0, rotate: -6 }}
-      transition={{ type: "spring", stiffness: 150, damping: 13, delay: 1.45 }}
-      whileHover={{ rotate: 0, scale: 1.05, transition: { duration: T.hover } }}
-      whileTap={{ scale: 0.94, transition: { duration: T.tap } }}
-    >
-      <motion.img
-        key={hello}
-        src={asset("astrobani-hello-cut.webp")}
-        alt=""
-        width="528"
-        height="794"
-        animate={
-          hello
-            ? { rotate: [0, -12, 10, -7, 4, 0], y: [0, -10, 0, -4, 0, 0] }
-            : undefined
-        }
-        transition={{ duration: 0.9, ease: "easeInOut" }}
-      />
-      <AnimatePresence>
-        {hello > 0 && (
-          <motion.span
-            className="mascot-bubble"
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 0.5, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, transition: { duration: T.tap } }}
-            transition={springSoft}
-          >
-            Dal-Bit!
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.button>
-  );
-}
-
 type FieldErrors = Partial<Record<string, string>>;
 
 /* ======================================================================
@@ -489,14 +254,14 @@ function App() {
     n: 0,
   }));
   const page = route.page;
-  // the on-page pause control was removed; motion still follows the
-  // visitor's system "reduce motion" setting
-  const motionPaused = false;
-  const [scrolled, setScrolled] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const instantNav = useRef(false);
-  useParkMotion(page, motionPaused);
+  const wipe = useRef<RouteWipeHandle>(null);
+  useParkMotion(page);
   useHeaderTone([page, night]);
+  // the inner pages' scroll-linked touches (film/pages.ts)
+  usePageFilm(page);
   // Scenes hold their looping decoration while scrolled out of view
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -518,40 +283,33 @@ function App() {
   const reduce = useReducedMotion();
   // The opening's cloud curtains part once; afterwards they leave the page
   const [curtainsDone, setCurtainsDone] = useState(reduce);
-  const [wide, setWide] = useState(
-    () => window.matchMedia("(min-width: 701px)").matches,
-  );
 
-  /* Opening parallax: modest travel, desktop only, off for reduced motion */
-  const { scrollY } = useScroll();
-  const midY = useTransform(scrollY, [0, 900], [0, 80]);
-  // clouds ride the wind at their own speeds, independent of the hills
-  const cloudFar = useTransform(scrollY, [0, 900], [0, -40]);
-  const cloudMid = useTransform(scrollY, [0, 900], [0, -70]);
-  const cloudNear = useTransform(scrollY, [0, 900], [0, -130]);
-  const parallax = !reduce && !motionPaused && wide;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 701px)");
-    const fn = () => setWide(mq.matches);
-    mq.addEventListener("change", fn);
-    return () => mq.removeEventListener("change", fn);
-  }, []);
   useEffect(() => {
     // A 1px marker 40px down the page: once it leaves the viewport the page
     // has scrolled. No scroll reads per frame (each would force a restyle).
+    // The header hears of it on its own element (data-scrolled) and CSS does
+    // the rest, so nothing re-renders when the visitor starts to scroll.
+    // React never renders that attribute, so no later render can undo it.
+    const el = header.current;
+    if (!el) return;
     const marker = document.createElement("div");
     marker.setAttribute("aria-hidden", "true");
     marker.style.cssText =
       "position:absolute;top:40px;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden";
     document.body.prepend(marker);
-    const io = new IntersectionObserver(([e]) =>
-      setScrolled(!e.isIntersecting && e.boundingClientRect.top < 0),
-    );
+    const io = new IntersectionObserver((entries) => {
+      // several crossings can arrive at once: the last is where we are now
+      const e = entries[entries.length - 1];
+      el.toggleAttribute(
+        "data-scrolled",
+        !e.isIntersecting && e.boundingClientRect.top < 0,
+      );
+    });
     io.observe(marker);
     return () => {
       io.disconnect();
       marker.remove();
+      el.removeAttribute("data-scrolled");
     };
   }, []);
   useEffect(() => {
@@ -559,26 +317,6 @@ function App() {
       localStorage.setItem("moonlight-saved", JSON.stringify(saved));
     } catch {}
   }, [saved]);
-  // The painted mountains rise from just under the hero heading, wherever
-  // that falls at this width, so the lede always sits on the pale ridges.
-  // Layout offsets ignore the scroll and entrance transforms.
-  useLayoutEffect(() => {
-    if (page !== "home") return;
-    const opening = document.querySelector<HTMLElement>(".opening");
-    const inner = document.querySelector<HTMLElement>(".opening-inner");
-    const head = document.querySelector<HTMLElement>(".hero-head");
-    if (!opening || !inner || !head) return;
-    const measure = () =>
-      opening.style.setProperty(
-        "--head-end",
-        `${inner.offsetTop + head.offsetTop + head.offsetHeight}px`,
-      );
-    const ro = new ResizeObserver(measure);
-    ro.observe(opening);
-    ro.observe(head);
-    measure();
-    return () => ro.disconnect();
-  }, [page]);
   useEffect(() => {
     const sync = () =>
       setMapFull(
@@ -618,7 +356,7 @@ function App() {
 
   /* Magnetic calls to action: desktop pointers only, never with reduced motion */
   useEffect(() => {
-    if (reduce || motionPaused || !finePointer()) return;
+    if (reduce || !finePointer()) return;
     let el: HTMLElement | null = null;
     const release = () => {
       el?.style.removeProperty("--mx");
@@ -646,7 +384,7 @@ function App() {
       document.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", release);
     };
-  }, [reduce, motionPaused]);
+  }, [reduce]);
 
   useEffect(() => {
     const onHash = () => {
@@ -663,6 +401,9 @@ function App() {
     document.title = PAGE_TITLES[route.page];
     const instant = instantNav.current;
     instantNav.current = false;
+    // A page arriving by ordinary navigation is met by the cloud wipe. Not
+    // the first page, and not one a portal brought: that has its own veil.
+    if (!first && !samePage && !instant) wipe.current?.play();
     if (route.anchor) {
       scrollToId(route.anchor, samePage && !instant);
       return;
@@ -695,9 +436,9 @@ function App() {
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
       if (!el) return;
-      if (!scrollParkTo(el, smooth && !reduce && !motionPaused))
+      if (!scrollParkTo(el, smooth && !reduce))
         el.scrollIntoView({
-          behavior: smooth && !reduce && !motionPaused ? "smooth" : "auto",
+          behavior: smooth && !reduce ? "smooth" : "auto",
           block: "start",
         });
       const target =
@@ -720,7 +461,7 @@ function App() {
       window.location.hash = hash;
     }
   }
-  const navProps = (to: Page, anchor?: string) => ({
+  const navProps = (to: Page, anchor?: string): NavLink => ({
     href: hashFor(to, anchor),
     "aria-current": !anchor && to === page ? ("page" as const) : undefined,
     onClick: (e: RMouseEvent) => {
@@ -877,6 +618,7 @@ function App() {
   const memories: Memory[] = [
     {
       src: asset("garden-day.webp"),
+      thumb: asset("garden-day-640.webp"),
       title: "Morning on the terraces",
       kind: "Site photo",
       text: "Sunshine over the garden terraces and the green hills of Cameron Highlands.",
@@ -891,6 +633,7 @@ function App() {
     },
     {
       src: asset("hobbit-day.webp"),
+      thumb: asset("hobbit-day-640.webp"),
       title: "Up the Hobbit House steps",
       kind: "Site photo",
       text: "Stone steps, giant mushrooms and a little house tucked into the garden.",
@@ -898,6 +641,7 @@ function App() {
     },
     {
       src: asset("museum.jpg"),
+      thumb: asset("museum-640.webp"),
       title: "A moon-landing mural",
       kind: "Concept artwork",
       text: "The ArtVo Gallery facade and its moon-landing mural, from the supplied concept artwork.",
@@ -929,19 +673,10 @@ function App() {
     gesture.start = null;
     setGesturing(false);
   };
-  const lineUp = (i: number) => ({
-    initial: reduce ? false : { y: "108%", rotate: 3 },
-    animate: { y: "0%", rotate: 0 },
-    transition: { duration: 0.8, ease: EASE_OUT, delay: 0.6 + i * 0.16 },
-  });
 
   return (
-    <MotionConfig reducedMotion={motionPaused ? "always" : "user"}>
-      <div
-        className="moonlight-site"
-        data-theme={night ? "night" : "day"}
-        data-motion-paused={motionPaused}
-      >
+    <MotionConfig reducedMotion="user">
+      <div className="moonlight-site" data-theme={night ? "night" : "day"}>
         <a
           className="skip-link"
           href="#main"
@@ -953,9 +688,14 @@ function App() {
           Skip to content
         </a>
 
-        {/* ---------------- Floating header ---------------- */}
+        {/* ---------------- Floating header ----------------
+            The scroll observer above adds data-scrolled to this element
+            itself. With data-page and menu-open, that tells CSS when the
+            logo shows (hidden on the home page until it has scrolled). */}
         <header
-          className={`site-header float-header ${scrolled ? "is-scrolled" : ""} ${menu ? "menu-open" : ""} ${page === "home" && !scrolled && !menu ? "hide-brand" : ""}`}
+          ref={header}
+          className={`site-header float-header ${menu ? "menu-open" : ""}`}
+          data-page={page}
         >
           <div className="hdr-left">
             <MenuButton
@@ -1008,269 +748,31 @@ function App() {
           groups={menuGroups}
           toggleRef={menuButton}
         />
+        <RouteWipe ref={wipe} />
 
         <main id="main" tabIndex={-1}>
           <div key={page} className={`page page-${page}`}>
             {page === "home" && (
-              <>
-                {/* ================= 1 · Opening ================= */}
-                <section
-                  className="opening"
-                  id="home"
-                  aria-labelledby="hero-title"
-                >
-                  <Celestial night={night} paused={motionPaused} />
-                  <div className="sky hero-clouds" aria-hidden="true">
-                    {(
-                      [
-                        ["c1", cloudFar, "cloud-b", 0.5],
-                        ["c2", cloudNear, "cloud-d", 1.4],
-                        ["c3", cloudMid, "cloud-c", 0.9],
-                      ] as const
-                    ).map(([c, x, img, d]) => (
-                      <div
-                        key={c}
-                        className={`cloud-wrap ${c}`}
-                        data-depth=""
-                        style={{ "--d": d } as React.CSSProperties}
-                      >
-                        <motion.img
-                          className="sky-cloud-img"
-                          src={asset(`clouds/${img}.webp`)}
-                          alt=""
-                          style={parallax ? { x } : undefined}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div
-                    className="landscape has-photo"
-                    aria-hidden="true"
-                    data-depth=""
-                    style={{ "--d": 0.6 } as React.CSSProperties}
-                  >
-                    <motion.div
-                      className="mountains"
-                      style={parallax ? { y: midY } : undefined}
-                    >
-                      {(["day", "night"] as const).map((t) => (
-                        <img
-                          key={t}
-                          className={`mtn mtn-${t}`}
-                          src={asset(`hero-mountains-${t}.webp`)}
-                          srcSet={`${asset(`hero-mountains-${t}-820.webp`)} 820w, ${asset(`hero-mountains-${t}.webp`)} 1493w`}
-                          sizes="(max-width: 700px) 820px, 104vw"
-                          alt=""
-                          width="1493"
-                          height="640"
-                          decoding="async"
-                        />
-                      ))}
-                      <span className="mtn-mist" />
-                    </motion.div>
-                  </div>
-                  {!curtainsDone && (
-                    <div className="hero-curtain" aria-hidden="true">
-                      <motion.img
-                        className="curtain curtain-l"
-                        src={asset("clouds/cloud-a.webp")}
-                        alt=""
-                        initial={reduce ? false : { x: "18%", opacity: 1 }}
-                        animate={{ x: "-58%", opacity: 0 }}
-                        transition={{
-                          duration: 1.1,
-                          delay: 0.3,
-                          ease: [0.65, 0, 0.35, 1],
-                        }}
-                      />
-                      <motion.img
-                        className="curtain curtain-r"
-                        src={asset("clouds/cloud-b.webp")}
-                        alt=""
-                        initial={reduce ? false : { x: "-18%", opacity: 1 }}
-                        animate={{ x: "58%", opacity: 0 }}
-                        transition={{
-                          duration: 1.1,
-                          delay: 0.3,
-                          ease: [0.65, 0, 0.35, 1],
-                        }}
-                        onAnimationComplete={() => setCurtainsDone(true)}
-                      />
-                    </div>
-                  )}
-
-                  <div className="opening-inner">
-                    <div className="hero-head">
-                      <motion.img
-                        className="opening-logo"
-                        src={asset("moonlight-logo.png")}
-                        alt="Moon Light Garden by ArtVo"
-                        width="700"
-                        height="316"
-                        initial={
-                          reduce ? false : { opacity: 0, scale: 0.86, y: 10 }
-                        }
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        transition={{
-                          duration: 0.8,
-                          delay: 0.45,
-                          ease: EASE_OUT,
-                        }}
-                      />
-                      <h1 id="hero-title" tabIndex={-1} data-page-title="">
-                        <span className="line">
-                          <motion.span {...lineUp(0)}>
-                            Three Ways to
-                          </motion.span>
-                        </span>{" "}
-                        <span className="line">
-                          <motion.span className="hl-glow" {...lineUp(1)}>
-                            Find Your Wonder.
-                          </motion.span>
-                        </span>
-                      </h1>
-                      <motion.p
-                        className="opening-lede"
-                        initial={reduce ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 1.15 }}
-                      >
-                        Immersive art and illuminated gardens in Cameron
-                        Highlands.
-                      </motion.p>
-                    </div>
-
-                    <div
-                      className="portals"
-                      data-depth=""
-                      style={{ "--d": -0.35 } as React.CSSProperties}
-                    >
-                      <Portal
-                        kind="gallery"
-                        index={0}
-                        image={asset("museum.jpg")}
-                        label="Concept artwork"
-                        title="ArtVo Gallery"
-                        tagline="Step into the picture."
-                        icon={<ArrowRight size={22} />}
-                        href={hashFor("discover", "artvo-gallery")}
-                        onActivate={() => {
-                          instantNav.current = true;
-                          nav("discover", "artvo-gallery");
-                        }}
-                      />
-                      <Portal
-                        kind="day"
-                        index={1}
-                        image={asset("garden-day.webp")}
-                        label="Site photo"
-                        title={
-                          <>
-                            Garden <span>by Day</span>
-                          </>
-                        }
-                        tagline="A colourful world of little discoveries."
-                        icon={<Sun size={22} />}
-                        onActivate={() => {
-                          instantNav.current = true;
-                          chooseTheme(false);
-                        }}
-                      />
-                      <Portal
-                        kind="night"
-                        index={2}
-                        image={asset("rainbow-night.webp")}
-                        label="Lighting concept"
-                        title={
-                          <>
-                            Garden <span>by Night</span>
-                          </>
-                        }
-                        tagline="Watch your imagination glow."
-                        icon={<Moon size={22} />}
-                        onActivate={() => {
-                          instantNav.current = true;
-                          chooseTheme(true);
-                        }}
-                      />
-                      <Mascot />
-                    </div>
-                  </div>
-                  <div
-                    className="hero-foreground"
-                    aria-hidden="true"
-                    data-depth=""
-                    style={{ "--d": 1.6 } as React.CSSProperties}
-                  >
-                    <HeroFoliage side="left" />
-                    <HeroFoliage side="right" />
-                  </div>
-                </section>
-
-                <DayNightJourney
-                  asset={asset}
-                  paused={motionPaused}
-                  title={
-                    <SectionTitle id="day-night-title">
-                      One Garden. <br />
-                      <span className="hl-color">Two Kinds of Magic.</span>
-                    </SectionTitle>
-                  }
-                />
-
-                <section className="highlights" id="highlights">
-                  <Divider kind="treeline" />
-                  <div className="container">
-                    <SectionTitle id="highlights-title">
-                      Garden Highlights
-                    </SectionTitle>
-                  </div>
-                  <Landmarks
-                    items={["moon", "maze", "whale"].map(find)}
-                    art={night ? nightArt : dayArt}
-                    paused={motionPaused}
-                    saved={saved}
-                    onSave={toggle}
-                    onOpen={(a) => setModal(a)}
-                  />
-                  <div className="container highlights-cta">
-                    <DiscoverLink as="a" {...navProps("discover")}>
-                      Explore All 21 Discoveries
-                    </DiscoverLink>
-                  </div>
-                </section>
-
-                <section className="plan home-visit" id="plan">
-                  <Divider kind="dunes" />
-                  <div className="container home-visit-layout">
-                    <div className="home-visit-copy">
-                      <SectionTitle id="plan-title">
-                        Plan Your Visit
-                      </SectionTitle>
-                      <p className="home-visit-location">
-                        <MapPin size={20} aria-hidden="true" />
-                        <span>Habu, Ringlet · Cameron Highlands, Pahang</span>
-                      </p>
-                      <DiscoverLink as="a" {...navProps("visit")}>
-                        Visitor Information
-                      </DiscoverLink>
-                    </div>
-                    <figure className="home-visit-photo">
-                      <DayNightImage
-                        day="garden-day.webp"
-                        night="galaxy-night.webp"
-                        dayAlt="Garden terraces set against the Cameron Highlands hills"
-                        nightAlt="Lighting design for the rainbow arches at Galaxy Walk"
-                      />
-                      {night && (
-                        <figcaption className="chip">
-                          Galaxy Walk · Lighting design
-                        </figcaption>
-                      )}
-                    </figure>
-                  </div>
-                </section>
-              </>
+              <Home
+                night={night}
+                reduce={reduce}
+                curtainsDone={curtainsDone}
+                onCurtainsDone={() => setCurtainsDone(true)}
+                galleryHref={hashFor("discover", "artvo-gallery")}
+                onGallery={() => {
+                  instantNav.current = true;
+                  nav("discover", "artvo-gallery");
+                }}
+                onChooseTheme={(isNight) => {
+                  instantNav.current = true;
+                  chooseTheme(isNight);
+                }}
+                saved={saved}
+                onSave={toggle}
+                onOpen={(a) => setModal(a)}
+                discoverLink={navProps("discover")}
+                visitLink={navProps("visit")}
+              />
             )}
 
             {page === "discover" && (
@@ -1280,42 +782,28 @@ function App() {
                   className="attractions-section discover-landscape"
                   id="attractions"
                   data-discover-category={category}
-                  onPointerMove={(event) => {
-                    if (reduce || motionPaused || event.pointerType !== "mouse")
-                      return;
-                    const section = event.currentTarget;
-                    const bounds = section.getBoundingClientRect();
-                    section.style.setProperty(
-                      "--discover-x",
-                      `${((event.clientX - bounds.left) / bounds.width) * 100}%`,
-                    );
-                    section.style.setProperty(
-                      "--discover-y",
-                      `${event.clientY - bounds.top}px`,
-                    );
-                  }}
-                  onPointerLeave={(event) => {
-                    event.currentTarget.style.removeProperty("--discover-x");
-                    event.currentTarget.style.removeProperty("--discover-y");
-                  }}
                 >
-                  <div className="discover-scenery" aria-hidden="true">
-                    <picture className="discover-ridges discover-ridges-day">
-                      <source
-                        media="(max-width: 700px)"
-                        srcSet={asset("hero-mountains-day-820.webp")}
-                      />
-                      <img src={asset("hero-mountains-day.webp")} alt="" />
-                    </picture>
-                    <picture className="discover-ridges discover-ridges-night">
-                      <source
-                        media="(max-width: 700px)"
-                        srcSet={asset("hero-mountains-night-820.webp")}
-                      />
-                      <img src={asset("hero-mountains-night.webp")} alt="" />
-                    </picture>
+                  {/* the page film settles the ridges and moves the glow
+                      toward a mouse (film/pages.ts) */}
+                  <div className="pgf-settle" aria-hidden="true">
+                    <div className="discover-scenery">
+                      <picture className="discover-ridges discover-ridges-day">
+                        <source
+                          media="(max-width: 700px)"
+                          srcSet={asset("hero-mountains-day-820.webp")}
+                        />
+                        <img src={asset("hero-mountains-day.webp")} alt="" />
+                      </picture>
+                      <picture className="discover-ridges discover-ridges-night">
+                        <source
+                          media="(max-width: 700px)"
+                          srcSet={asset("hero-mountains-night-820.webp")}
+                        />
+                        <img src={asset("hero-mountains-night.webp")} alt="" />
+                      </picture>
+                    </div>
                   </div>
-                  <div className="discover-glow" aria-hidden="true" />
+                  <div className="pgf-glow" aria-hidden="true" />
                   <div className="container discover-content">
                     <SectionTitle id="attractions-title" level={1}>
                       Discover the Garden.
@@ -1331,11 +819,13 @@ function App() {
                         variants={settle(-1.5)}
                         {...onView}
                       >
-                        <DayNightImage
-                          day="museum.jpg"
-                          night="museum-night.webp"
+                        <DayNightPhoto
+                          day={GALLERY_DAY}
+                          night={GALLERY_NIGHT}
+                          sizes="(max-width: 980px) 100vw, 66vw"
                           dayAlt="ArtVo Gallery facade with its moon-landing mural — supplied concept artwork"
                           nightAlt="ArtVo Gallery facade lit at night — proposed lighting concept"
+                          showNight={night}
                         />
                         <figcaption className="chip">
                           {night ? "Lighting concept" : "Concept artwork"}
@@ -1520,17 +1010,20 @@ function App() {
                         viewport={{ once: true, amount: 0.3 }}
                         transition={springSoft}
                       >
-                        <img
-                          className="bob"
-                          src={asset("astrobani-hello.webp")}
-                          alt="Astrobani, the pink-eared moon rabbit, waving hello"
-                          width="620"
-                          height="827"
-                          loading="lazy"
-                        />
-                        <span className="speech" aria-hidden="true">
-                          Dal-Bit!
-                        </span>
+                        {/* drifts with the first scroll (film/pages.ts) */}
+                        <div className="pgf-drift">
+                          <img
+                            className="bob"
+                            src={asset("astrobani-hello.webp")}
+                            alt="Astrobani, the pink-eared moon rabbit, waving hello"
+                            width="620"
+                            height="827"
+                            loading="lazy"
+                          />
+                          <span className="speech" aria-hidden="true">
+                            Dal-Bit!
+                          </span>
+                        </div>
                       </motion.div>
                     </div>
 
@@ -1964,6 +1457,9 @@ function App() {
                         </a>
                       </div>
                     </div>
+                    {/* where the opening unfold lays its picture-only copy of
+                        the map (film/pages.ts): beside the map, never around it */}
+                    <div className="pgf-unfold" aria-hidden="true" />
                     <aside className="map-sidebar" aria-live="polite">
                       <AnimatePresence mode="wait" initial={false}>
                         <motion.div
@@ -2045,6 +1541,21 @@ function App() {
                         </button>
                       </div>
                     </Reveal>
+                    <figure className="pgf-banner">
+                      <div className="pgf-window">
+                        <DayNightPhoto
+                          day={GARDEN_DAY}
+                          night={GALAXY_NIGHT}
+                          sizes="(max-width: 980px) 100vw, 52vw"
+                          dayAlt="Garden terraces set against the Cameron Highlands hills"
+                          nightAlt="Lighting design for the rainbow arches at Galaxy Walk"
+                          showNight={night}
+                        />
+                      </div>
+                      <figcaption className="chip">
+                        {night ? "Galaxy Walk · Lighting design" : "Site photo"}
+                      </figcaption>
+                    </figure>
                     <motion.dl
                       className="facts"
                       variants={group(0.1)}
@@ -2112,24 +1623,29 @@ function App() {
                         variants={settle(2)}
                         {...onView}
                       >
-                        <DayNightImage
-                          day="garden-day.webp"
-                          night="galaxy-night.webp"
+                        <DayNightPhoto
+                          day={GARDEN_DAY}
+                          night={GALAXY_NIGHT}
+                          sizes="(max-width: 980px) 92vw, 42vw"
                           dayAlt="Site photo of the garden terraces and hills on a sunny day"
                           nightAlt="Galaxy Walk glowing in rainbow light — proposed lighting concept"
+                          showNight={night}
                         />
                         <figcaption className="chip">
                           {night ? "Lighting concept" : "Site photo"}
                         </figcaption>
                       </motion.figure>
-                      <motion.img
-                        className="biz-sticker"
-                        src={asset("candy-illustration.webp")}
-                        alt=""
-                        loading="lazy"
-                        variants={settle(-8)}
-                        {...onView}
-                      />
+                      {/* the sticker travels at its own speed (film/pages.ts) */}
+                      <div className="pgf-sticker">
+                        <motion.img
+                          className="biz-sticker"
+                          src={asset("candy-illustration.webp")}
+                          alt=""
+                          loading="lazy"
+                          variants={settle(-8)}
+                          {...onView}
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -2414,94 +1930,104 @@ function App() {
                     Behind the Magic.
                   </SectionTitle>
                   <div className="photo-story">
-                    <motion.figure
-                      className="story-frame frame-film"
-                      variants={settle(-1.5)}
-                      {...onView}
-                    >
-                      <video
-                        controls
-                        playsInline
-                        preload="none"
-                        poster={asset("whale.jpg")}
-                        aria-label="Moonlight Garden lighting concept film"
-                        src={`${base}media/after-dark.mp4`}
-                      />
-                      <figcaption>
-                        <strong>After dark, imagined</strong>
-                        <span>Lighting concept film</span>
-                      </figcaption>
-                    </motion.figure>
-                    <motion.figure
-                      className="story-frame frame-build"
-                      variants={settle(2.5)}
-                      {...onView}
-                    >
-                      <video
-                        controls
-                        playsInline
-                        preload="none"
-                        poster={asset("making.jpg")}
-                        src={`${base}media/the-making.mp4`}
-                        aria-label="Construction progress at ArtVo Cameron dated 2 September 2026"
-                      />
-                      <figcaption>
-                        <strong>From the ground up</strong>
-                        <span>Construction · 02 Sep 2026</span>
-                      </figcaption>
-                    </motion.figure>
-                    <motion.figure
-                      className="story-frame frame-xmas"
-                      variants={settle(-4)}
-                      {...onView}
-                    >
-                      <video
-                        controls
-                        playsInline
-                        preload="none"
-                        poster={asset("christmas.jpg")}
-                        src={`${base}media/christmas.mp4`}
-                        aria-label="Christmas making-of teaser showing artists and installations"
-                      />
-                      <figcaption>
-                        <strong>Made by hand</strong>
-                        <span>Christmas making-of</span>
-                      </figcaption>
-                    </motion.figure>
-                    <motion.figure
-                      className="story-frame frame-still s-a"
-                      variants={settle(5)}
-                      {...onView}
-                    >
-                      <img
-                        src={asset("storybook.jpg")}
-                        alt="Fairytale carriage glowing at night — proposed lighting concept"
-                        width="1920"
-                        height="1080"
-                        loading="lazy"
-                      />
-                      <figcaption>
-                        <strong>Fairytale</strong>
-                        <span>Lighting concept</span>
-                      </figcaption>
-                    </motion.figure>
-                    <motion.figure
-                      className="story-frame frame-still s-b"
-                      variants={settle(-3)}
-                      {...onView}
-                    >
-                      <img
-                        src={asset("pavilion.jpg")}
-                        alt="The Pavilion outlined in warm light — proposed lighting concept"
-                        width="1920"
-                        height="1080"
-                        loading="lazy"
-                      />
-                      <figcaption>
-                        <strong>The Pavilion</strong>
-                        <span>Lighting concept</span>
-                      </figcaption>
-                    </motion.figure>
+                    <div className="pgf-cell frame-film" data-tilt="-1.5">
+                      <motion.figure
+                        className="story-frame"
+                        variants={settle(-1.5)}
+                        {...onView}
+                      >
+                        <video
+                          controls
+                          playsInline
+                          preload="none"
+                          poster={asset("whale.jpg")}
+                          aria-label="Moonlight Garden lighting concept film"
+                          src={`${base}media/after-dark.mp4`}
+                        />
+                        <figcaption>
+                          <strong>After dark, imagined</strong>
+                          <span>Lighting concept film</span>
+                        </figcaption>
+                      </motion.figure>
+                    </div>
+                    <div className="pgf-cell frame-build" data-tilt="2.5">
+                      <motion.figure
+                        className="story-frame"
+                        variants={settle(2.5)}
+                        {...onView}
+                      >
+                        <video
+                          controls
+                          playsInline
+                          preload="none"
+                          poster={asset("making.jpg")}
+                          src={`${base}media/the-making.mp4`}
+                          aria-label="Construction progress at ArtVo Cameron dated 2 September 2026"
+                        />
+                        <figcaption>
+                          <strong>From the ground up</strong>
+                          <span>Construction · 02 Sep 2026</span>
+                        </figcaption>
+                      </motion.figure>
+                    </div>
+                    <div className="pgf-cell frame-xmas" data-tilt="-4">
+                      <motion.figure
+                        className="story-frame"
+                        variants={settle(-4)}
+                        {...onView}
+                      >
+                        <video
+                          controls
+                          playsInline
+                          preload="none"
+                          poster={asset("christmas.jpg")}
+                          src={`${base}media/christmas.mp4`}
+                          aria-label="Christmas making-of teaser showing artists and installations"
+                        />
+                        <figcaption>
+                          <strong>Made by hand</strong>
+                          <span>Christmas making-of</span>
+                        </figcaption>
+                      </motion.figure>
+                    </div>
+                    <div className="pgf-cell s-a" data-tilt="5">
+                      <motion.figure
+                        className="story-frame"
+                        variants={settle(5)}
+                        {...onView}
+                      >
+                        <img
+                          src={asset("storybook.jpg")}
+                          alt="Fairytale carriage glowing at night — proposed lighting concept"
+                          width="1920"
+                          height="1080"
+                          loading="lazy"
+                        />
+                        <figcaption>
+                          <strong>Fairytale</strong>
+                          <span>Lighting concept</span>
+                        </figcaption>
+                      </motion.figure>
+                    </div>
+                    <div className="pgf-cell s-b" data-tilt="-3">
+                      <motion.figure
+                        className="story-frame"
+                        variants={settle(-3)}
+                        {...onView}
+                      >
+                        <img
+                          src={asset("pavilion.jpg")}
+                          alt="The Pavilion outlined in warm light — proposed lighting concept"
+                          width="1920"
+                          height="1080"
+                          loading="lazy"
+                        />
+                        <figcaption>
+                          <strong>The Pavilion</strong>
+                          <span>Lighting concept</span>
+                        </figcaption>
+                      </motion.figure>
+                    </div>
                   </div>
                 </div>
                 <div id="memories" className="memories-section">

@@ -1,0 +1,521 @@
+/* ==========================================================================
+   Scroll-linked touches on the inner pages (Discover, Astrobani, Map,
+   Visit, Business, Behind the Magic). Loaded after the legacy stylesheets
+   and film.css.
+
+   The scenes are set up in film/pages.ts. New markup carries the pgf-
+   prefix, so no legacy rule reaches it. While the film is live the page
+   carries .pgf-on: only then does a moving picture get its own layer.
+   ========================================================================== */
+
+/* A moving picture is painted once and then only moved */
+.pgf-on .pgf-settle,
+.pgf-on .pgf-drift,
+.pgf-on .pgf-sticker,
+.pgf-on .pgf-cell,
+.pgf-on .business-art,
+.pgf-on .gallery-hero .dn-image,
+.pgf-on .pgf-window .dn-image {
+  will-change: transform;
+}
+
+/* A chip that sits still over a moving picture must not blur what is
+   behind it: that would be worked out again on every frame */
+.pgf-on .gallery-hero .chip,
+.pgf-on .biz-photo .chip,
+.pgf-banner .chip {
+  backdrop-filter: none;
+  background: rgba(16, 12, 44, 0.86);
+}
+
+/* ---------- Discover ---------- */
+
+/* The ridges settle as the page starts to scroll. This box moves and
+   fades; the masked scenery inside it stays still, so its mask is painted
+   once. It takes the place the scenery had. */
+.pgf-settle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(84%, 1600px);
+  height: clamp(520px, 52vw, 890px);
+  pointer-events: none;
+}
+.pgf-settle > .discover-scenery {
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+@media (max-width: 700px) {
+  .pgf-settle {
+    width: 100%;
+    height: 600px;
+  }
+}
+
+/* The soft light that follows a mouse: one disc, moved by transform. It
+   rests where the old painted glow rested. */
+.pgf-glow {
+  position: absolute;
+  left: 80%;
+  top: 310px;
+  width: 670px;
+  height: 670px;
+  margin: -335px 0 0 -335px;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--discover-highlight) 13%, transparent),
+    transparent
+  );
+  transition: transform 0.7s var(--ease-out);
+}
+.pgf-glow.is-following {
+  transition-duration: 0.2s;
+  will-change: transform;
+}
+
+/* ---------- Astrobani ---------- */
+
+/* The hello picture's drift. Its entrance belongs to the parent, so the
+   speech bubble keeps its place inside this box. */
+.pgf-drift {
+  position: relative;
+  transform-origin: 50% 70%;
+}
+
+/* The golden trail: one stretch of the path per box, so a stretch can
+   fade in by itself. Its soft edge is a second, wider stroke: nothing here
+   is filtered. */
+.story-path .pgf-trail {
+  position: absolute;
+  overflow: visible;
+}
+/* Two routes are drawn: through the pictures where the stops zigzag, the
+   plain S where they stack. Show the one that suits. */
+.story-path .pgf-route-tall {
+  display: none;
+}
+@media (max-width: 980px) {
+  .story-path .pgf-route-wide {
+    display: none;
+  }
+  .story-path .pgf-route-tall {
+    display: block;
+  }
+}
+.pgf-trail-line {
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+.pgf-trail-under {
+  stroke: rgba(36, 22, 74, 0.25);
+  stroke-width: 10;
+  transform: translateY(3px);
+}
+[data-theme="night"] .pgf-trail-under {
+  stroke: rgba(255, 211, 107, 0.22);
+  stroke-width: 24;
+  transform: none;
+}
+.pgf-on .pgf-trail {
+  will-change: opacity;
+}
+
+/* A small Astrobani walks the trail on wide screens. She is part of the
+   map (never fixed). The line takes her across each stop's picture, so
+   she is drawn over the pictures; the words and the pose cards stay on
+   top of her. */
+.pgf-rider {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 68px;
+  height: auto;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 981px) {
+  .pgf-on .pgf-rider {
+    display: block;
+    will-change: transform, opacity;
+  }
+  .pgf-on .story-stop .stop-copy {
+    position: relative;
+    z-index: 3;
+  }
+  .pgf-on .story-stop .stop-pose {
+    z-index: 3;
+  }
+}
+
+/* ---------- Map ---------- */
+
+/* The opening unfold. A picture-only copy of the map lies over the real
+   one, opens flat, and hands over. Its slot shares the map's grid cell
+   and sticks exactly as the map does, so no script has to move it, and it
+   is never an ancestor of the map. */
+.pgf-unfold {
+  display: none;
+}
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  /* say where the two real columns go, now that a third box shares one */
+  .map-section[data-unfold] .map-layout > .map-art {
+    grid-area: 1 / 1;
+  }
+  .map-section[data-unfold] .map-layout > .map-sidebar {
+    grid-area: 1 / 2;
+  }
+  .map-section:is([data-unfold="open"], [data-unfold="land"]) .pgf-unfold {
+    display: block;
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 120px;
+    align-self: start;
+    z-index: 4;
+    pointer-events: none;
+    perspective: 1500px;
+    perspective-origin: 50% 35%;
+  }
+  /* The real map waits unseen while its copy opens. An animation holds it
+     there, so it shows by itself should the script ever fail to say so.
+     Its pins are full size from the first moment: they can be used. */
+  .map-section:is([data-unfold="wait"], [data-unfold="open"]) .map-art {
+    animation: pgf-hold 2.6s step-end;
+  }
+  .map-section:is(
+      [data-unfold="wait"],
+      [data-unfold="open"],
+      [data-unfold="done"]
+    )
+    .map-pin {
+    animation: none;
+  }
+  /* as tall as the real map: a 4:3 picture inside a 6px border */
+  .pgf-sheet {
+    position: relative;
+    height: 0;
+    padding-top: calc((100% - 12px) * 0.75 + 12px);
+    transform-style: preserve-3d;
+    transform-origin: 50% 80%;
+    /* an even hand: the site's usual ease-out would be flat in a third of
+       the time and leave the rest looking stuck */
+    animation: pgf-sheet-open 1.1s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+  /* three panels, each a window on its third of the same framed picture */
+  .pgf-fold {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--pgf-w) / 3 * var(--k));
+    /* a hair over a third: no seam between neighbours */
+    width: calc(var(--pgf-w) / 3 + 0.6px);
+    overflow: hidden;
+  }
+  .pgf-fold-0 {
+    --k: 0;
+    transform-origin: 100% 50%;
+    animation: pgf-fold-left 0.95s var(--ease-in-out) both;
+  }
+  .pgf-fold-1 {
+    --k: 1;
+  }
+  .pgf-fold-2 {
+    --k: 2;
+    width: calc(var(--pgf-w) / 3);
+    transform-origin: 0 50%;
+    animation: pgf-fold-right 0.95s var(--ease-in-out) both;
+  }
+  .pgf-face {
+    position: absolute;
+    top: 0;
+    left: calc(var(--pgf-w) / -3 * var(--k));
+    box-sizing: border-box;
+    width: var(--pgf-w);
+    height: 100%;
+    overflow: hidden;
+    border: 6px solid #fff;
+    border-radius: 36px;
+    background: #d5ecff;
+  }
+  [data-theme="night"] .pgf-face {
+    border-color: #2a1c66;
+    background: #0b0926;
+  }
+  .pgf-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* a folded panel sits in its own shade until it lies flat */
+  .pgf-fold-0::after,
+  .pgf-fold-2::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #0a0822;
+    opacity: 0;
+    animation: pgf-fold-shade 0.95s var(--ease-in-out) both;
+  }
+  /* hand over: the copy fades off the real map while the pins drop in */
+  .map-section[data-unfold="land"] .pgf-unfold {
+    animation: pgf-fade-out 0.34s ease both;
+  }
+  .map-section[data-unfold="land"] .pgf-sheet,
+  .map-section[data-unfold="land"] .pgf-fold,
+  .map-section[data-unfold="land"] .pgf-fold::after {
+    animation: none;
+  }
+  .map-section[data-unfold="land"] .map-pin {
+    animation: pgf-pin-drop 0.5s var(--ease-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 18ms + 90ms);
+  }
+}
+@keyframes pgf-hold {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+/* (no opacity here: fading a box that holds 3D panels would flatten them) */
+@keyframes pgf-sheet-open {
+  from {
+    transform: translate3d(0, 7%, 0) rotateX(50deg) rotateZ(-6deg) scale(0.86);
+  }
+}
+@keyframes pgf-fold-left {
+  from {
+    transform: rotateY(64deg);
+  }
+}
+@keyframes pgf-fold-right {
+  from {
+    transform: rotateY(-64deg);
+  }
+}
+@keyframes pgf-fold-shade {
+  from {
+    opacity: 0.4;
+  }
+}
+@keyframes pgf-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* A pin lands where it stands: it comes down on its own middle, so a
+   press aimed at it at any moment still finds it. (Small enough that no
+   pin, while large, covers the middle of its neighbour.) */
+@keyframes pgf-pin-drop {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+/* ---------- Visit ---------- */
+
+/* One banner picture under the title: a cream mat, a rounded window, and
+   the picture a little larger than the window so it can slide inside. It
+   is a wide strip, and the page closes up around it, so Visit stays about
+   as short as it was before the banner came. */
+.pgf-banner {
+  position: relative;
+  margin: 24px 0 0;
+  padding: 6px;
+  border-radius: clamp(17px, 2.5vw, 28px);
+  background: var(--cream);
+  box-shadow: 0 14px 32px #24164a24;
+}
+.pgf-window {
+  overflow: hidden;
+  aspect-ratio: 7 / 2;
+  border-radius: clamp(12px, 2vw, 22px);
+}
+.pgf-window .dn-image {
+  height: 100%;
+}
+.visit-main .pgf-banner + .facts {
+  margin-top: 24px;
+}
+main .page > section.visit-section {
+  padding-bottom: 48px;
+}
+/* Side by side, the picture's column sets the page's length. A thinner
+   strip and tighter rows keep a laptop's scroll to a few lines, so at the
+   end of the page the title and the questions still clear the header. */
+@media (min-width: 981px) {
+  .pgf-banner {
+    margin-top: 18px;
+  }
+  .visit-main .pgf-banner + .facts {
+    margin-top: 18px;
+  }
+  .visit-main .facts > div {
+    padding: 14px 0;
+  }
+  main .page > section.visit-section {
+    padding-bottom: 32px;
+  }
+}
+/* (a narrower column keeps the deeper strip: thinner, it would crop the
+   people in the picture) */
+@media (min-width: 1200px) {
+  .pgf-window {
+    aspect-ratio: 9 / 2;
+  }
+}
+/* On a phone the banner is twice as wide as tall and sits closer to its
+   neighbours, so the answers below it come sooner */
+@media (max-width: 700px) {
+  .pgf-banner {
+    margin-top: 16px;
+  }
+  .pgf-window {
+    aspect-ratio: 2 / 1;
+  }
+  .visit-main .pgf-banner + .facts {
+    margin-top: 20px;
+  }
+  .visit-section .visit-grid {
+    gap: 36px;
+  }
+  main .page > section.visit-section {
+    padding-bottom: 40px;
+  }
+}
+
+/* ---------- Business ---------- */
+
+/* The candy sticker rides in its own box, so it can travel at its own
+   speed while the picture keeps its settle-in and its shadow. */
+.pgf-sticker {
+  position: absolute;
+  left: -50px;
+  bottom: 0;
+  width: 42%;
+}
+.pgf-sticker > .biz-sticker {
+  position: static;
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .pgf-sticker {
+    left: -10px;
+    width: 40%;
+  }
+}
+/* both lean a few pixels toward a mouse; the lean eases on its own, apart
+   from the scroll transform */
+.pgf-on .business-art {
+  transition: translate 0.7s var(--ease-out);
+}
+
+/* ---------- Behind the Magic ---------- */
+
+/* Each frame sits in a cell of the contact sheet. The cell drifts with
+   the page; the frame inside keeps its own settle-in. */
+.pgf-cell {
+  position: relative;
+  min-width: 0;
+  transition: opacity 0.5s ease;
+}
+/* House lights: while a film plays, the other frames dim */
+.photo-story.pgf-lights .pgf-cell:not(.pgf-lit) {
+  opacity: 0.42;
+}
+.photo-story .pgf-cell.pgf-lit {
+  z-index: 5;
+}
+
+/* The Photo Gallery title sits on its own pale wall by day */
+[data-theme="day"] .memories-section {
+  --ink: var(--ink-c);
+  --muted: #4c3f73;
+  color: var(--ink-c);
+}
+/* The gallery wall runs on to the footer: the page's own band below it
+   would show as a strip of another colour */
+main .page > .making {
+  padding-bottom: 0;
+}
+/* A polaroid swings only while it is in view (Memories.tsx marks it) */
+.memory:not(.is-seen) .polaroid {
+  animation-play-state: paused;
+}
+/* One row of photographs: one thread, and a wall no taller than it needs */
+.memories.pgf-one-row {
+  height: clamp(384px, 34.7vw, 510px);
+}
+@media (max-width: 860px) {
+  .memories.pgf-one-row {
+    height: auto;
+  }
+}
+
+/* ---------- Phones: no small print ---------- */
+
+/* On a phone every label, chip and counter on these pages is 16px or
+   more and reading copy 18px or more. The legacy sizes were as small as
+   10px. Each selector carries its section so it outranks the old rule. */
+@media (max-width: 700px) {
+  .attractions-section .eyebrow,
+  .astrobani .eyebrow,
+  .map-section .eyebrow,
+  .attractions-section .filters button,
+  .attractions-section .count,
+  .astrobani .stop-copy small,
+  .astrobani .footnote,
+  .map-section .map-list button,
+  .map-section .map-pin .map-tip,
+  .business .door-label,
+  .business .req,
+  .business .opt,
+  .business .business-form small,
+  .making .story-frame figcaption span,
+  .making .memory-kind {
+    font-size: 16px;
+  }
+  /* wide-set capitals take room: draw them a little closer */
+  .attractions-section .eyebrow,
+  .astrobani .eyebrow,
+  .map-section .eyebrow,
+  .making .story-frame figcaption span,
+  .making .memory-kind {
+    letter-spacing: 0.04em;
+  }
+  .gallery-hero .chip,
+  .biz-photo .chip,
+  .pgf-banner .chip {
+    left: 10px;
+    top: 10px;
+    max-width: calc(100% - 20px);
+    font-size: 16px;
+    letter-spacing: 0.02em;
+  }
+  /* number badges grow with their numerals */
+  .attractions-section .map-number {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 16px;
+  }
+  .map-section .map-list button span {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  .astrobani .trail-route p,
+  .map-section .map-detail p,
+  .visit-section .facts dd,
+  .visit-section .facts a,
+  .visit-section .faq-list details p,
+  .business .shop-window p,
+  .business .business-form-intro p {
+    font-size: 18px;
+  }
+}

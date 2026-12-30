@@ -18,4 +18,3 @@ export const LEASING_EMAIL = "";
 export const WHATSAPP_NUMBER: string = "";
 export const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=Armani+Cameron+Township+Habu+Ringlet";
-export const TOWNSHIP_URL = "https://armanicameron.com.my/leisure/";

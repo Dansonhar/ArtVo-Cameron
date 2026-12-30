@@ -1,0 +1,1127 @@
+/* ==========================================================================
+   Home · the valley film: the opening and the day-to-night journey on one
+   pinned stage. Loaded after the legacy stylesheets and film.css.
+
+   Markup: home/ValleyFilm.tsx (section), home/Opening.tsx, DayNight.tsx
+   (chapters), home/valley/Stage.tsx (pictures). The clock that scrubs it is
+   home/valley/scene.ts; it writes transform and opacity and nothing else.
+   New classes are prefixed vf-. Legacy classes are kept only where the
+   markup is kept (.opening, .portals, .hero-*, .day-night).
+   ========================================================================== */
+
+/* What the journey publishes on #day-night for the tests: where the sun and
+   moon are and how much starlight there is. Registered as plain numbers
+   that do not inherit, so writing them restyles nothing below. */
+@property --sun-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 4;
+}
+@property --sun-y {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 70;
+}
+@property --moon-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 4;
+}
+@property --moon-o {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --stars {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* ------------------------------------------------------------ the numbers */
+
+.valley-film {
+  /* one hundredth of the short viewport, and the height of the stage */
+  --vf-u: 1vh;
+  --vf-stage: 100vh;
+  /* where a beat of copy holds, from the top of the screen */
+  --vf-top: calc(var(--vf-u) * 22);
+  /* The journey, in scroll. --vf-d0..2: from one chapter's beat sticking
+     to the next one's. --vf-night: how long the last beat is held before
+     the stage lets go. --vf-push: a hand-over, which starts as a beat
+     sticks. With the stage itself that is 300 short viewports on a wide
+     screen and 229 on a phone.
+     --vf-l2, --vf-l3: how far into its stretch anchor navigation lands for
+     golden hour and for moonrise, and so where the film reaches sunset and
+     the risen moon. Their beats arrive earlier than that: the golden hour
+     card is up from late afternoon until dusk, as its words say. */
+  --vf-d0: calc(var(--vf-u) * 44);
+  --vf-d1: calc(var(--vf-u) * 56);
+  --vf-d2: calc(var(--vf-u) * 50);
+  --vf-night: calc(var(--vf-u) * 50);
+  --vf-push: calc(var(--vf-u) * 10);
+  --vf-l2: calc(var(--vf-u) * 34);
+  --vf-l3: calc(var(--vf-u) * 40);
+  /* How far above an anchor the site's navigation stops: the 90px of
+     scroll-padding under the header, and 110px more when Lenis scrolls
+     (App.tsx, useParkMotion.ts). The chapters' scroll margins take it back
+     out, so both ways land on the same picture. */
+  --vf-nav: 90px;
+  /* read by the scene: 0 beats cross-fade in place, 1 cards push each
+     other sideways, 2 cards leave and enter by the near edge */
+  --vf-beat: 0;
+  /* the arc of the sun and the moon, in percent of the stage */
+  --vf-horizon: 70;
+  --vf-rise: 56;
+  --vf-moon-rise: 56;
+  --vf-spread: 46;
+  /* narrow: the moon climbs between the copy and the photo, not behind the copy */
+  --vf-moon-spread: 13;
+  /* how far the valley is pushed in by nightfall */
+  --vf-zoom: 0.07;
+  /* 1: the headline and portals ease back as the opening leaves */
+  --vf-hero-moves: 0;
+  /* the painting as the opening frames it, and the sky above it */
+  --vf-hh: calc(max(104vw, 820px) * 640 / 1493);
+  --vf-env: clamp(420px, 56vw, 820px);
+  /* the cloud fringe along the opening's lower edge */
+  --vf-fringe: clamp(72px, 10vw, 150px);
+  --vf-pad-b: 190px;
+  background: none;
+}
+@supports (height: 1svh) {
+  .valley-film {
+    --vf-u: 1svh;
+    --vf-stage: 100lvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .valley-film {
+    --vf-nav: 200px;
+    --vf-hero-moves: 1;
+  }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .valley-film {
+    --vf-beat: 2;
+  }
+}
+@media (max-width: 900px) {
+  .valley-film {
+    --vf-beat: 1;
+    --vf-top: 88px;
+    --vf-d0: calc(var(--vf-u) * 22);
+    --vf-d1: calc(var(--vf-u) * 39);
+    --vf-d2: calc(var(--vf-u) * 39);
+    --vf-night: calc(var(--vf-u) * 29);
+    --vf-push: calc(var(--vf-u) * 9);
+    --vf-l2: calc(var(--vf-u) * 30);
+    --vf-l3: calc(var(--vf-u) * 24);
+    /* sun and moon keep to the band of sky between the cards and the ridge */
+    --vf-horizon: 74;
+    --vf-rise: 22;
+    --vf-moon-rise: 10;
+    --vf-spread: 40;
+    --vf-moon-spread: 40;
+    --vf-zoom: 0.04;
+  }
+}
+@media (max-width: 860px) {
+  .valley-film {
+    --vf-pad-b: 164px;
+  }
+}
+
+/* Measured, never seen (scene.ts): its height is the room a beat may take
+   under the header and above the dock, its padding the length of a
+   hand-over. */
+.vf-room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: max(
+    0px,
+    calc(var(--vf-u) * 100 - var(--vf-top) - var(--safe-bottom))
+  );
+  padding-top: var(--vf-push);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ============================================================== the stage */
+
+/* 1 · sky: one still plate per time of day; the scene cross-fades two */
+.vf-sky,
+.vf-plate {
+  position: absolute;
+  inset: 0;
+}
+.vf-plate {
+  opacity: 0;
+}
+.vf-plate:first-child {
+  opacity: 1;
+}
+/* (only the plate that is fading in is a layer of its own) */
+.vf-plate.is-live {
+  will-change: opacity;
+}
+
+/* 2 · stars: the scene fades the wrapper, one inner layer twinkles */
+.vf-stars {
+  position: absolute;
+  inset: 0 0 32%;
+  opacity: 0;
+  will-change: opacity;
+}
+.vf-stars-a,
+.vf-stars-b {
+  position: absolute;
+  inset: 0;
+}
+.vf-stars-a {
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 28% 8%, #fff 50%, transparent 52%),
+    radial-gradient(2px 2px at 44% 22%, #ffe9a8 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 63% 12%, #fff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 77% 26%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 88% 9%, #fff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 6% 38%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 93% 40%, #ffe9a8 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 54% 36%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 36% 44%, #fff 50%, transparent 52%);
+}
+.vf-stars-b {
+  background-image:
+    radial-gradient(1.3px 1.3px at 18% 30%, #fff 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 40% 6%, #fff 50%, transparent 52%),
+    radial-gradient(1.7px 1.7px at 58% 24%, #ffe9a8 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 70% 6%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 84% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 97% 28%, #fff 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 24% 52%, #fff 50%, transparent 52%);
+}
+/* (.is-on: there is starlight; the loop does not run by day) */
+.vf-stars.is-on .vf-stars-b {
+  animation: vf-twinkle 3.5s ease-in-out infinite alternate;
+}
+@keyframes vf-twinkle {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* … and the glow on the horizon where the sun rises and sets */
+.vf-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 110vw;
+  height: 60%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 176, 96, 0.8),
+    rgba(255, 128, 128, 0.32) 45%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* 3 · sun and moon: discs of a fixed size, carried along their arc */
+.vf-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.vf-sun {
+  --vf-size: clamp(54px, 5.6vw, 84px);
+}
+.vf-moon {
+  --vf-size: clamp(44px, 4.6vw, 68px);
+}
+.vf-disc,
+.vf-halo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--vf-size);
+  height: var(--vf-size);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.vf-disc-high {
+  background: radial-gradient(
+    circle at 42% 40%,
+    #fffdf3 0 24%,
+    #fff2b8 62%,
+    #ffd66b 100%
+  );
+  box-shadow: 0 0 34px 6px rgba(255, 214, 120, 0.55);
+}
+/* the low sun: a warmer disc faded in over the pale one */
+.vf-disc-low {
+  background: radial-gradient(
+    circle at 42% 40%,
+    #fff3d4 0 20%,
+    #ffc46a 58%,
+    #ff9a52 100%
+  );
+  box-shadow: 0 0 40px 8px rgba(255, 166, 92, 0.6);
+  opacity: 0;
+  will-change: opacity;
+}
+.vf-sun .vf-halo {
+  width: calc(var(--vf-size) * 4.6);
+  height: calc(var(--vf-size) * 4.6);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 230, 150, 0.55),
+    rgba(255, 196, 110, 0.18) 50%,
+    transparent
+  );
+}
+.vf-moon .vf-disc {
+  background:
+    radial-gradient(
+      circle at 34% 38%,
+      rgba(208, 178, 112, 0.5) 0 9%,
+      transparent 10%
+    ),
+    radial-gradient(
+      circle at 62% 62%,
+      rgba(208, 178, 112, 0.42) 0 12%,
+      transparent 13%
+    ),
+    radial-gradient(
+      circle at 60% 28%,
+      rgba(208, 178, 112, 0.38) 0 6%,
+      transparent 7%
+    ),
+    radial-gradient(circle at 40% 38%, #fffbea, #ffeaa8 68%, #f1cf7a);
+  box-shadow: 0 0 30px 4px rgba(255, 228, 150, 0.45);
+}
+.vf-moon .vf-halo {
+  width: calc(var(--vf-size) * 5);
+  height: calc(var(--vf-size) * 5);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 232, 160, 0.32),
+    rgba(190, 170, 255, 0.12) 55%,
+    transparent
+  );
+}
+
+/* 4 · the opening's own sky (Celestial), day or night with the site theme.
+   The scene fades this wrapper out as the opening leaves; the sky inside
+   keeps its own sunrise and sunset. Below it lies the colour of the site,
+   as it always has: the two veils fade the sky's lower edge into it (they
+   stand in for the mask the sky used to wear) and cross-fade with the
+   theme. */
+.vf-theme {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+.vf-theme .celestial-environment {
+  /* a little wider than the screen: it leans with the pointer */
+  inset: 0 -20px auto;
+  height: var(--vf-env);
+}
+.vf-theme::before,
+.vf-theme::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: opacity var(--theme-dur) ease;
+}
+.vf-theme::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 246, 230, 0) calc(var(--vf-env) * 0.8),
+    #fff6e6 var(--vf-env)
+  );
+}
+.vf-theme::after {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 13, 52, 0) calc(var(--vf-env) * 0.8),
+    #100d34 var(--vf-env)
+  );
+  opacity: 0;
+}
+[data-theme="night"] .vf-theme::before {
+  opacity: 0;
+}
+[data-theme="night"] .vf-theme::after {
+  opacity: 1;
+}
+/* out of sight: nothing to paint and no star left twinkling */
+.vf-theme.is-away {
+  visibility: hidden;
+}
+.vf-theme.is-away .celestial-twinkle {
+  animation-play-state: paused;
+}
+
+/* 5 · the valley: one box in the painting's proportions, standing on the
+   lower edge of the stage. The scene moves and scales the box and fades
+   the pictures inside it. Wide enough that the phone frames (the middle
+   52% of the painting) still cover a phone's screen. */
+.vf-valley {
+  --vf-vw: max(104vw, 820px, 126vh);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--vf-vw);
+  margin-left: calc(var(--vf-vw) / -2);
+  aspect-ratio: 1493 / 640;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+@supports (height: 1lvh) {
+  .vf-valley {
+    --vf-vw: max(104vw, 820px, 126lvh);
+  }
+}
+/* Narrow screens: a larger painting, so its ridge rises to just under the
+   cards rather than leaving a band of bare sky between them. */
+@media (max-width: 900px) {
+  .vf-valley {
+    --vf-vw: max(104vw, 820px, 140vh);
+  }
+  @supports (height: 1lvh) {
+    .vf-valley {
+      --vf-vw: max(104vw, 820px, 140lvh);
+    }
+  }
+}
+@media (max-width: 599px) {
+  .vf-valley {
+    --vf-vw: max(192vw, 820px, 140vh);
+  }
+  @supports (height: 1lvh) {
+    .vf-valley {
+      --vf-vw: max(192vw, 820px, 140lvh);
+    }
+  }
+}
+.vf-val {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  will-change: opacity;
+}
+.vf-val-film,
+.vf-val-night {
+  opacity: 0;
+}
+[data-theme="night"] .vf-val-night {
+  /* (before the scene's first frame: the theme's painting) */
+  opacity: 1;
+}
+/* 6 · mist lying across the middle of the valley */
+.vf-mist {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  top: 42%;
+  height: 34%;
+  background:
+    radial-gradient(closest-side, #fff, transparent) 0 50% / 34% 100% repeat-x,
+    radial-gradient(closest-side, #fff, transparent) 8% 75% / 17% 60% repeat-x;
+  opacity: 0;
+  will-change: opacity;
+}
+/* … and the warmth of golden hour over sky and valley alike */
+.vf-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 176, 92, 0) 18%,
+    rgba(255, 158, 84, 0.34) 58%,
+    rgba(255, 112, 96, 0.3) 100%
+  );
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* 7 · the Hobbit House in a framed window (wide screens). It keeps clear
+   of the western sky, where the sun goes down, and on a short screen it
+   takes at most about half the height, so the ridges stay in view. */
+.vf-window {
+  position: absolute;
+  top: var(--vf-top);
+  right: max(36px, 16vw);
+  width: min(
+    36vw,
+    560px,
+    calc((var(--vf-u) * 100 - var(--vf-top)) * 0.55 * 16 / 10.5)
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.vf-window-frame {
+  position: relative;
+  aspect-ratio: 16 / 10.5;
+  overflow: hidden;
+  border: 8px solid #fff;
+  border-radius: 40px;
+  background: #120f33;
+  box-shadow: 0 40px 80px rgba(20, 12, 60, 0.3);
+}
+.vf-window-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vf-win-night {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+/* the lamps: their own layer over both pictures, lit as dusk falls */
+.vf-win-lamps {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+.vf-lamp {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  margin: -40px 0 0 -40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 230, 150, 0.62),
+    rgba(255, 200, 90, 0.2) 45%,
+    transparent 70%
+  );
+}
+.vf-win-golden {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 170, 70, 0.55),
+    rgba(255, 90, 110, 0.34)
+  );
+  opacity: 0;
+  will-change: opacity;
+}
+/* (the window moves and its pictures fade: its label must not blur them) */
+.vf-window .chip {
+  top: auto;
+  bottom: 26px;
+  left: 26px;
+  background: rgba(16, 12, 44, 0.84);
+  backdrop-filter: none;
+}
+
+/* ============================================================ the opening */
+
+/* See-through: the sky and the valley behind it are the stage's. */
+.valley-film .opening {
+  padding-bottom: var(--vf-pad-b) !important;
+}
+/* the portals and the mist they stand in */
+.vf-lower {
+  position: relative;
+  display: flow-root;
+}
+/* The mist: a band of the site's colour under the portals, right across
+   the screen. Its top is soft and lies where the old painting's mist did
+   (70% of the way down the painting, which the scene hangs from it); its
+   lower edge thins out under the cloud fringe. Two colours, cross-faded
+   with the theme. */
+.vf-ground {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  top: calc(var(--vf-hh) * 0.28);
+  bottom: calc(var(--vf-pad-b) * -1);
+  pointer-events: none;
+}
+@media (min-width: 1100px) {
+  /* wide screens: the ridge keeps to the old horizon line, 55% of the way
+     down the opening's sky, however short the headline block is (--vf-he
+     is that block's height: padding, logo, one-line headline, lede) */
+  .vf-ground {
+    --vf-he: calc(
+      118px + clamp(220px, 19vw, 320px) * 0.4514 + 14px +
+        clamp(66px, 6vw, 108px) * 1.04 + 18px + clamp(19px, 1.8vw, 24px) * 1.6
+    );
+    top: max(
+      calc(var(--vf-hh) * 0.28),
+      calc(var(--vf-env) * 0.55 + var(--vf-hh) * 0.38 - var(--vf-he))
+    );
+  }
+}
+.vf-ground::before,
+.vf-ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--theme-dur) ease;
+}
+.vf-ground::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 246, 230, 0) 0,
+    rgba(255, 246, 230, 0.55) calc(var(--vf-hh) * 0.16),
+    #fff6e6 calc(var(--vf-hh) * 0.3),
+    #fff6e6 calc(100% - var(--vf-fringe) * 0.9),
+    rgba(255, 246, 230, 0) calc(100% - var(--vf-fringe) * 0.25)
+  );
+}
+.vf-ground::after {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 13, 52, 0) 0,
+    rgba(16, 13, 52, 0.55) calc(var(--vf-hh) * 0.16),
+    #100d34 calc(var(--vf-hh) * 0.3),
+    #100d34 calc(100% - var(--vf-fringe) * 0.9),
+    rgba(16, 13, 52, 0) calc(100% - var(--vf-fringe) * 0.25)
+  );
+  opacity: 0;
+}
+[data-theme="night"] .vf-ground::before {
+  opacity: 0;
+}
+[data-theme="night"] .vf-ground::after {
+  opacity: 1;
+}
+
+/* The fringe: cloud cut-outs hung upside down from the mist's lower edge,
+   so the band ends in cloud and lifts off the valley as it scrolls away. */
+.vf-fringe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  height: calc(var(--vf-fringe) * 1.24);
+  pointer-events: none;
+}
+.vf-puff {
+  position: absolute;
+  top: 0;
+  max-width: none;
+  height: auto;
+  transform: scaleY(-1);
+  opacity: 0.96;
+}
+.vf-p1 {
+  left: -9%;
+  width: calc(var(--vf-fringe) * 3.1);
+}
+.vf-p2 {
+  left: 14%;
+  top: 4%;
+  width: calc(var(--vf-fringe) * 3.4);
+}
+.vf-p3 {
+  left: 39%;
+  top: -4%;
+  width: calc(var(--vf-fringe) * 2.9);
+}
+/* (the same two cut-outs again, turned round) */
+.vf-p4 {
+  left: 60%;
+  top: 6%;
+  width: calc(var(--vf-fringe) * 3.3);
+  transform: scale(-1, -1);
+}
+.vf-p5 {
+  right: -10%;
+  top: -2%;
+  width: calc(var(--vf-fringe) * 3);
+  transform: scale(-1, -1);
+}
+/* At night the bank is as dark as the mist it hangs from. (A filter is
+   safe here: these pictures never move or change, so it is worked out once.
+   It switches with the theme rather than easing: a filter is never
+   animated.) */
+[data-theme="night"] .vf-puff {
+  filter: brightness(0.2) sepia(1) hue-rotate(200deg) saturate(2.4);
+}
+/* the planting stands in the cloud tops rather than on the screen's edge
+   (and is that much shorter, so its leaves reach no higher than before) */
+.valley-film .hero-foreground {
+  bottom: calc(var(--vf-fringe) * 0.8);
+  height: calc(clamp(180px, 22vw, 340px) - var(--vf-fringe) * 0.8);
+}
+@media (max-width: 860px) {
+  .valley-film .hero-foreground {
+    height: calc(150px - var(--vf-fringe) * 0.8);
+  }
+}
+
+/* Clouds at night are dimmed by opacity alone: a filter on a drifting layer
+   is redone on every frame. */
+.valley-film .sky-cloud-img,
+.valley-film .curtain {
+  filter: none;
+}
+[data-theme="night"] .valley-film .sky-cloud-img {
+  opacity: 0.28;
+}
+
+/* Loops: a dozen at most while the opening is on screen, every one a
+   transform or an opacity. The rest of the legacy set stands still … */
+.valley-film .hero-clouds .c3,
+.valley-film .leaf:is(.lf-2, .lf-3),
+.valley-film .bloom,
+.valley-film .bf-2 .wing,
+.valley-film .portal-night .portal-image::after,
+.valley-film .night-sky i,
+.valley-film .sway:not(.sw-1) {
+  animation: none;
+}
+/* … the night portal's stars twinkle as one group, not star by star … */
+.vf-nstars {
+  position: absolute;
+  inset: 0;
+}
+.vf-ns-0 {
+  animation: vf-glimmer 2.6s ease-in-out infinite;
+}
+@keyframes vf-glimmer {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* … and all of them rest once the opening has scrolled away (.vf-away is
+   set by the scene; App's own observer only sees whole sections) */
+.valley-film .opening.vf-away *,
+.valley-film .opening.vf-away *::before,
+.valley-film .opening.vf-away *::after {
+  animation-play-state: paused !important;
+}
+
+/* ============================================================ the journey */
+
+/* Chapters are rows of a grid, each a stretch of scroll. A chapter's box
+   runs on under the following rows for one more screen, so its beat is
+   still held in place while the next one arrives and the two can hand
+   over. Nothing is pulled up with negative margins and no height comes
+   from script. */
+.valley-film .day-night {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    var(--vf-d0) var(--vf-d1) var(--vf-d2) var(--vf-night)
+    calc(var(--vf-stage) - var(--vf-top));
+  /* (the first beat reaches its place as the opening's last edge leaves) */
+  padding: var(--vf-top) 0 0 !important;
+  overflow-x: clip;
+  background: none;
+  /* anchor navigation lands with the opening just gone … */
+  scroll-margin-top: calc(var(--vf-nav) * -1);
+}
+.vf-chapter {
+  --ink: var(--ink-c);
+  --muted: #3a2d63;
+  --eyebrow: #6a24b8;
+  --accent: var(--pink-deep);
+  --focus: #6a2ad6;
+  /* how far past the point where its beat sticks navigation lands */
+  --vf-land: var(--vf-push);
+  grid-column: 1;
+  align-self: start;
+  height: calc(100% + var(--vf-stage) - var(--vf-top));
+  color: var(--ink);
+  /* … and for a chapter with its beat in place (see --vf-l2 above) */
+  scroll-margin-top: calc(var(--vf-top) - var(--vf-land) - var(--vf-nav));
+}
+.vf-ch-intro {
+  grid-row: 1;
+}
+.vf-ch-day {
+  grid-row: 2;
+}
+.vf-ch-dusk {
+  --vf-land: var(--vf-l2);
+  grid-row: 3;
+}
+/* The last chapter is its beat and the hold after it, no more: when the
+   stage lets go the beat leaves with it, as one picture. (The hold is
+   content, not padding: a sticky beat keeps inside the content box.) */
+.vf-ch-night {
+  --vf-land: var(--vf-l3);
+  grid-row: 4 / 6;
+  height: auto;
+}
+.vf-ch-night::after {
+  content: "";
+  display: block;
+  height: var(--vf-night);
+}
+/* dusk and night: light words */
+.vf-ch-dusk,
+.vf-ch-night {
+  --ink: var(--cream);
+  --muted: #e6defc;
+  --eyebrow: var(--glow);
+  --accent: var(--glow);
+  --focus: #ffd84d;
+}
+
+/* A beat: the chapter's copy, held under the header (film.css .beat) */
+.vf-beat {
+  --beat-top: var(--vf-top);
+  width: min(40vw, 540px);
+  margin-left: max(36px, calc(50vw - 614px));
+}
+.vf-card {
+  position: relative;
+  z-index: 0;
+  will-change: opacity;
+}
+/* Wide screens: the words lie on a soft, still plate of haze. Cream by
+   day, indigo from dusk on. */
+.vf-card::before {
+  content: "";
+  position: absolute;
+  inset: -64px -18% -72px -22%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 248, 235, 0.9),
+    rgba(255, 248, 235, 0.7) 55%,
+    rgba(255, 248, 235, 0)
+  );
+  pointer-events: none;
+}
+.vf-ch-dusk .vf-card::before,
+.vf-ch-night .vf-card::before {
+  background: radial-gradient(
+    closest-side,
+    rgba(34, 22, 92, 0.84),
+    rgba(34, 22, 92, 0.6) 55%,
+    rgba(34, 22, 92, 0)
+  );
+}
+.vf-card .section-title {
+  max-width: none;
+  margin: 0 0 22px;
+}
+.vf-card .section-title h2 {
+  margin: 0;
+  font-size: clamp(46px, 5.4vw, 86px);
+}
+.vf-card h3 {
+  margin: 14px 0;
+  font-size: clamp(30px, 3.2vw, 46px);
+}
+.vf-card p {
+  max-width: 44ch;
+  font-size: 18px;
+  color: var(--muted);
+}
+.vf-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--eyebrow);
+}
+.vf-card .vf-hint {
+  font-size: 15px;
+  font-weight: 600;
+}
+.vf-hint::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 34px;
+  margin: 10px 0 0 12px;
+  background: linear-gradient(var(--ink), transparent);
+  transform-origin: top;
+}
+/* (.is-hinting: the title's beat is on screen) */
+.is-hinting .vf-hint::after {
+  animation: hint-line 2.4s var(--ease-in-out) infinite;
+}
+
+/* The chapter's photo in the flow: phones, tablets and the static layout.
+   Wide pinned screens show the stage's window instead. */
+.vf-snap {
+  display: none;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 24px;
+  background: #120f33;
+  aspect-ratio: 16 / 9;
+}
+.vf-snap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+.vf-snap .chip {
+  top: auto;
+  bottom: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  border-radius: 16px;
+  background: rgba(16, 12, 44, 0.84);
+  line-height: 1.25;
+  /* (it sits on a picture that slides: no blur to redo) */
+  backdrop-filter: none;
+}
+
+/* ---------- Phones, tablets and every touch screen: opaque cards ----------
+   Copy is never faded by scroll here. A card holds its place under the
+   header and the next one pushes it off sideways. */
+@media (max-width: 900px), (pointer: coarse) {
+  .vf-card {
+    padding: 22px 24px 24px;
+    border-radius: 28px;
+    background: #fff9ee;
+    box-shadow: 0 14px 34px rgba(20, 12, 60, 0.2);
+    will-change: transform;
+  }
+  .vf-ch-dusk .vf-card,
+  .vf-ch-night .vf-card {
+    background: #191350;
+  }
+  .vf-card::before {
+    display: none;
+  }
+  .vf-card .section-title {
+    margin-bottom: 12px;
+  }
+  .vf-hint::after {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  /* The beat is the card and, under it, the chapter's photo. Together they
+     keep to the upper 60% of the screen, so the valley below is never
+     covered: the photo gives up height first (it is cropped, not shrunk). */
+  .vf-beat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(100% - 28px, 520px);
+    max-height: calc(var(--vf-u) * 60 - var(--vf-top));
+    margin: 0 auto;
+  }
+  .vf-card {
+    flex: none;
+    padding: 18px 20px 20px;
+    border-radius: 26px;
+  }
+  .vf-card .section-title h2 {
+    font-size: clamp(40px, 11vw, 52px);
+  }
+  .vf-card h3 {
+    margin: 8px 0 8px;
+    font-size: clamp(28px, 7.4vw, 34px);
+  }
+  /* nothing under 16px on a phone, reading copy 18px */
+  .vf-card p {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .vf-time {
+    font-size: 16px;
+    letter-spacing: 0.08em;
+  }
+  .vf-card .vf-hint {
+    font-size: 16px;
+  }
+  .vf-snap {
+    display: block;
+    flex: 0 1 auto;
+    min-height: 96px;
+    border-width: 4px;
+    border-radius: 22px;
+    box-shadow: 0 14px 34px rgba(20, 12, 60, 0.2);
+    will-change: transform;
+  }
+  .valley-film .chip {
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+  .vf-window {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  /* the portals' labels and taglines: no small print on a phone */
+  .valley-film .portal-chip {
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+  .valley-film .opening .portal-caption > span:first-child > span {
+    font-size: 18px;
+  }
+}
+
+/* ====================================================== the static layout
+   Reduced motion, or a window the beats do not fit: nothing is pinned.
+   The stage becomes a still behind the opening (the theme's sky and the
+   valley at rest) and each chapter is a block with its own sky and the
+   painted valley along its lower edge. .is-static is set by the fit guard,
+   and by ValleyFilm itself under reduced motion. */
+.valley-film.is-static > .film-col,
+.valley-film.is-static > .vf-stage {
+  grid-area: 1 / 1;
+}
+.valley-film.is-static > .vf-stage {
+  /* as tall as the column: the site's colour lies behind all of it */
+  align-self: stretch;
+  height: auto;
+}
+.valley-film.is-static
+  :is(.vf-sky, .vf-stars, .vf-glow, .vf-body, .vf-wash, .vf-mist, .vf-window) {
+  display: none;
+}
+.valley-film.is-static .vf-val-film {
+  display: none;
+}
+/* the mist ends in the first chapter's morning sky instead of thin air */
+.valley-film.is-static .vf-ground {
+  background: linear-gradient(
+    180deg,
+    rgba(116, 190, 250, 0) calc(100% - var(--vf-fringe) * 0.9),
+    #74befa calc(100% - var(--vf-fringe) * 0.25)
+  );
+}
+[data-theme="night"] .valley-film.is-static .vf-ground {
+  background: none;
+}
+.valley-film.is-static .day-night {
+  display: block;
+  padding: 0 !important;
+  scroll-margin-top: 0;
+}
+.valley-film.is-static .vf-chapter {
+  /* the painting's ridges and its forested slopes, which then melt into the
+     sky of the next chapter instead of ending on a straight line */
+  --vf-still-w: max(100vw, 820px);
+  position: relative;
+  height: auto;
+  padding: clamp(84px, 13vh, 132px) 0 calc(var(--vf-still-w) * 0.25);
+  background:
+    linear-gradient(180deg, transparent, var(--vf-still-next)) 50% 100% / 100%
+      56px no-repeat,
+    var(--vf-still-art) 50% calc(100% + var(--vf-still-w) * 0.05) /
+      var(--vf-still-w) auto no-repeat,
+    var(--vf-still-sky);
+  scroll-margin-top: 0;
+}
+/* the sky at each chapter's time of day (the palette in Sky.tsx) */
+/* (and the top of the sky that follows it) */
+.vf-ch-intro {
+  --vf-still-next: #55b4f7;
+  --vf-still-art: var(--vf-art-day);
+  --vf-still-sky: linear-gradient(180deg, #74befa 0%, #b9d9f2 56%, #ffeccf 76%);
+}
+/* (at night the first still lifts out of the dark band above it) */
+[data-theme="night"] .vf-ch-intro {
+  --vf-still-sky: linear-gradient(
+    180deg,
+    #100d34 0%,
+    #3d4590 16%,
+    #74befa 40%,
+    #b9d9f2 62%,
+    #ffeccf 80%
+  );
+}
+.vf-ch-day {
+  --vf-still-next: #6671bb;
+  --vf-still-art: var(--vf-art-day);
+  --vf-still-sky: linear-gradient(180deg, #55b4f7 0%, #9fd6ff 56%, #e9f7ff 76%);
+}
+.vf-ch-dusk {
+  --vf-still-next: #110e39;
+  --vf-still-art: var(--vf-art-day);
+  --vf-still-sky: linear-gradient(180deg, #6671bb 0%, #e69999 56%, #ffb26e 76%);
+}
+.vf-ch-night {
+  --vf-still-next: transparent;
+  --vf-still-art: var(--vf-art-night);
+  --vf-still-sky: linear-gradient(180deg, #110e39 0%, #1e1757 56%, #30206f 76%);
+}
+/* golden hour warms the painted slopes */
+.valley-film.is-static .vf-ch-dusk::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--vf-still-w) * 0.24);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 150, 80, 0),
+    rgba(255, 132, 84, 0.4) calc(100% - 56px),
+    rgba(255, 132, 84, 0)
+  );
+  pointer-events: none;
+}
+.valley-film.is-static .vf-beat {
+  display: grid;
+  grid-template-columns: min(40vw, 540px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  width: min(100% - 72px, 1228px);
+  max-height: none;
+  margin: 0 auto;
+}
+.valley-film.is-static .vf-card {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.valley-film.is-static .vf-snap {
+  display: block;
+  justify-self: end;
+  width: min(100%, 600px);
+  transform: none !important;
+}
+.valley-film.is-static .vf-hint::after,
+.valley-film.is-static .vf-ch-night::after {
+  display: none;
+}
+@media (max-width: 900px) {
+  .valley-film.is-static .vf-chapter {
+    padding-top: 40px;
+  }
+  .valley-film.is-static .vf-ch-intro {
+    padding-top: 56px;
+  }
+  .valley-film.is-static .vf-beat {
+    display: flex;
+    width: min(100% - 28px, 520px);
+  }
+  .valley-film.is-static .vf-snap {
+    flex: none;
+    width: 100%;
+  }
+}

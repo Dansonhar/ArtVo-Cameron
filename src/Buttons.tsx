@@ -2,9 +2,7 @@
  * The park's button family. Each important action is an object that belongs
  * in Moonlight Garden, and each moves in its own way:
  *   TicketButton   a golden admission ticket: shimmer, stub tilt, punch
- *   CompassButton  an adventure compass: turns, needle dips, path appears
  *   ShopSign       a hanging shop sign: swings, awning lifts, window glows
- *   MapButton      a folded treasure map: unfolds, route draws, pin drops
  *   DiscoverLink   hand-drawn underline: label rolls, line redraws
  *   SkySwitch      a tiny landscape: sun and moon travel with the sky
  *   SaveStar       a star souvenir: burst of stars when collected
@@ -98,44 +96,6 @@ export function TicketButton({
 
 /* ---------------- 02 · Adventure compass ---------------- */
 
-export function CompassButton({
-  children,
-  ...rest
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { children: string }) {
-  return (
-    <a className="compass-btn" {...rest}>
-      <span className="compass" aria-hidden="true">
-        <svg viewBox="0 0 64 64">
-          <circle className="compass-face" cx="32" cy="32" r="27" />
-          <g className="compass-ticks">
-            {Array.from({ length: 16 }, (_, i) => (
-              <line
-                key={i}
-                x1="32"
-                y1={i % 4 ? 8.5 : 7}
-                x2="32"
-                y2={i % 4 ? 11 : 13}
-                transform={`rotate(${i * 22.5} 32 32)`}
-              />
-            ))}
-          </g>
-          <g className="compass-needle">
-            <path className="needle-s" d="M32 54 26.5 32h11Z" />
-            <path className="needle-n" d="M32 10l5.5 22h-11Z" />
-            <circle cx="32" cy="32" r="3.2" />
-          </g>
-        </svg>
-      </span>
-      <span className="compass-label">
-        <Rolling>{children}</Rolling>
-      </span>
-      <svg className="compass-trail" viewBox="0 0 24 70" aria-hidden="true">
-        <path d="M12 2c-8 12 8 20 0 32s8 20 0 32" />
-      </svg>
-    </a>
-  );
-}
-
 /* ---------------- 03 · Hanging shop sign ---------------- */
 
 export function ShopSign({
@@ -182,34 +142,6 @@ export function ShopSign({
 }
 
 /* ---------------- 04 · Folded treasure map ---------------- */
-
-export function MapButton({
-  children,
-  className = "",
-  ...rest
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { children: string }) {
-  return (
-    <a className={`map-btn ${className}`} {...rest}>
-      <span className="fold-map" aria-hidden="true">
-        <span className="fold f1" />
-        <span className="fold f2" />
-        <span className="fold f3" />
-        <svg viewBox="0 0 60 40">
-          <path
-            className="map-route"
-            d="M6 32c8-2 10-14 20-12s10 10 18 4 6-14 10-16"
-          />
-          <path
-            className="map-pin-drop"
-            d="M54 4c-3.3 0-6 2.6-6 5.8C48 14 54 20 54 20s6-6 6-10.2C60 6.6 57.3 4 54 4Z"
-            transform="translate(-2 -3) scale(.9)"
-          />
-        </svg>
-      </span>
-      <Rolling>{children}</Rolling>
-    </a>
-  );
-}
 
 /* ---------------- 05 · Discover more ---------------- */
 

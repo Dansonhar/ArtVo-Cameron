@@ -11,7 +11,9 @@
     "assets": "node scripts/prepare-assets.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "media": "node scripts/prepare-media.mjs"
+    "media": "node scripts/prepare-media.mjs",
+    "frames": "node scripts/extract-frames.mjs",
+    "derive": "node scripts/derive-images.mjs"
   },
   "repository": {
     "type": "git",

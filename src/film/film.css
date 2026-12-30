@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Scroll film: tokens and layout primitives for scroll scenes.
+   Loaded after the legacy stylesheets. The engine that scrubs these scenes
+   is src/film/clock.ts; this file only pins and stacks.
+   ========================================================================== */
+
+:root {
+  /* Room the fixed header takes at the top of the screen */
+  --safe-top: 96px;
+  /* Room the Tickets dock and the WhatsApp float take at the bottom: they
+     sit in that band on phones and tablets only */
+  --safe-bottom: 0px;
+}
+@media (max-width: 900px) {
+  :root {
+    --safe-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The legacy rule `main .page > section` pads every section and eases its
+   colours. A film scene does neither. */
+main .page > section.film-section.film-section {
+  padding: 0;
+  transition: none;
+}
+
+/* A scene: one grid cell shared by the text column and the pinned stage.
+   The column comes first in the DOM, so words precede pictures for
+   assistive technology and focus follows reading order. Its height is the
+   length of the scene. */
+.film {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.film > .film-col,
+.film > .film-stage {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* Every heading, link and beat of copy lives here, in normal flow */
+.film > .film-col {
+  position: relative;
+  z-index: 1;
+}
+/* Pictures only: stays on screen for the length of the scene */
+.film > .film-stage {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  align-self: start;
+  height: 100vh;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+@supports (height: 100lvh) {
+  /* the tall viewport: nothing shows beneath the stage while a phone's
+     browser bars slide away (the clock's frame.vh is this height) */
+  .film > .film-stage {
+    height: 100lvh;
+  }
+}
+
+/* Inside the stage: the part of the screen that is always in view (the
+   short viewport), less the header above and the dock below. Lay out here
+   anything that must never be covered or cut off. */
+.film-safe {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: var(--safe-top) 0 var(--safe-bottom);
+}
+@supports (height: 100svh) {
+  .film-safe {
+    height: 100svh;
+  }
+}
+
+/* A beat of copy that holds its place while its (taller) parent scrolls
+   by. --beat-top says where; a scene fades it in and out with opacity. */
+.beat {
+  position: sticky;
+  top: var(--beat-top, var(--safe-top));
+}
+/* a link reached by keyboard is never left faded out by a scrub */
+.beat:focus-within {
+  opacity: 1 !important;
+}
+
+/* Static mode: the content does not fit a pinned stage (.is-static, set
+   by the fit guard in fit.ts) or the visitor asked for reduced motion.
+   Nothing sticks: the stage takes its natural height and follows the
+   column, and every beat is plain, fully visible text. A scene gives its
+   stage a size here (and `grid-area: 1 / 1` to keep it behind the words). */
+.film.is-static > .film-col,
+.film.is-static > .film-stage {
+  grid-area: auto;
+}
+.film.is-static > .film-stage {
+  position: relative;
+  height: auto;
+}
+.film.is-static .film-safe {
+  position: relative;
+  height: auto;
+  padding: 0;
+}
+.film.is-static .beat {
+  position: static;
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .film > .film-col,
+  .film > .film-stage {
+    grid-area: auto;
+  }
+  .film > .film-stage {
+    position: relative;
+    height: auto;
+  }
+  .film .film-safe {
+    position: relative;
+    height: auto;
+    padding: 0;
+  }
+  .film .beat {
+    position: static;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

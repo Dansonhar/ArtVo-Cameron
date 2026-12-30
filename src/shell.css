@@ -1,0 +1,162 @@
+/* The app shell's own styles (App.tsx and RouteWipe.tsx), loaded after the
+   legacy sheets. */
+
+/* ==========================================================================
+   Route wipe: two clouds meet a page that has just arrived, then part.
+   Transform and opacity only, and never in the way of a click or of focus.
+   The overlay is added on arrival and removed when the clouds have gone.
+   ========================================================================== */
+.route-wipe {
+  /* wide enough to matter on a tall phone as well as a wide screen */
+  --wipe-w: max(86vw, 120vh);
+  --wipe-o: 1;
+  position: fixed;
+  inset: 0;
+  z-index: 89; /* over the page, the dock and the menu; under the header (90) */
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+[data-theme="night"] .route-wipe {
+  --wipe-o: 0.5; /* dimmer at night */
+}
+.route-wipe-cloud {
+  position: absolute;
+  width: var(--wipe-w);
+  max-width: none;
+  /* unseen unless it is moving */
+  opacity: 0;
+  will-change: transform, opacity;
+  /* both clouds take the same time: the overlay goes when the first ends */
+  animation-duration: 450ms;
+  animation-fill-mode: both;
+}
+/* Where each cloud rests when the two meet: one high on the left, one low
+   on the right, overlapping across the middle of the screen */
+.route-wipe-l {
+  left: 15%;
+  top: 6%;
+  margin-left: calc(var(--wipe-w) / -2);
+  animation-name: route-wipe-l;
+}
+.route-wipe-r {
+  right: 15%;
+  bottom: 6%;
+  margin-right: calc(var(--wipe-w) / -2);
+  animation-name: route-wipe-r;
+}
+/* in from its own side, slowing as the clouds meet; then away, gathering
+   speed and fading as it goes */
+@keyframes route-wipe-l {
+  0% {
+    transform: translate3d(-58%, 0, 0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1);
+  }
+  42% {
+    transform: translate3d(0, 0, 0);
+    opacity: var(--wipe-o);
+    animation-timing-function: cubic-bezier(0.11, 0, 0.5, 0);
+  }
+  100% {
+    transform: translate3d(-76%, 0, 0);
+    opacity: 0;
+  }
+}
+@keyframes route-wipe-r {
+  0% {
+    transform: translate3d(58%, 0, 0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1);
+  }
+  42% {
+    transform: translate3d(0, 0, 0);
+    opacity: var(--wipe-o);
+    animation-timing-function: cubic-bezier(0.11, 0, 0.5, 0);
+  }
+  100% {
+    transform: translate3d(76%, 0, 0);
+    opacity: 0;
+  }
+}
+/* RouteWipe does not start under reduced motion; this is the backstop */
+@media (prefers-reduced-motion: reduce) {
+  .route-wipe {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   A soft plate under the header logo, once the page has scrolled. Headings
+   and pictures that pass under the transparent header then never run
+   through the logo itself, so it reads over every scene (owner rule 7).
+   Two still layers, one per tone (see useHeaderTone): only their opacity
+   changes, and only when the tone does, never while scrolling.
+   ========================================================================== */
+.float-header .hdr-center {
+  position: relative;
+  isolation: isolate;
+}
+.float-header .hdr-center::before,
+.float-header .hdr-center::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 100px;
+  margin: -50px 0 0 -130px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.float-header .hdr-center::before {
+  background: radial-gradient(
+    closest-side,
+    rgba(16, 13, 52, 0.6),
+    rgba(16, 13, 52, 0.34) 55%,
+    rgba(16, 13, 52, 0)
+  );
+}
+.float-header .hdr-center::after {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 249, 236, 0.7),
+    rgba(255, 249, 236, 0.36) 55%,
+    rgba(255, 249, 236, 0)
+  );
+}
+@media (max-width: 600px) {
+  .float-header .hdr-center::before,
+  .float-header .hdr-center::after {
+    width: 210px;
+    height: 84px;
+    margin: -42px 0 0 -105px;
+  }
+}
+.float-header[data-scrolled]:not(.menu-open)[data-tone="dark"]
+  .hdr-center::before,
+.float-header[data-scrolled]:not(.menu-open)[data-tone="light"]
+  .hdr-center::after {
+  opacity: 1;
+}
+
+/* Phones: the footer's small print is at least 16px like every other text.
+   The footer also closes up a little: at the very end of a page the docked
+   Tickets button still clears the last line, and what the footer gives back
+   lets the section above it end lower on the screen, clear of the header. */
+@media (max-width: 900px) {
+  .site-footer .footer-bottom {
+    margin-top: 16px;
+    padding-top: 16px;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    font-size: 16px;
+  }
+  /* the line under the footer logo was 9.5px: readable now, still one line */
+  .site-footer .brand small {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+}

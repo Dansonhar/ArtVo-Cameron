@@ -5,12 +5,11 @@
  *   content reveals     500–800 ms   headings, cards, masked images
  *   cinematic           800–1200 ms  day ↔ night, the sun and moon
  *   environment         slow, continuous or tied to scroll
- * Easing is always a curve: EASE_OUT to arrive, EASE_IN_OUT to travel.
+ * Easing is always a curve: EASE_OUT to arrive.
  */
 import type { Transition, Variants } from "motion/react";
 
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 
 export const T = {
   tap: 0.2,
@@ -57,7 +56,7 @@ export const group = (
   show: { transition: { delayChildren, staggerChildren: stagger } },
 });
 
-export const prefersReduced =
+const prefersReduced =
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

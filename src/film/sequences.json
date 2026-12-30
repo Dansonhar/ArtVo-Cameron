@@ -1,0 +1,38 @@
+{
+  "valley": {
+    "d": {
+      "dir": "media/seq/valley/d",
+      "count": 80,
+      "w": 1600,
+      "h": 686,
+      "cropX": 0,
+      "cropW": 1
+    },
+    "m": {
+      "dir": "media/seq/valley/m",
+      "count": 54,
+      "w": 760,
+      "h": 625,
+      "cropX": 0.23958333333333331,
+      "cropW": 0.5208333333333334
+    }
+  },
+  "moon": {
+    "d": {
+      "dir": "media/seq/moon/d",
+      "count": 80,
+      "w": 1280,
+      "h": 720,
+      "first": "media/seq/moon/first-d.webp",
+      "last": "media/seq/moon/last-d.webp"
+    },
+    "m": {
+      "dir": "media/seq/moon/m",
+      "count": 54,
+      "w": 720,
+      "h": 960,
+      "first": "media/seq/moon/first-m.webp",
+      "last": "media/seq/moon/last-m.webp"
+    }
+  }
+}

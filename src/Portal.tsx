@@ -7,6 +7,7 @@
  *   night    a moon arch; a rainbow rim glows, stars twinkle, motes rise
  * Clicking expands the picture towards the viewport before arriving.
  */
+import { useRef, useState } from "react";
 import type { ReactNode, PointerEvent as RPointerEvent } from "react";
 import {
   motion,
@@ -19,10 +20,8 @@ import { EASE_OUT, finePointer } from "./motion";
 type Kind = "gallery" | "day" | "night";
 
 /** Grow a copy of the portal picture to fill the screen, arrive, then fade. */
-export function expandFrom(from: HTMLElement, src: string, arrive: () => void) {
-  const reduce =
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    document.querySelector('[data-motion-paused="true"]');
+function expandFrom(from: HTMLElement, src: string, arrive: () => void) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce || !from.animate) return arrive();
   const r = from.getBoundingClientRect();
   const veil = document.createElement("div");
@@ -55,6 +54,16 @@ export function expandFrom(from: HTMLElement, src: string, arrive: () => void) {
     }, 160);
   };
 }
+
+const NIGHT_STARS = [
+  [18, 14],
+  [72, 10],
+  [84, 30],
+  [30, 26],
+  [56, 18],
+  [12, 40],
+  [90, 52],
+];
 
 function Butterfly({ className }: { className: string }) {
   return (
@@ -117,6 +126,8 @@ function Bloom({ className }: { className: string }) {
 export function Portal({
   kind,
   image,
+  srcSet,
+  sizes,
   label,
   title,
   tagline,
@@ -126,7 +137,10 @@ export function Portal({
   onActivate,
 }: {
   kind: Kind;
+  /** The full-size picture; smaller copies go in srcSet. */
   image: string;
+  srcSet?: string;
+  sizes?: string;
   label: string;
   title: ReactNode;
   tagline: string;
@@ -136,6 +150,15 @@ export function Portal({
   onActivate: () => void;
 }) {
   const reduce = useReducedMotion();
+  const pic = useRef<HTMLImageElement>(null);
+  // The gallery's artwork spills past its frame on hover: a second copy of
+  // the picture, asked for only once the pointer (or focus) arrives, and
+  // then the very file the frame already shows
+  const [spill, setSpill] = useState<string>();
+  const wake = () => {
+    if (kind === "gallery" && !spill)
+      setSpill(pic.current?.currentSrc || image);
+  };
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const rotateX = useSpring(rx, { stiffness: 180, damping: 18 });
@@ -147,19 +170,22 @@ export function Portal({
     const py = (e.clientY - r.top) / r.height - 0.5;
     ry.set(px * (kind === "gallery" ? 12 : 8));
     rx.set(-py * 7);
-    e.currentTarget.style.setProperty("--px", px.toFixed(3));
-    e.currentTarget.style.setProperty("--py", py.toFixed(3));
+    // (set on the picture itself: on the portal it would restyle every
+    // leaf, star and mote inside on each pointer move)
+    pic.current?.style.setProperty("--px", px.toFixed(3));
+    pic.current?.style.setProperty("--py", py.toFixed(3));
   };
-  const reset = (e: RPointerEvent<HTMLElement>) => {
+  const reset = () => {
     rx.set(0);
     ry.set(0);
-    e.currentTarget.style.setProperty("--px", "0");
-    e.currentTarget.style.setProperty("--py", "0");
+    pic.current?.style.setProperty("--px", "0");
+    pic.current?.style.setProperty("--py", "0");
   };
   const restRotate = kind === "gallery" ? -2.5 : kind === "night" ? 2.5 : 0;
   const go = (el: HTMLElement) => {
-    const pic = el.querySelector<HTMLElement>(".portal-image") ?? el;
-    expandFrom(pic, image, onActivate);
+    const from = el.querySelector<HTMLElement>(".portal-image") ?? el;
+    // the copy already on screen: the veil never waits for a download
+    expandFrom(from, pic.current?.currentSrc || image, onActivate);
   };
 
   const content = (
@@ -172,14 +198,21 @@ export function Portal({
           </span>
         )}
         <span className="portal-image">
-          <img src={image} alt="" />
+          <img
+            ref={pic}
+            src={image}
+            srcSet={srcSet}
+            sizes={sizes}
+            alt=""
+            decoding="async"
+          />
         </span>
         {kind === "gallery" && (
           <>
             <span
               className="frame-spill"
               aria-hidden="true"
-              style={{ backgroundImage: `url("${image}")` }}
+              style={spill ? { backgroundImage: `url("${spill}")` } : undefined}
             />
             <svg
               className="frame-paint"
@@ -194,23 +227,14 @@ export function Portal({
         {kind === "day" && <span className="sun-sweep" aria-hidden="true" />}
         {kind === "night" && (
           <span className="night-sky" aria-hidden="true">
-            {[
-              [18, 14],
-              [72, 10],
-              [84, 30],
-              [30, 26],
-              [56, 18],
-              [12, 40],
-              [90, 52],
-            ].map(([x, y], i) => (
-              <i
-                key={i}
-                style={{
-                  left: `${x}%`,
-                  top: `${y}%`,
-                  animationDelay: `${i * 0.37}s`,
-                }}
-              />
+            {/* two groups, two twinkles: seven stars each on a loop of
+                their own were seven layers for the compositor */}
+            {[0, 1].map((g) => (
+              <span key={g} className={`vf-nstars vf-ns-${g}`}>
+                {NIGHT_STARS.filter((_, i) => i % 2 === g).map(([x, y]) => (
+                  <i key={x} style={{ left: `${x}%`, top: `${y}%` }} />
+                ))}
+              </span>
             ))}
           </span>
         )}
@@ -273,8 +297,9 @@ export function Portal({
       stiffness: 120,
       damping: 16,
       mass: 0.9,
-      delay: 0.9 + index * 0.16,
-      opacity: { duration: 0.4, ease: EASE_OUT, delay: 0.9 + index * 0.16 },
+      delay: 0.86 + index * 0.15,
+      // every portal is solid by 1.5 s, whatever the spring is still doing
+      opacity: { duration: 0.34, ease: EASE_OUT, delay: 0.86 + index * 0.15 },
     },
     whileHover: {
       y: -14,
@@ -292,6 +317,8 @@ export function Portal({
     style: { rotateX, rotateY, transformPerspective: 1000 },
     onPointerMove: tilt,
     onPointerLeave: reset,
+    onPointerEnter: wake,
+    onFocus: wake,
   };
   return href ? (
     <motion.a

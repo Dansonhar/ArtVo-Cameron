@@ -14,15 +14,25 @@ const star = (st: (typeof STARS)[number], i: number) => (
 
 // Decorative scene: East is always left, West always right. Hidden bodies are
 // reset behind the horizon; visible bodies only ever move east-to-west.
+// It draws the sky, its stars, the sun and the moon and nothing else: the
+// valley film (home/ValleyFilm.tsx) stands the painted ridges in front.
 export function Celestial({
   night,
-  paused,
+  away,
 }: {
   night: boolean;
-  paused: boolean;
+  /**
+   * True while nobody can see this sky (the valley film has faded it out):
+   * a change of theme then lands on its end state without the 2.8 s show.
+   */
+  away?: () => boolean;
 }) {
   const scene = useRef<HTMLDivElement>(null);
   const request = useRef<(value: boolean) => void>(() => {});
+  const hidden = useRef(away);
+  useLayoutEffect(() => {
+    hidden.current = away;
+  }, [away]);
   useLayoutEffect(() => {
     const el = scene.current!;
     const sun = el.querySelector(".celestial-sun")!;
@@ -70,7 +80,7 @@ export function Celestial({
     const run = () => {
       if (busy || current === desired) return;
       const target = desired;
-      if (reduced.matches || paused) {
+      if (reduced.matches || hidden.current?.()) {
         current = target;
         finish(target);
         return;
@@ -165,7 +175,7 @@ export function Celestial({
       run();
     };
     const preference = () => {
-      if (reduced.matches || paused) {
+      if (reduced.matches) {
         timeline?.kill();
         busy = false;
         current = desired;
@@ -180,7 +190,7 @@ export function Celestial({
     };
     // The scene owns its timeline for its lifetime; later requests are queued.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused]);
+  }, []);
   useLayoutEffect(() => request.current(night), [night]);
   return (
     <div ref={scene} className="celestial-environment" aria-hidden="true">
@@ -213,27 +223,6 @@ export function Celestial({
           <circle r="20" fill="#fff4d4" />
           <circle cx="7" cy="-7" r="17" fill="#545278" />
         </g>
-        <g className="sky-cloud cloud-far" fill="#fff" opacity=".2">
-          <path d="M95 120c-18-17-47-5-47 12-25-7-35 21-10 25h135c28-4 14-34-8-28-4-30-46-36-70-9Z" />
-        </g>
-        <g className="sky-cloud cloud-near" fill="#fff" opacity=".3">
-          <path d="M740 95c-18-17-47-5-47 12-25-7-35 21-10 25h135c28-4 14-34-8-28-4-30-46-36-70-9Z" />
-        </g>
-        <path
-          className="mountain-far"
-          fill="#697691"
-          d="M0 355 120 235 205 295 350 215 490 335 670 225 790 302 910 210 1000 320V400H0Z"
-        />
-        <path
-          className="mountain-near"
-          fill="#364f64"
-          d="M0 385 140 310 280 360 430 285 550 370 720 295 860 350 1000 270V400H0Z"
-        />
-        <g className="garden-lights" fill="#ffdfa0">
-          {Array.from({ length: 15 }, (_, i) => (
-            <circle key={i} cx={35 + i * 67} cy={365 + (i % 3) * 8} r="2.5" />
-          ))}
-        </g>
       </svg>
       {/* Twinkling stars live on their own layers: fading a whole layer is
           done by the GPU, while changing circles inside the sky would
@@ -247,8 +236,6 @@ export function Celestial({
           </svg>
         </span>
       ))}
-      <span className="horizon-east">EAST</span>
-      <span className="horizon-west">WEST</span>
     </div>
   );
 }

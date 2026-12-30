@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { attachLenis, detachLenis } from "./film/clock";
 gsap.registerPlugin(ScrollTrigger);
 let scrolling: Lenis | undefined;
 export function scrollParkTo(element: HTMLElement, smooth: boolean) {
@@ -29,10 +30,9 @@ export function scrollParkToY(y: number, smooth: boolean) {
 
 // Motion/React retains ownership of existing entrances, card tilt and routes.
 // GSAP drives celestial scenery, scroll-linked map discovery and pointer depth.
-export function useParkMotion(page: string, paused: boolean) {
+export function useParkMotion(page: string) {
   useLayoutEffect(() => {
     const root = document.querySelector<HTMLElement>(".moonlight-site")!;
-    if (paused) return;
     const media = gsap.matchMedia();
     media.add(
       "(prefers-reduced-motion: no-preference) and (pointer: fine)",
@@ -48,108 +48,49 @@ export function useParkMotion(page: string, paused: boolean) {
         scrolling = lenis;
         const tick = (time: number) => lenis.raf(time * 1000);
         lenis.on("scroll", ScrollTrigger.update);
+        // scroll scenes render in the same frame Lenis moves the page
+        attachLenis(lenis);
         gsap.ticker.add(tick);
         root.dataset.motion = "ready";
         const ctx = gsap.context(() => {
-          if (page === "home") {
-            gsap.to(".celestial-environment", {
-              yPercent: 8,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".opening",
-                start: "top top",
-                end: "bottom top",
-                scrub: 0.6,
-              },
-            });
-            // (the celestial SVG mountains are hidden in the hero: the painted
-            // mountains carry the parallax, so they are not animated here)
-            // Scene 01 · Arrival: the headline lifts away, the portals settle
-            // back into the landscape and the foreground planting rises.
-            const arrival = {
-              trigger: ".opening",
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.7,
-            };
-            gsap.to(".opening .hero-head", {
-              y: -110,
-              opacity: 0.4,
-              ease: "none",
-              scrollTrigger: arrival,
-            });
-            gsap.to(".opening .portals", {
-              y: -60,
-              scale: 0.93,
-              ease: "none",
-              scrollTrigger: arrival,
-            });
-            gsap.to(".opening .hero-foreground", {
-              y: -150,
-              ease: "none",
-              scrollTrigger: arrival,
-            });
-            // (the stars twinkle in CSS on their own layer: see Celestial)
-          }
+          // (home: the opening and the journey are scrubbed by the valley
+          // film's own scene on the scroll clock, home/valley/scene.ts;
+          // there is no ScrollTrigger on the home page)
           if (page === "map") {
+            // The bar is scaled on its own element (a variable on the site
+            // root would restyle the whole page each frame), and a pin is
+            // written only when it crosses between waiting and revealed.
+            const bar = root.querySelector<HTMLElement>(
+              ".map-story-progress span",
+            );
+            const pins = [...root.querySelectorAll<HTMLElement>(".map-pin")];
+            /** How many pins are revealed; -1 before the first update. */
+            let shown = -1;
             ScrollTrigger.create({
               trigger: ".map-layout",
               start: "top 85%",
               end: "bottom 65%",
               onUpdate: (self) => {
-                root.style.setProperty("--map-progress", String(self.progress));
-                root
-                  .querySelectorAll<HTMLElement>(".map-pin")
-                  .forEach(
-                    (p, i, all) =>
-                      (p.dataset.revealed = String(
-                        self.progress >= i / all.length,
-                      )),
-                  );
+                if (bar)
+                  bar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+                // pin i is revealed once progress reaches i / count
+                const next = Math.min(
+                  pins.length,
+                  Math.floor(self.progress * pins.length) + 1,
+                );
+                if (next === shown) return;
+                const from = shown < 0 ? 0 : Math.min(shown, next);
+                const to = shown < 0 ? pins.length : Math.max(shown, next);
+                for (let i = from; i < to; i++)
+                  pins[i].dataset.revealed = String(i < next);
+                shown = next;
               },
             });
           }
         }, root);
-        const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-        const move = (e: PointerEvent) => {
-          if (!fine.matches) return;
-          const el = e.target as HTMLElement;
-          const portal = el.closest<HTMLElement>(".portal");
-          if (portal) {
-            const r = portal.getBoundingClientRect();
-            portal.style.setProperty(
-              "--pointer-x",
-              `${((e.clientX - r.left) / r.width) * 100}%`,
-            );
-            portal.style.setProperty(
-              "--pointer-y",
-              `${((e.clientY - r.top) / r.height) * 100}%`,
-            );
-          }
-          const opening = el.closest<HTMLElement>(".opening");
-          if (opening) {
-            const r = opening.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5,
-              y = (e.clientY - r.top) / r.height - 0.5;
-            gsap.to(".celestial-environment", {
-              x: x * 16,
-              y: y * 7,
-              duration: 1,
-              overwrite: "auto",
-            });
-            // Every [data-depth] layer reads these through CSS `translate`,
-            // scaled by its own --d, so near layers travel further.
-            gsap.to(opening, {
-              "--hx": x * 34,
-              "--hy": y * 16,
-              duration: 1.2,
-              ease: "power3.out",
-              overwrite: "auto",
-            });
-          }
-          // Magnetic pull is reserved for the main ticket calls to action
-          // ([data-magnetic], App.tsx) rather than applied to every button.
-        };
+        // (pointer depth for the opening: home/valley/pointer.ts. Magnetic
+        // pull is reserved for the main ticket calls to action,
+        // [data-magnetic] in App.tsx, rather than applied to every button.)
         const observer = new MutationObserver(() => {
           if (root.querySelector("dialog[open]")) lenis.stop();
           else lenis.start();
@@ -165,24 +106,19 @@ export function useParkMotion(page: string, paused: boolean) {
           timer = setTimeout(() => ScrollTrigger.refresh(), 160);
         });
         resize.observe(root);
-        root.addEventListener("pointermove", move);
         return () => {
           ctx.revert();
           observer.disconnect();
           resize.disconnect();
           clearTimeout(timer);
-          root.removeEventListener("pointermove", move);
           gsap.ticker.remove(tick);
+          detachLenis(lenis);
           lenis.destroy();
           scrolling = undefined;
           delete root.dataset.motion;
-          root.style.removeProperty("--map-progress");
           root
-            .querySelector<HTMLElement>(".opening")
-            ?.style.removeProperty("--hx");
-          root
-            .querySelector<HTMLElement>(".opening")
-            ?.style.removeProperty("--hy");
+            .querySelector<HTMLElement>(".map-story-progress span")
+            ?.style.removeProperty("transform");
           root
             .querySelectorAll<HTMLElement>(".map-pin")
             .forEach((p) => delete p.dataset.revealed);
@@ -190,5 +126,5 @@ export function useParkMotion(page: string, paused: boolean) {
       },
     );
     return () => media.revert();
-  }, [page, paused]);
+  }, [page]);
 }
